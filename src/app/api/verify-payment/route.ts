@@ -1,0 +1,137 @@
+import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
+import { createServerSupabaseClient, createServiceRoleSupabaseClient } from "@/lib/supabase/server";
+import { PLANS } from "@/types/subscription";
+import { sendPaymentReceipt } from "@/lib/email/resend";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+
+export async function POST(request: NextRequest) {
+  const supabase = createServerSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const limit = checkRateLimit(
+    `verify-payment:${user.id}:${getClientIp(request.headers)}`,
+    20,
+    60 * 60 * 1000
+  );
+  if (!limit.allowed) {
+    return NextResponse.json(rateLimitResponse(limit.retryAfter), {
+      status: 429,
+      headers: { "Retry-After": String(limit.retryAfter) },
+    });
+  }
+
+  const {
+    razorpay_order_id,
+    razorpay_payment_id,
+    razorpay_signature,
+    planId,
+  } = (await request.json()) as {
+    razorpay_order_id: string;
+    razorpay_payment_id: string;
+    razorpay_signature: string;
+    planId: string;
+  };
+
+  const secret = process.env.RAZORPAY_KEY_SECRET;
+  const plan = PLANS.find((item) => item.id === planId && item.price > 0);
+
+  if (!secret || !plan) {
+    return NextResponse.json({ error: "Payment verification is not configured." }, { status: 500 });
+  }
+
+  const expected = crypto
+    .createHmac("sha256", secret)
+    .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+    .digest("hex");
+
+  if (expected !== razorpay_signature) {
+    return NextResponse.json({ error: "Invalid payment signature." }, { status: 400 });
+  }
+
+  let adminSupabase: ReturnType<typeof createServiceRoleSupabaseClient>;
+  try {
+    adminSupabase = createServiceRoleSupabaseClient();
+  } catch (error) {
+    console.error("Supabase service role config error:", error);
+    return NextResponse.json(
+      { error: "Payment verification storage is not configured." },
+      { status: 500 }
+    );
+  }
+
+  const { data: payment, error: paymentError } = await adminSupabase
+    .from("payments")
+    .select("id, amount, currency, plan, duration_days, status")
+    .eq("razorpay_order_id", razorpay_order_id)
+    .eq("user_id", user.id)
+    .single();
+
+  if (paymentError || !payment) {
+    return NextResponse.json({ error: "Payment order not found." }, { status: 404 });
+  }
+
+  if (
+    payment.status === "paid" ||
+    payment.plan !== plan.id ||
+    payment.amount !== plan.price * 100 ||
+    payment.currency !== "INR" ||
+    payment.duration_days !== plan.duration_days
+  ) {
+    return NextResponse.json({ error: "Payment order does not match the selected plan." }, { status: 400 });
+  }
+
+  const expiresAt = new Date();
+  expiresAt.setDate(expiresAt.getDate() + plan.duration_days);
+
+  const { error: paymentUpdateError } = await adminSupabase
+    .from("payments")
+    .update({
+      razorpay_payment_id,
+      status: "paid",
+    })
+    .eq("razorpay_order_id", razorpay_order_id)
+    .eq("user_id", user.id);
+
+  if (paymentUpdateError) {
+    console.error("Payment update error:", paymentUpdateError);
+    return NextResponse.json({ error: "Could not update payment status." }, { status: 500 });
+  }
+
+  const { error: profileUpdateError } = await adminSupabase
+    .from("profiles")
+    .update({
+      plan: plan.id,
+      plan_expires_at: expiresAt.toISOString(),
+      free_tailors_used: 0,
+    })
+    .eq("id", user.id);
+
+  if (profileUpdateError) {
+    console.error("Plan update error:", profileUpdateError);
+    return NextResponse.json({ error: "Payment verified but plan could not be updated." }, { status: 500 });
+  }
+
+  const { data: profile } = await adminSupabase
+    .from("profiles")
+    .select("full_name, email")
+    .eq("id", user.id)
+    .single();
+
+  await sendPaymentReceipt({
+    to: profile?.email || user.email,
+    name: profile?.full_name,
+    planName: plan.name,
+    amount: plan.price * 100,
+    expiresAt: expiresAt.toISOString(),
+    paymentId: razorpay_payment_id,
+  }).catch((error) => console.error("Payment receipt email error:", error));
+
+  return NextResponse.json({ success: true });
+}

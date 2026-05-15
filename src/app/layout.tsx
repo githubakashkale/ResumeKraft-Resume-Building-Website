@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "ResumeKraft — AI Resume Tailorer for Indian Job Market",
+  description:
+    "Tailor your resume for every job application. ATS-optimized, India-specific career gap handling, cover letters, and application tracking. Built for Naukri, LinkedIn, and Indian recruiters.",
+  keywords: [
+    "resume builder India",
+    "ATS resume builder",
+    "Naukri resume",
+    "career gap resume India",
+    "AI resume tailoring",
+    "resume for TCS Infosys",
+    "product company resume",
+    "UPSC to IT resume",
+  ],
+  openGraph: {
+    title: "ResumeKraft — AI Resume Tailorer for Indian Job Market",
+    description:
+      "Stop sending generic resumes. AI-powered tailoring for every job, optimized for Indian ATS systems.",
+    type: "website",
+  },
+};
+
+import { AnimatedBackground } from "@/components/ui/AnimatedBackground";
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" className="dark">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+      </head>
+      <body className="noise-bg">
+        <AnimatedBackground />
+        {children}
+      </body>
+    </html>
+  );
+}
