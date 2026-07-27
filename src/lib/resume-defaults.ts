@@ -1,3 +1,4 @@
+import { sanitizeParsedResume } from "@/lib/sanitize-parsed-resume";
 import type { ResumeSection } from "@/types/resume";
 
 export function createEmptyResumeData(): ResumeSection {
@@ -33,7 +34,7 @@ export function normalizePrefilledResume(
   const base = createEmptyResumeData();
   if (!data) return base;
 
-  return {
+  const normalized: ResumeSection = {
     personal_info: {
       name: data.personal_info?.name ?? base.personal_info?.name ?? "",
       email: data.personal_info?.email ?? "",
@@ -56,5 +57,17 @@ export function normalizePrefilledResume(
     languages: data.languages ?? [],
     hobbies: data.hobbies ?? [],
     achievements: data.achievements ?? [],
+  };
+
+  // Fix email/phone-in-jobTitle and similar misplacements before the form loads.
+  const sanitized = sanitizeParsedResume(normalized);
+  return {
+    ...sanitized,
+    personal_info: {
+      ...sanitized.personal_info,
+      // Keep two link slots for the editor UI
+      links: [...(sanitized.personal_info?.links ?? []), "", ""].slice(0, 2),
+    },
+    education: sanitized.education?.length ? sanitized.education : base.education,
   };
 }

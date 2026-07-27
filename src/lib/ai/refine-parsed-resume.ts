@@ -2,6 +2,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import { GEMINI_MODEL } from "@/lib/ai/gemini";
 import { runWithGeminiRetry } from "@/lib/ai/gemini-retry";
 import { getRefineResumePrompt } from "@/lib/ai/prompts/refine-resume";
+import { sanitizeParsedResume } from "@/lib/sanitize-parsed-resume";
 import type { ResumeSection } from "@/types/resume";
 
 /**
@@ -66,7 +67,7 @@ function validateRefinedData(
       .map((item) => item.slice(0, maxLength));
   };
 
-  return {
+  const refined: ResumeSection = {
     personal_info: {
       name: text(pi.name, original.personal_info?.name ?? "", 120),
       jobTitle: text(pi.jobTitle, original.personal_info?.jobTitle ?? "", 160),
@@ -124,6 +125,9 @@ function validateRefinedData(
     hobbies: strings(raw.hobbies, original.hobbies ?? [], 30),
     achievements: strings(raw.achievements, original.achievements ?? [], 30, 1_000),
   };
+
+  // Deterministic pass: never trust AI to leave email/phone in jobTitle, etc.
+  return sanitizeParsedResume(refined);
 }
 
 /**
@@ -153,19 +157,21 @@ export async function refineResumeWithAI(
       ? `${rawText.slice(0, 8_000)}\n\n[...middle omitted...]\n\n${rawText.slice(-4_000)}`
       : rawText;
 
+    // Sanitize before sending so the model starts from cleaner field placements.
+    const sanitizedParsed = sanitizeParsedResume(parsed);
+
     const userMessage = `## raw_text
 ${truncatedText}
 
 ## parsed_data
-${JSON.stringify(parsed, null, 2)}
+${JSON.stringify(sanitizedParsed, null, 2)}
 
-Please analyze the raw_text, compare it with parsed_data, and return the corrected JSON.`;
+Please analyze the raw_text, compare it with parsed_data, verify EVERY field (name, jobTitle, email, phone, address, links, experience, education, skills, projects, etc.), and return the corrected JSON. Never put an email or phone number in jobTitle or name.`;
 
     const result = await runWithGeminiRetry(
       () => model.generateContent(userMessage),
-      // This runs in the background. A slow retry is worse than retaining the
-      // instant regex result, so quota/rate-limit failures fail fast.
-      { maxAttempts: 1, maxDelayMs: 0 }
+      // Billing is enabled; allow one quick retry for transient failures.
+      { maxAttempts: 2, maxDelayMs: 2_000 }
     );
 
     const responseText = result.response.text();
@@ -175,7 +181,8 @@ Please analyze the raw_text, compare it with parsed_data, and return the correct
     }
 
     const rawJson = extractJson(responseText);
-    return validateRefinedData(rawJson, parsed);
+    // Fall back to sanitized parse (not the raw regex output) if AI omits fields.
+    return validateRefinedData(rawJson, sanitizedParsed);
   } catch (error) {
     // Graceful failure — the caller will use the original parsed data
     console.error("[refine] AI refinement failed:", error instanceof Error ? error.message : error);

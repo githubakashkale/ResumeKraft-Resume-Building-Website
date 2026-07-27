@@ -1,4 +1,9 @@
 import type { ResumeSection } from "@/types/resume";
+import {
+  isContactOnlyLine,
+  sanitizeParsedResume,
+  stripContactArtifacts,
+} from "@/lib/sanitize-parsed-resume";
 
 /**
  * Rule-based resume text parser.
@@ -13,6 +18,10 @@ const phoneRegex = /(?:\+?\d{1,3}[\s.-]?)?\(?\d{2,4}\)?[\s.-]?\d{3,4}[\s.-]?\d{3
 const urlRegex = /(?:https?:\/\/)?(?:www\.)?(?:linkedin\.com\/in\/|github\.com\/|[\w.-]+\.(?:com|io|dev|org|net)\/?)[\w./-]*/gi;
 const linkedinRegex = /(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[\w-]+\/?/i;
 const githubRegex = /(?:https?:\/\/)?(?:www\.)?github\.com\/[\w-]+\/?/i;
+
+/** Word-bounded title keywords — short tokens like `ai`/`it` must not match inside "email"/"linkedin". */
+const TITLE_PATTERNS =
+  /\b(?:software|senior|junior|lead|principal|staff|full[\s-]?stack|front[\s-]?end|back[\s-]?end|data(?:\s*(?:scientist|engineer|analyst|science))?|machine\s*learning|ml|ai|devops|cloud|mobile|web|ui\/ux|product|project|qa|test(?:ing)?|systems?|network|security|database|it|business|marketing|sales|hr|finance|operations?|management|analyst|engineer(?:ing)?|developer|designer|architect|manager|consultant|administrator|coordinator|specialist|intern|trainee|associate|executive|director|vp|head|chief|ceo|cto|cfo|coo|sde|swe)\b/i;
 
 function clean(s: string): string {
   return s.replace(/\s+/g, " ").trim();
@@ -65,10 +74,10 @@ function extractPersonalInfo(
   // Name: typically the first non-empty line, or the longest line in the header
   let name = "";
   for (const line of headerLines) {
-    const stripped = line.replace(/[|•·,]/g, " ").trim();
+    if (isContactOnlyLine(line)) continue;
+    const stripped = stripContactArtifacts(line.replace(/[|•·,]/g, " "));
     // Skip lines that are just email/phone/url
-    if (emailRegex.test(stripped) && stripped.match(emailRegex)?.[0].length === stripped.length) continue;
-    if (phoneRegex.test(stripped) && stripped.length < 20) continue;
+    if (!stripped) continue;
     if (/^https?:\/\//.test(stripped)) continue;
     // Name is usually short, title-cased, and doesn't contain common section headers
     if (stripped.length > 2 && stripped.length < 60) {
@@ -81,12 +90,15 @@ function extractPersonalInfo(
     }
   }
 
-  // Job title: look for common title patterns near the top
+  // Job title: look for common title patterns near the top.
+  // Skip contact-only lines and strip email/phone/URLs from mixed lines
+  // (e.g. "Software Engineer | jane@gmail.com | +91…").
   let jobTitle = "";
-  const titlePatterns = /(?:software|senior|junior|lead|principal|staff|full[\s-]?stack|front[\s-]?end|back[\s-]?end|data|ml|ai|devops|cloud|mobile|web|ui\/ux|product|project|qa|test|systems?|network|security|database|it|business|marketing|sales|hr|finance|operations?|management|analyst|engineer|developer|designer|architect|manager|consultant|administrator|coordinator|specialist|intern|trainee|associate|executive|director|vp|head|chief)/i;
-  for (const line of headerLines.slice(1, 5)) {
-    const stripped = line.replace(/[|•·,]/g, " ").trim();
-    if (titlePatterns.test(stripped) && stripped.length < 80) {
+  for (const line of headerLines.slice(1, 6)) {
+    if (isContactOnlyLine(line)) continue;
+    const stripped = stripContactArtifacts(line.replace(/[|•·,]/g, " "));
+    if (!stripped || stripped.length >= 80) continue;
+    if (TITLE_PATTERNS.test(stripped)) {
       jobTitle = stripped;
       break;
     }
@@ -355,7 +367,15 @@ export function parseResumeText(rawText: string): ResumeSection {
   const hobbies = extractList(sections["hobbies"] || []);
   const achievements = extractList(sections["achievements"] || []);
 
-  return {
+  // If header had no title, fall back to the most recent experience role
+  if (!personalInfo.jobTitle && experience[0]?.title) {
+    const fallback = stripContactArtifacts(experience[0].title);
+    if (fallback && TITLE_PATTERNS.test(fallback) && fallback.length < 80) {
+      personalInfo.jobTitle = fallback;
+    }
+  }
+
+  return sanitizeParsedResume({
     personal_info: personalInfo,
     summary,
     experience,
@@ -366,5 +386,5 @@ export function parseResumeText(rawText: string): ResumeSection {
     languages,
     hobbies,
     achievements,
-  };
+  });
 }
