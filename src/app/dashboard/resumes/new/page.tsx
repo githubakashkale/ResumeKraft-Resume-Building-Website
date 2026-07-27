@@ -96,16 +96,17 @@ export default function NewResumePage() {
   };
 
   const handleMethodSelect = (methodId: string) => {
-    saveDraftWithTemplate(template);
     switch (methodId) {
       case "upload":
+        saveDraftWithTemplate(template);
         router.push(`/dashboard/resumes/upload?template=${template}`);
         break;
       case "scratch":
+        saveDraftWithTemplate(template);
         router.push("/dashboard/resumes/create");
         break;
       case "ai":
-        router.push(`/dashboard/tailor?template=${template}`);
+        router.push(`/dashboard/resumes/ai?template=${template}`);
         break;
     }
   };

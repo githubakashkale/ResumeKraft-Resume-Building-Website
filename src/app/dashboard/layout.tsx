@@ -37,6 +37,7 @@ const publicDashboardPaths = new Set([
   "/dashboard/resumes/new",
   "/dashboard/resumes/create",
   "/dashboard/resumes/upload",
+  "/dashboard/resumes/ai",
   "/dashboard/tailor",
 ]);
 

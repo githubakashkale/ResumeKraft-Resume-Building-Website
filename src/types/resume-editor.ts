@@ -45,7 +45,7 @@ export interface ResumeEditorDraft {
   data: ResumeSection;
   customization: ResumeCustomization;
   rawResumeText?: string;
-  resumeSource?: "manual" | "upload_pdf" | "upload_docx";
+  resumeSource?: "manual" | "upload_pdf" | "upload_docx" | "ai";
   updatedAt: string;
 }
 
