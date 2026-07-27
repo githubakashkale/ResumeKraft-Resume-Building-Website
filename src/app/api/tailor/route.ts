@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAIFetchError } from "@google/generative-ai";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createServerSupabaseClient, createServiceRoleSupabaseClient } from "@/lib/supabase/server";
 import { getGeminiModel, GEMINI_MODEL } from "@/lib/ai/gemini";
 import { runWithGeminiRetry } from "@/lib/ai/gemini-retry";
 import {
@@ -9,6 +9,7 @@ import {
 } from "@/lib/ai/prompts/tailor-resume";
 import type { ResumeMode } from "@/types/resume";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { checkAiCredits, profileHasFeature } from "@/lib/subscription";
 
 const defaultAtsFeedback = () => ({
   overall_score: 75,
@@ -69,6 +70,29 @@ export async function POST(request: NextRequest) {
 
     if (!user) {
       return NextResponse.json({ error: "Please sign in to tailor resumes." }, { status: 401 });
+    }
+
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("plan, plan_expires_at, free_tailors_used, free_tailors_limit")
+      .eq("id", user.id)
+      .single();
+
+    if (profileError || !profile) {
+      return NextResponse.json({ error: "Could not load your AI credit balance." }, { status: 500 });
+    }
+
+    /* ─── Enforce per-plan AI credit limit ─────────── */
+    const credits = checkAiCredits(profile);
+    if (!credits.allowed) {
+      return NextResponse.json(
+        {
+          error: `You've used all ${credits.limit} AI generations for your plan. Upgrade to get more credits.`,
+          creditsUsed: profile.free_tailors_used,
+          creditsLimit: credits.limit,
+        },
+        { status: 403 }
+      );
     }
 
     const body = await request.json();
@@ -134,8 +158,13 @@ Please analyze the resume and job description, then return the combined JSON (ta
     const combinedText = tailorResult.response.text();
     const { tailoredResume, atsFeedback } = parseCombinedTailorAndAts(combinedText);
 
-    const coverPrompt = getCoverLetterPrompt();
-    const coverMessage = `
+    /* ─── Cover letter: only for plans that include it ─── */
+    const canGenerateCoverLetter = profileHasFeature(profile, "coverLetters");
+    let coverLetter = "";
+
+    if (canGenerateCoverLetter) {
+      const coverPrompt = getCoverLetterPrompt();
+      const coverMessage = `
 CANDIDATE'S TAILORED RESUME:
 ${JSON.stringify(tailoredResume, null, 2)}
 
@@ -146,17 +175,31 @@ ${noticePeriod ? `Notice Period: ${noticePeriod}` : ""}
 
 Write a professional cover letter for this role.`;
 
-    const coverModel = new (await import("@google/generative-ai")).GoogleGenerativeAI(
-      process.env.GEMINI_API_KEY || ""
-    ).getGenerativeModel({
-      model: GEMINI_MODEL,
-      generationConfig: { temperature: 0.8, maxOutputTokens: 2048 },
-    });
+      const coverModel = new (await import("@google/generative-ai")).GoogleGenerativeAI(
+        process.env.GEMINI_API_KEY || ""
+      ).getGenerativeModel({
+        model: GEMINI_MODEL,
+        generationConfig: { temperature: 0.8, maxOutputTokens: 2048 },
+      });
 
-    const coverResult = await runWithGeminiRetry(() =>
-      coverModel.generateContent([coverPrompt, coverMessage])
-    );
-    const coverLetter = coverResult.response.text();
+      const coverResult = await runWithGeminiRetry(() =>
+        coverModel.generateContent([coverPrompt, coverMessage])
+      );
+      coverLetter = coverResult.response.text();
+    }
+
+    /* ─── ATS feedback: strip details for plans without full feedback ─── */
+    const hasFullAts = profileHasFeature(profile, "fullAtsFeedback");
+    const returnedAtsFeedback = hasFullAts
+      ? atsFeedback
+      : {
+          overall_score: atsFeedback.overall_score,
+          keyword_match: { matched: [], missing_critical: [], missing_nice_to_have: [] },
+          format_issues: [],
+          section_scores: atsFeedback.section_scores,
+          suggestions: ["Upgrade to a paid plan to see detailed ATS feedback and keyword analysis."],
+          naukri_optimization: [],
+        };
 
     // Build improvements list
     const improvements = [
@@ -189,7 +232,7 @@ Write a professional cover letter for this role.`;
         tailored_data: tailoredResume,
         ats_score: atsFeedback.overall_score || 75,
         ats_feedback: atsFeedback,
-        cover_letter: coverLetter,
+        cover_letter: coverLetter || null,
       })
       .select("id")
       .single();
@@ -202,13 +245,26 @@ Write a professional cover letter for this role.`;
       );
     }
 
+    const adminSupabase = createServiceRoleSupabaseClient();
+    const { error: creditUpdateError } = await adminSupabase
+      .from("profiles")
+      .update({ free_tailors_used: profile.free_tailors_used + 1, updated_at: new Date().toISOString() })
+      .eq("id", user.id);
+    if (creditUpdateError) {
+      console.error("AI credit update error:", creditUpdateError);
+      return NextResponse.json({ error: "Resume saved but AI credit usage could not be recorded." }, { status: 500 });
+    }
+
     return NextResponse.json({
       id: savedResume.id,
       tailoredResume,
       atsScore: atsFeedback.overall_score || 75,
-      atsFeedback,
-      coverLetter,
+      atsFeedback: returnedAtsFeedback,
+      coverLetter: canGenerateCoverLetter ? coverLetter : "",
+      coverLetterLocked: !canGenerateCoverLetter,
       improvements,
+      creditsRemaining: credits.remaining - 1,
+      creditsLimit: credits.limit,
     });
   } catch (error: unknown) {
     console.error("Tailor API error:", error);

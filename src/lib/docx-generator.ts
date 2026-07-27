@@ -7,16 +7,19 @@ import {
   AlignmentType,
   BorderStyle,
 } from "docx";
+import type { ResumeTemplate } from "@/types/resume";
+import type { ResumeRenderOptions } from "@/types/resume-editor";
 import type { ResumeSection } from "@/types/resume";
 
-export async function generateResumeDocx(resumeData: ResumeSection): Promise<Blob> {
+export async function generateResumeDocx(resumeData: ResumeSection, template: ResumeTemplate = "modern", options?: ResumeRenderOptions): Promise<Blob> {
   const children: Paragraph[] = [];
+  const accent = options?.accentColor ?? templateAccent(template);
 
   // Personal Info
   if (resumeData.personal_info?.name) {
     children.push(
       new Paragraph({
-        text: resumeData.personal_info.name,
+        children: [new TextRun({ text: resumeData.personal_info.name, color: accent.replace("#", "") })],
         heading: HeadingLevel.HEADING_1,
         alignment: AlignmentType.CENTER,
       })
@@ -41,7 +44,7 @@ export async function generateResumeDocx(resumeData: ResumeSection): Promise<Blo
 
   // Summary
   if (resumeData.summary) {
-    children.push(createHeading("Professional Summary"));
+    children.push(createHeading("Professional Summary", accent));
     children.push(
       new Paragraph({
         text: resumeData.summary,
@@ -52,7 +55,7 @@ export async function generateResumeDocx(resumeData: ResumeSection): Promise<Blo
 
   // Experience
   if (resumeData.experience?.length > 0) {
-    children.push(createHeading("Experience"));
+    children.push(createHeading("Experience", accent));
     for (const exp of resumeData.experience) {
       children.push(
         new Paragraph({
@@ -92,7 +95,7 @@ export async function generateResumeDocx(resumeData: ResumeSection): Promise<Blo
   ];
 
   if (allSkills.length > 0) {
-    children.push(createHeading("Skills"));
+    children.push(createHeading("Skills", accent));
     children.push(
       new Paragraph({
         text: allSkills.join(", "),
@@ -103,7 +106,7 @@ export async function generateResumeDocx(resumeData: ResumeSection): Promise<Blo
 
   // Projects
   if (resumeData.projects?.length > 0) {
-    children.push(createHeading("Projects"));
+    children.push(createHeading("Projects", accent));
     for (const project of resumeData.projects) {
       children.push(
         new Paragraph({
@@ -123,7 +126,7 @@ export async function generateResumeDocx(resumeData: ResumeSection): Promise<Blo
 
   // Education
   if (resumeData.education?.length > 0) {
-    children.push(createHeading("Education"));
+    children.push(createHeading("Education", accent));
     for (const edu of resumeData.education) {
       children.push(
         new Paragraph({
@@ -162,9 +165,9 @@ export async function generateResumeDocx(resumeData: ResumeSection): Promise<Blo
   return await Packer.toBlob(doc);
 }
 
-function createHeading(text: string): Paragraph {
+function createHeading(text: string, color = "1E4D3E"): Paragraph {
   return new Paragraph({
-    text: text.toUpperCase(),
+    children: [new TextRun({ text: text.toUpperCase(), color: color.replace("#", "") })],
     heading: HeadingLevel.HEADING_2,
     spacing: { before: 200, after: 100 },
     border: {
@@ -176,4 +179,19 @@ function createHeading(text: string): Paragraph {
       },
     },
   });
+}
+
+function templateAccent(template: ResumeTemplate): string {
+  switch (template) {
+    case "athens": return "#0f4c81";
+    case "paris": return "#9b2226";
+    case "berlin": return "#111111";
+    case "new_york": return "#1e3a8a";
+    case "sydney": return "#102f55";
+    case "santiago": return "#0f766e";
+    case "tokyo": return "#7c2d12";
+    case "vienna": return "#374151";
+    case "shanghai": return "#b45309";
+    default: return "#1e4d3e";
+  }
 }

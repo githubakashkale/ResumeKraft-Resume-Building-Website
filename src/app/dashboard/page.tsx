@@ -32,22 +32,25 @@ const quickActions = [
     description: "Paste a JD and get an AI-optimized resume in 60 seconds",
     icon: Wand2,
     href: "/dashboard/tailor",
-    gradient: "from-primary-600 to-accent-600",
+    color: "bg-brand",
+    iconBg: "bg-brand",
     primary: true,
   },
   {
-    title: "Upload Base Resume",
-    description: "Upload your master resume (PDF/DOCX) to get started",
+    title: "Create New Resume",
+    description: "Choose a template and build your resume from scratch, upload, or use AI",
     icon: Files,
-    href: "/dashboard/resumes",
-    gradient: "from-blue-600 to-cyan-600",
+    href: "/dashboard/resumes/new",
+    color: "bg-blue-600",
+    iconBg: "bg-blue-600",
   },
   {
     title: "Track Applications",
     description: "Keep track of where you've applied and follow up on time",
     icon: KanbanSquare,
     href: "/dashboard/applications",
-    gradient: "from-purple-600 to-pink-600",
+    color: "bg-blue-700",
+    iconBg: "bg-blue-700",
   },
 ];
 
@@ -129,50 +132,50 @@ export default function DashboardPage() {
         label: "Resumes Tailored",
         value: String(metrics.tailored),
         icon: Wand2,
-        color: "text-primary-400",
-        bg: "bg-primary-500/10",
+        color: "text-brand",
+        bg: "bg-brand-light",
       },
       {
         label: "Avg ATS Score",
         value: metrics.avgAts === null ? "—" : `${metrics.avgAts}`,
         icon: Target,
-        color: "text-accent-400",
-        bg: "bg-accent-500/10",
+        color: "text-blue-600",
+        bg: "bg-blue-50",
       },
       {
         label: "Applications",
         value: String(metrics.applications),
         icon: KanbanSquare,
-        color: "text-blue-400",
-        bg: "bg-blue-500/10",
+        color: "text-blue-500",
+        bg: "bg-blue-50",
       },
       {
         label: "Downloads",
         value: String(metrics.downloads),
         icon: FileCheck,
-        color: "text-emerald-400",
-        bg: "bg-emerald-500/10",
+        color: "text-emerald-500",
+        bg: "bg-emerald-50",
       },
       {
         label: "Base Resumes",
         value: String(metrics.baseResumes),
         icon: Files,
-        color: "text-cyan-400",
-        bg: "bg-cyan-500/10",
+        color: "text-cyan-500",
+        bg: "bg-cyan-50",
       },
       {
         label: "Interviews",
         value: String(metrics.interviews),
         icon: Sparkles,
-        color: "text-amber-400",
-        bg: "bg-amber-500/10",
+        color: "text-amber-500",
+        bg: "bg-amber-50",
       },
       {
         label: "Offers",
         value: String(metrics.offers),
         icon: FileCheck,
-        color: "text-green-400",
-        bg: "bg-green-500/10",
+        color: "text-green-500",
+        bg: "bg-green-50",
       },
     ],
     [metrics]
@@ -183,14 +186,14 @@ export default function DashboardPage() {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="max-w-6xl mx-auto space-y-12"
+      className="max-w-6xl mx-auto space-y-10"
     >
       {/* Welcome */}
       <motion.div variants={itemVariants}>
-        <h1 className="font-display font-black text-3xl sm:text-4xl text-white mb-2 tracking-tight">
+        <h1 className="font-display font-black text-3xl sm:text-4xl text-slate-900 mb-2 tracking-tight">
           Welcome back{profile?.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""}.
         </h1>
-        <p className="text-surface-400 font-medium text-lg">
+        <p className="text-slate-500 font-medium text-lg">
           Your AI-powered job application command center. Let&apos;s get you hired.
         </p>
       </motion.div>
@@ -200,20 +203,18 @@ export default function DashboardPage() {
         {stats.map((stat) => (
           <div
             key={stat.label}
-            className="group relative glass rounded-[1.5rem] p-5 hover:bg-white/[0.04] transition-all duration-500 overflow-hidden"
+            className="group relative bg-white rounded-2xl p-5 border border-slate-200 hover:border-brand/30 hover:shadow-lg hover:shadow-brand/5 transition-all duration-300"
           >
-            <div className={`absolute -top-12 -right-12 w-24 h-24 rounded-full blur-3xl opacity-0 group-hover:opacity-20 transition-opacity ${stat.bg.replace('/10', '/50')}`} />
-            
-            <div className="flex items-center justify-between mb-5">
-              <div className={`w-11 h-11 rounded-2xl ${stat.bg} flex items-center justify-center shadow-lg`}>
+            <div className="flex items-center justify-between mb-4">
+              <div className={`w-10 h-10 rounded-xl ${stat.bg} flex items-center justify-center`}>
                 <stat.icon className={`w-5 h-5 ${stat.color}`} />
               </div>
-              <TrendingUp className="w-5 h-5 text-surface-600 group-hover:text-green-400 transition-colors" />
+              <TrendingUp className="w-4 h-4 text-slate-300 group-hover:text-green-400 transition-colors" />
             </div>
-            <div className="font-display font-black text-3xl text-white mb-1 tracking-tighter">
+            <div className="font-display font-black text-3xl text-slate-900 mb-1 tracking-tighter">
               {stat.value}
             </div>
-            <div className="text-[10px] font-black uppercase tracking-widest text-surface-500 group-hover:text-surface-300 transition-colors">{stat.label}</div>
+            <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">{stat.label}</div>
           </div>
         ))}
       </motion.div>
@@ -221,37 +222,35 @@ export default function DashboardPage() {
       {/* Quick Actions */}
       <motion.div variants={itemVariants}>
         <div className="flex items-center gap-3 mb-6">
-           <h2 className="font-display font-black text-xl text-white uppercase tracking-wider">
+           <h2 className="font-display font-black text-lg text-slate-800 uppercase tracking-wider">
              Quick Actions
            </h2>
-           <div className="h-px flex-1 bg-white/5" />
+           <div className="h-px flex-1 bg-slate-200" />
         </div>
         <div className="grid md:grid-cols-3 gap-6">
           {quickActions.map((action) => (
             <Link
               key={action.title}
               href={action.href}
-              className={`group relative glass rounded-[2.5rem] p-10 hover:bg-white/[0.04] transition-all duration-500 hover:-translate-y-2 overflow-hidden flex flex-col h-full ${
-                action.primary ? "border border-primary-500/20 shadow-[0_0_40px_rgba(139,92,246,0.1)]" : ""
+              className={`group relative bg-white rounded-2xl p-8 border border-slate-200 hover:border-brand/30 hover:shadow-xl hover:shadow-brand/5 transition-all duration-300 hover:-translate-y-1 flex flex-col h-full ${
+                action.primary ? "ring-1 ring-brand/10" : ""
               }`}
             >
-              <div className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${action.gradient} opacity-0 group-hover:opacity-[0.08] blur-[60px] transition-opacity duration-700`} />
-              
               <div
-                className={`w-16 h-16 rounded-[1.25rem] bg-gradient-to-br ${action.gradient} flex items-center justify-center mb-8 shadow-2xl shadow-black/20 group-hover:scale-110 group-hover:rotate-3 transition-all duration-500`}
+                className={`w-14 h-14 rounded-2xl ${action.iconBg} flex items-center justify-center mb-6 shadow-lg shadow-brand/10 group-hover:scale-105 group-hover:rotate-2 transition-all duration-300`}
               >
-                <action.icon className="w-8 h-8 text-white" />
+                <action.icon className="w-7 h-7 text-white" />
               </div>
               
-              <h3 className="font-display font-black text-xl text-white mb-3 uppercase tracking-tight flex items-center gap-2">
+              <h3 className="font-display font-bold text-lg text-slate-900 mb-2 flex items-center gap-2">
                 {action.title}
-                {action.primary && <Sparkles className="w-5 h-5 text-accent-500 animate-pulse" />}
+                {action.primary && <Sparkles className="w-4 h-4 text-brand animate-pulse" />}
               </h3>
-              <p className="text-surface-400 font-medium leading-relaxed mb-8 flex-1">
+              <p className="text-slate-500 text-sm leading-relaxed mb-6 flex-1">
                 {action.description}
               </p>
               
-              <div className="flex items-center gap-2 text-primary-400 font-black uppercase tracking-widest text-xs group-hover:gap-3 transition-all">
+              <div className="flex items-center gap-2 text-brand font-bold text-xs uppercase tracking-widest group-hover:gap-3 transition-all">
                 Get Started
                 <ArrowRight className="w-4 h-4" />
               </div>
@@ -261,69 +260,66 @@ export default function DashboardPage() {
       </motion.div>
 
       {/* Recent Activity */}
-      <motion.div variants={itemVariants} className="glass rounded-[2.5rem] p-10 overflow-hidden relative group">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-primary-600/5 rounded-full blur-[100px] -z-10 group-hover:scale-125 transition-transform duration-1000" />
-        
-        <div className="flex items-center justify-between mb-8 pb-6 border-b border-white/5">
-          <h2 className="font-display font-black text-xl text-white uppercase tracking-wider">
+      <motion.div variants={itemVariants} className="bg-white rounded-2xl p-8 border border-slate-200">
+        <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+          <h2 className="font-display font-bold text-lg text-slate-800">
             Recent Tailored Resumes
           </h2>
-          <Link href="/dashboard/tailor" className="text-xs font-black uppercase tracking-widest text-primary-400 hover:text-primary-300 flex items-center gap-2">
+          <Link href="/dashboard/resumes/new" className="text-xs font-bold uppercase tracking-widest text-brand hover:text-brand-hover flex items-center gap-2 transition-colors">
             Create New <Plus className="w-4 h-4" />
           </Link>
         </div>
         
         {recent.length > 0 ? (
-          <div className="grid gap-4">
+          <div className="grid gap-3">
             {recent.map((item) => (
-              <div key={item.id} className="group flex items-center justify-between rounded-3xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/5 p-6 transition-all duration-300">
-                <div className="flex items-center gap-5">
-                   <div className="w-12 h-12 rounded-2xl bg-surface-800 flex items-center justify-center text-primary-400 font-black">
-                      <FileCheck className="w-6 h-6" />
+              <div key={item.id} className="group flex items-center justify-between rounded-xl bg-slate-50 hover:bg-brand-light/50 border border-slate-100 p-5 transition-all duration-200">
+                <div className="flex items-center gap-4">
+                   <div className="w-11 h-11 rounded-xl bg-brand-light flex items-center justify-center text-brand">
+                      <FileCheck className="w-5 h-5" />
                    </div>
                    <div>
-                     <p className="font-black text-white text-lg tracking-tight">{item.job_title}</p>
-                     <p className="text-sm font-bold text-surface-500 uppercase tracking-widest mt-0.5">
+                     <p className="font-bold text-slate-900">{item.job_title}</p>
+                     <p className="text-sm text-slate-500 mt-0.5">
                        {item.company_name || "Direct Application"}
                      </p>
                    </div>
                 </div>
-                <div className="flex items-center gap-6">
+                <div className="flex items-center gap-5">
                    <div className="text-right">
-                      <p className="text-xs font-black text-surface-500 uppercase tracking-widest mb-1">ATS Score</p>
-                      <span className={`text-xl font-black tracking-tighter ${item.ats_score && item.ats_score > 80 ? "text-emerald-400" : "text-primary-400"}`}>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">ATS Score</p>
+                      <span className={`text-xl font-black tracking-tighter ${item.ats_score && item.ats_score > 80 ? "text-emerald-500" : "text-brand"}`}>
                         {item.ats_score ? `${item.ats_score}` : "—"}
                       </span>
                    </div>
-                   <div className="h-10 w-px bg-white/5" />
                    <Link
                      href="/dashboard/cover-letters"
                      title="View generated cover letters"
-                     className="w-10 h-10 rounded-xl bg-surface-800 hover:bg-white hover:text-black flex items-center justify-center transition-all shadow-lg"
+                     className="w-9 h-9 rounded-lg bg-white border border-slate-200 hover:bg-brand hover:text-white hover:border-brand flex items-center justify-center transition-all"
                    >
-                     <ArrowRight className="w-5 h-5" />
+                     <ArrowRight className="w-4 h-4" />
                    </Link>
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <div className="py-20 text-center">
-            <div className="w-20 h-20 rounded-[2rem] bg-primary-600/10 flex items-center justify-center mx-auto mb-8 shadow-inner shadow-primary-500/20">
-              <Plus className="w-10 h-10 text-primary-400" />
+          <div className="py-16 text-center">
+            <div className="w-16 h-16 rounded-2xl bg-brand-light flex items-center justify-center mx-auto mb-6">
+              <Plus className="w-8 h-8 text-brand" />
             </div>
-            <h3 className="font-display font-black text-2xl text-white mb-3 uppercase tracking-tight">
+            <h3 className="font-display font-bold text-xl text-slate-900 mb-2">
               Start Your Journey
             </h3>
-            <p className="text-surface-400 font-medium max-w-md mx-auto mb-10 text-lg">
+            <p className="text-slate-500 max-w-md mx-auto mb-8">
               Upload your resume, paste a job description, and let AI create a
               world-class version.
             </p>
             <Link
-              href="/dashboard/tailor"
-              className="inline-flex items-center gap-3 bg-white text-black hover:bg-surface-100 font-black uppercase tracking-widest px-10 py-5 rounded-2xl transition-all shadow-xl shadow-white/5 hover:-translate-y-1"
+              href="/dashboard/resumes/new"
+              className="inline-flex items-center gap-3 bg-brand text-white hover:bg-brand-hover font-bold px-8 py-4 rounded-xl transition-all shadow-lg shadow-brand/20 hover:-translate-y-0.5"
             >
-              <Wand2 className="w-6 h-6" />
+              <Wand2 className="w-5 h-5" />
               Tailor Now
             </Link>
           </div>

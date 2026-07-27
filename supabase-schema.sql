@@ -15,10 +15,10 @@ CREATE TABLE IF NOT EXISTS profiles (
   notice_period TEXT,
   current_ctc TEXT,
   expected_ctc TEXT,
-  plan TEXT DEFAULT 'free' CHECK (plan IN ('free', 'basic', 'premium')),
+  plan TEXT DEFAULT 'free' CHECK (plan IN ('free', 'two_day', 'seven_day', 'monthly', 'ninety_day', 'annual', 'basic', 'premium')),
   plan_expires_at TIMESTAMPTZ,
   free_tailors_used INTEGER DEFAULT 0,
-  free_tailors_limit INTEGER DEFAULT 999999,
+  free_tailors_limit INTEGER DEFAULT 3,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -80,7 +80,7 @@ CREATE TABLE IF NOT EXISTS payments (
   razorpay_payment_id TEXT,
   amount INTEGER NOT NULL,
   currency TEXT DEFAULT 'INR',
-  plan TEXT NOT NULL CHECK (plan IN ('basic', 'premium')),
+  plan TEXT NOT NULL CHECK (plan IN ('two_day', 'seven_day', 'monthly', 'ninety_day', 'annual', 'basic', 'premium')),
   duration_days INTEGER NOT NULL,
   status TEXT DEFAULT 'created' CHECK (status IN ('created', 'paid', 'failed')),
   created_at TIMESTAMPTZ DEFAULT NOW()
@@ -125,13 +125,22 @@ CREATE POLICY "Users can read own payments" ON payments FOR SELECT USING (auth.u
 -- Block browser clients from editing subscription fields. Payment APIs use the service role key.
 CREATE OR REPLACE FUNCTION prevent_user_subscription_updates()
 RETURNS TRIGGER AS $$
+DECLARE
+  jwt_role text := coalesce(
+    auth.role(),
+    current_setting('request.jwt.claim.role', true),
+    ''
+  );
 BEGIN
-  IF auth.role() = 'authenticated' AND (
-    OLD.plan IS DISTINCT FROM NEW.plan OR
-    OLD.plan_expires_at IS DISTINCT FROM NEW.plan_expires_at OR
-    OLD.free_tailors_used IS DISTINCT FROM NEW.free_tailors_used OR
-    OLD.free_tailors_limit IS DISTINCT FROM NEW.free_tailors_limit
-  ) THEN
+  -- Allow service_role (payment verify API). Block end-user JWT updates to plan fields.
+  IF jwt_role IS DISTINCT FROM 'service_role'
+     AND jwt_role IS DISTINCT FROM 'postgres'
+     AND (
+       OLD.plan IS DISTINCT FROM NEW.plan OR
+       OLD.plan_expires_at IS DISTINCT FROM NEW.plan_expires_at OR
+       OLD.free_tailors_used IS DISTINCT FROM NEW.free_tailors_used OR
+       OLD.free_tailors_limit IS DISTINCT FROM NEW.free_tailors_limit
+     ) THEN
     RAISE EXCEPTION 'Subscription fields can only be updated by trusted server code';
   END IF;
 

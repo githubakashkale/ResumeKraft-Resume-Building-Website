@@ -4,6 +4,7 @@ import { GEMINI_MODEL } from "@/lib/ai/gemini";
 import { runWithGeminiRetry } from "@/lib/ai/gemini-retry";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { profileHasFeature } from "@/lib/subscription";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
@@ -16,6 +17,27 @@ export async function POST(req: NextRequest) {
 
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    /* ─── Gate AI suggestions behind paid plans ─────── */
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("plan, plan_expires_at, free_tailors_used, free_tailors_limit")
+      .eq("id", user.id)
+      .single();
+
+    if (!profile) {
+      return NextResponse.json({ error: "Profile not found" }, { status: 404 });
+    }
+
+    if (!profileHasFeature(profile, "aiSuggestions")) {
+      return NextResponse.json(
+        {
+          error: "AI suggestions are available on paid plans. Upgrade to unlock smart resume suggestions.",
+          upgradeRequired: true,
+        },
+        { status: 403 }
+      );
     }
 
     const limit = checkRateLimit(

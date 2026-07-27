@@ -1,0 +1,466 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { usePathname } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Download,
+  Shield,
+  Crown,
+  Loader2,
+  CheckCircle2,
+  X,
+  FileDown,
+} from "lucide-react";
+import { useUser } from "@/components/AuthContext";
+import { PLANS, hasFeature } from "@/types/subscription";
+
+/* ─── Types ───────────────────────────────────────── */
+
+type DownloadFormat = "pdf" | "docx";
+
+const RETURN_PATH_KEY = "resumekraft-return-path";
+const PENDING_DOWNLOAD_KEY = "resumekraft-pending-download";
+
+interface DownloadGateContextValue {
+  requestDownload: (format: DownloadFormat) => void;
+}
+
+const DownloadGateContext = createContext<DownloadGateContextValue | null>(null);
+
+export function useDownloadGate() {
+  const ctx = useContext(DownloadGateContext);
+  if (!ctx)
+    throw new Error("useDownloadGate must be used within DownloadGateProvider");
+  return ctx;
+}
+
+/* ─── Provider ────────────────────────────────────── */
+
+interface DownloadGateProviderProps {
+  children: ReactNode;
+  onDownloadPdf: () => Promise<void>;
+  onDownloadDocx: () => Promise<void>;
+}
+
+export function DownloadGateProvider({
+  children,
+  onDownloadPdf,
+  onDownloadDocx,
+}: DownloadGateProviderProps) {
+  const { user, profile, refreshProfile } = useUser();
+  const pathname = usePathname();
+  const [showModal, setShowModal] = useState(false);
+  const [pendingFormat, setPendingFormat] = useState<DownloadFormat | null>(
+    null
+  );
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadSuccess, setDownloadSuccess] = useState(false);
+  const paymentPendingRef = useRef(false);
+  const resumedDownloadRef = useRef(false);
+  const currentPath = useMemo(() => {
+    if (typeof window === "undefined") {
+      return pathname;
+    }
+    return `${window.location.pathname}${window.location.search}`;
+  }, [pathname]);
+
+  const hasActiveSubscription = useCallback(() => {
+    if (!profile) return false;
+    return hasFeature(profile.plan, profile.plan_expires_at, "downloads");
+  }, [profile]);
+
+  const executeDownload = useCallback(
+    async (format: DownloadFormat) => {
+      setIsDownloading(true);
+      try {
+        if (format === "pdf") {
+          await onDownloadPdf();
+        } else {
+          await onDownloadDocx();
+        }
+        setDownloadSuccess(true);
+        setTimeout(() => {
+          setDownloadSuccess(false);
+          setShowModal(false);
+          setPendingFormat(null);
+        }, 2000);
+      } catch (err) {
+        console.error("Download error:", err);
+      } finally {
+        setIsDownloading(false);
+      }
+    },
+    [onDownloadPdf, onDownloadDocx]
+  );
+
+  const requestDownload = useCallback(
+    (format: DownloadFormat) => {
+      if (!user) {
+        if (typeof window !== "undefined") {
+          localStorage.setItem(RETURN_PATH_KEY, currentPath);
+          localStorage.setItem(PENDING_DOWNLOAD_KEY, format);
+          window.location.href = `/login?next=${encodeURIComponent(currentPath)}`;
+        }
+        return;
+      }
+
+      if (hasActiveSubscription()) {
+        // Has subscription, download directly
+        void executeDownload(format);
+        return;
+      }
+
+      // Show modal prompting upgrade
+      setPendingFormat(format);
+      setShowModal(true);
+    },
+    [currentPath, user, hasActiveSubscription, executeDownload]
+  );
+
+  useEffect(() => {
+    if (!user || resumedDownloadRef.current || typeof window === "undefined") {
+      return;
+    }
+
+    const savedPath = localStorage.getItem(RETURN_PATH_KEY);
+    const savedFormat = localStorage.getItem(PENDING_DOWNLOAD_KEY);
+    const isFormat = savedFormat === "pdf" || savedFormat === "docx";
+
+    if (savedPath !== currentPath || !isFormat) {
+      return;
+    }
+
+    resumedDownloadRef.current = true;
+    localStorage.removeItem(RETURN_PATH_KEY);
+    localStorage.removeItem(PENDING_DOWNLOAD_KEY);
+
+    if (hasActiveSubscription()) {
+      void executeDownload(savedFormat);
+      return;
+    }
+
+    setPendingFormat(savedFormat);
+    setShowModal(true);
+  }, [currentPath, executeDownload, hasActiveSubscription, user]);
+
+  // Handle Razorpay payment flow
+  const handlePayment = useCallback(
+    async (planId: string) => {
+      if (!user) return;
+
+      try {
+        // Create order
+        const orderRes = await fetch("/api/create-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ planId }),
+        });
+
+        const orderData = await orderRes.json();
+        if (!orderRes.ok)
+          throw new Error(orderData.error || "Failed to create order.");
+
+        // Open Razorpay checkout
+        const Razorpay = (window as unknown as { Razorpay: unknown })
+          .Razorpay as new (options: Record<string, unknown>) => {
+          open: () => void;
+        };
+
+        paymentPendingRef.current = true;
+
+        const rzp = new Razorpay({
+          key: orderData.keyId,
+          amount: orderData.amount,
+          currency: orderData.currency,
+          name: "ResumeKraft",
+          description: `${orderData.plan.name} Plan`,
+          order_id: orderData.orderId,
+          handler: async (response: {
+            razorpay_order_id: string;
+            razorpay_payment_id: string;
+            razorpay_signature: string;
+          }) => {
+            try {
+              const verifyRes = await fetch("/api/verify-payment", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_signature: response.razorpay_signature,
+                  planId,
+                }),
+              });
+
+              const verified = await verifyRes.json().catch(() => null);
+
+              if (!verifyRes.ok) {
+                console.error("Payment verification failed:", verified?.error);
+                paymentPendingRef.current = false;
+                return;
+              }
+
+              await refreshProfile();
+              paymentPendingRef.current = false;
+              setShowModal(false);
+
+              if (pendingFormat) {
+                await executeDownload(pendingFormat);
+              }
+            } catch (err) {
+              console.error("Payment verify error:", err);
+              paymentPendingRef.current = false;
+            }
+          },
+          prefill: {
+            email: user.email,
+            name: profile?.full_name || "",
+          },
+          theme: { color: "#2490FF" },
+          modal: {
+            ondismiss: () => {
+              paymentPendingRef.current = false;
+            },
+          },
+        });
+
+        rzp.open();
+      } catch (err) {
+        console.error("Payment error:", err);
+        paymentPendingRef.current = false;
+      }
+    },
+    [user, profile, pendingFormat, executeDownload, refreshProfile]
+  );
+
+  const goToPricing = () => {
+    // Store return path so user can come back after viewing pricing
+    if (typeof window !== "undefined") {
+      localStorage.setItem(RETURN_PATH_KEY, currentPath);
+    }
+    window.location.href = "/#pricing";
+  };
+
+  const contextValue: DownloadGateContextValue = { requestDownload };
+
+  const paidPlans = PLANS.filter((p) => p.price > 0);
+
+  return (
+    <DownloadGateContext.Provider value={contextValue}>
+      {children}
+
+      {/* Razorpay script */}
+      <Script />
+
+      {/* Subscription Gate Modal */}
+      <AnimatePresence>
+        {showModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          >
+            {/* Backdrop */}
+            <div
+              className="absolute inset-0 bg-black/20 backdrop-blur-sm"
+              onClick={() => {
+                if (!isDownloading) {
+                  setShowModal(false);
+                  setPendingFormat(null);
+                }
+              }}
+            />
+
+            {/* Modal */}
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="relative w-full max-w-lg bg-white rounded-3xl border border-slate-200 shadow-2xl p-8 shadow-2xl border border-white/10"
+            >
+              {/* Close */}
+              {!isDownloading && (
+                <button
+                  onClick={() => {
+                    setShowModal(false);
+                    setPendingFormat(null);
+                  }}
+                  className="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-900 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+
+              {downloadSuccess ? (
+                /* Download Success */
+                <div className="text-center py-6">
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 200 }}
+                  >
+                    <CheckCircle2 className="w-16 h-16 text-green-400 mx-auto mb-4" />
+                  </motion.div>
+                  <h3 className="text-xl font-bold text-slate-900 mb-2">
+                    Download Complete!
+                  </h3>
+                  <p className="text-slate-500 text-sm">
+                    Your resume has been downloaded successfully.
+                  </p>
+                </div>
+              ) : isDownloading ? (
+                /* Downloading */
+                <div className="text-center py-10">
+                  <Loader2 className="w-12 h-12 text-brand animate-spin mx-auto mb-4" />
+                  <h3 className="text-xl font-bold text-slate-900 mb-2">
+                    Preparing Download...
+                  </h3>
+                  <p className="text-slate-500 text-sm">
+                    Generating your {pendingFormat?.toUpperCase()} file.
+                  </p>
+                </div>
+              ) : (
+                /* Subscription Prompt */
+                <>
+                  <div className="text-center mb-8">
+                    <div className="w-16 h-16 rounded-2xl bg-brand-light flex items-center justify-center mx-auto mb-4 border border-brand/20">
+                      <Crown className="w-8 h-8 text-brand" />
+                    </div>
+                    <h3 className="text-xl font-bold text-slate-900 mb-2">
+                      Upgrade to Download
+                    </h3>
+                    <p className="text-slate-500 text-sm max-w-sm mx-auto">
+                      Get unlimited resume downloads with a premium plan. 
+                      Choose a plan below or view all options.
+                    </p>
+                  </div>
+
+                  {/* Quick plan cards */}
+                  <div className="grid gap-3 mb-6">
+                    {paidPlans.map((plan) => (
+                      <button
+                        key={plan.id}
+                        onClick={() => handlePayment(plan.id)}
+                        className={`flex items-center justify-between p-4 rounded-2xl border transition-all group hover:-translate-y-0.5 ${
+                          plan.highlighted
+                            ? "border-brand/30 bg-brand/5 hover:border-brand/50"
+                            : "border-slate-300 hover:border-surface-600 bg-slate-50/50"
+                        }`}
+                      >
+                        <div className="text-left">
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-slate-900 text-sm">
+                              {plan.name}
+                            </span>
+                            {plan.highlighted && (
+                              <span className="text-[10px] font-bold bg-brand-light text-brand px-2 py-0.5 rounded-full">
+                                POPULAR
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-400 mt-0.5">
+                            {plan.duration_days} days access
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="font-bold text-slate-900">
+                            ₹{plan.price}
+                          </span>
+                          <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center text-slate-900 group-hover:scale-110 transition-transform">
+                            <Shield className="w-4 h-4" />
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* View all plans link */}
+                  <button
+                    onClick={goToPricing}
+                    className="w-full text-center text-sm text-brand hover:text-brand font-medium transition-colors"
+                  >
+                    View all plans & features →
+                  </button>
+                </>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </DownloadGateContext.Provider>
+  );
+}
+
+/* ─── Download Buttons ────────────────────────────── */
+
+export function DownloadPdfButton({
+  className,
+  label,
+}: {
+  className?: string;
+  label?: string;
+}) {
+  const { requestDownload } = useDownloadGate();
+
+  return (
+    <button
+      onClick={() => requestDownload("pdf")}
+      className={
+        className ??
+        "flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand to-brand-hover text-slate-900 text-sm font-medium transition-all hover:shadow-lg hover:shadow-brand/20"
+      }
+    >
+      <Download className="w-4 h-4" />
+      {label ?? "Download PDF"}
+    </button>
+  );
+}
+
+export function DownloadDocxButton({
+  className,
+  label,
+}: {
+  className?: string;
+  label?: string;
+}) {
+  const { requestDownload } = useDownloadGate();
+
+  return (
+    <button
+      onClick={() => requestDownload("docx")}
+      className={
+        className ??
+        "flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-slate-900 text-sm font-medium transition-all hover:shadow-lg hover:shadow-blue-500/20"
+      }
+    >
+      <FileDown className="w-4 h-4" />
+      {label ?? "Download DOCX"}
+    </button>
+  );
+}
+
+/* ─── Razorpay Script Loader ────────────────────── */
+
+function Script() {
+  useEffect(() => {
+    if (document.getElementById("razorpay-sdk")) return;
+    const script = document.createElement("script");
+    script.id = "razorpay-sdk";
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    document.body.appendChild(script);
+  }, []);
+
+  return null;
+}

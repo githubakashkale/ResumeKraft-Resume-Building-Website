@@ -21,6 +21,33 @@ import { createEmptyResumeData, normalizePrefilledResume } from "@/lib/resume-de
 import { getTemplateEntry } from "@/lib/template-registry";
 
 const DRAFT_KEY = "resumekraft-editor-draft";
+const REFINE_KEY = "resumekraft-ai-refine";
+const REFINEMENT_TIMEOUT_MS = 45_000;
+
+async function requestRefinement(rawText: string, parsedData: ResumeSection) {
+  console.log("[refine] Requesting background AI refinement...");
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => {
+    console.warn("[refine] Background AI refinement timed out after 45s (aborted).");
+    controller.abort();
+  }, REFINEMENT_TIMEOUT_MS);
+
+  try {
+    const response = await fetch("/api/parse-resume/refine", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ rawText, parsedData }),
+      signal: controller.signal,
+    });
+    console.log("[refine] Received response status:", response.status);
+    return { response, result: await response.json().catch(() => null) };
+  } catch (error) {
+    console.error("[refine] Fetch error:", error);
+    throw error;
+  } finally {
+    window.clearTimeout(timeout);
+  }
+}
 
 interface ResumeEditorContextValue {
   activeTab: EditorTab;
@@ -41,6 +68,7 @@ interface ResumeEditorContextValue {
   uploadLoading: boolean;
   message: string;
   setMessage: (msg: string) => void;
+  isAiRefining: boolean;
 }
 
 const ResumeEditorContext = createContext<ResumeEditorContextValue | null>(null);
@@ -73,7 +101,22 @@ export function ResumeEditorProvider({ children }: { children: ReactNode }) {
   const [isSaving, setIsSaving] = useState(false);
   const [uploadLoading, setUploadLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [isAiRefining, setIsAiRefining] = useState(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const refinementStarted = useRef(false);
+  const currentDataRef = useRef(data);
+
+  useEffect(() => {
+    currentDataRef.current = data;
+  }, [data]);
+
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const setTemplate = useCallback((next: ResumeTemplate) => {
     setTemplateState(next);
@@ -95,6 +138,7 @@ export function ResumeEditorProvider({ children }: { children: ReactNode }) {
     setCustomization((c) => ({ ...c, ...patch }));
   }, []);
 
+  // ── Auto-save to localStorage ──────────────────────
   useEffect(() => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
     setIsSaving(true);
@@ -115,6 +159,66 @@ export function ResumeEditorProvider({ children }: { children: ReactNode }) {
     };
   }, [title, template, data, customization]);
 
+  // ── Run queued background AI refinement ───────────
+  useEffect(() => {
+    if (refinementStarted.current) return;
+    if (!draft?.resumeSource || !draft.resumeSource.startsWith("upload")) return;
+
+    let queued: {
+      status?: string;
+      rawText?: string;
+      parsedData?: ResumeSection;
+      baseData?: ResumeSection;
+    } | null = null;
+
+    try {
+      const raw = localStorage.getItem(REFINE_KEY);
+      if (raw) queued = JSON.parse(raw);
+    } catch {
+      localStorage.removeItem(REFINE_KEY);
+    }
+
+    if (!queued?.rawText || !queued.parsedData) return;
+    const rawText = queued.rawText;
+    const parsedData = queued.parsedData;
+
+    refinementStarted.current = true;
+    const baseData = normalizePrefilledResume(queued.baseData ?? parsedData);
+    const baseSignature = JSON.stringify(baseData);
+    setIsAiRefining(true);
+
+    void (async () => {
+      try {
+        const { response, result } = await requestRefinement(
+          rawText,
+          parsedData
+        );
+
+        if (!isMountedRef.current) return;
+
+        if (response.ok && result?.refined && result.structuredData) {
+          const isUnmodified = JSON.stringify(currentDataRef.current) === baseSignature;
+          if (isUnmodified) {
+            console.log("[refine] Applying AI refined resume data.");
+            setData(normalizePrefilledResume(result.structuredData as ResumeSection));
+            setMessage("✨ AI has improved your resume data accuracy");
+            window.setTimeout(() => setMessage(""), 5000);
+          } else {
+            console.log("[refine] AI refinement completed but skipped because user has modified the data in the meantime.");
+          }
+        } else {
+          console.warn("[refine] AI refinement failed or skipped on server:", result);
+        }
+      } catch (err) {
+        console.error("[refine] AI refinement call threw error:", err);
+      } finally {
+        localStorage.removeItem(REFINE_KEY);
+        if (isMountedRef.current) setIsAiRefining(false);
+      }
+    })();
+  }, [draft?.resumeSource]);
+
+  // ── Upload and prefill (for in-editor uploads) ─────
   const uploadAndPrefill = useCallback(async (file: File) => {
     setUploadLoading(true);
     setMessage("Extracting resume…");
@@ -125,14 +229,51 @@ export function ResumeEditorProvider({ children }: { children: ReactNode }) {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Upload failed");
       if (json.structuredData) {
-        setData(normalizePrefilledResume(json.structuredData));
+        const importedData = normalizePrefilledResume(json.structuredData);
+        const importedSignature = JSON.stringify(importedData);
+        setData(importedData);
+
+        // Refinement must never replace changes made while it is running.
+        setIsAiRefining(true);
+        void (async () => {
+          try {
+            const { response, result } = await requestRefinement(
+              json.text,
+              json.structuredData as ResumeSection
+            );
+            if (!isMountedRef.current) return;
+            if (response.ok && result?.refined && result.structuredData) {
+              const isUnmodified = JSON.stringify(currentDataRef.current) === importedSignature;
+              if (isUnmodified) {
+                console.log("[refine] Applying AI refined resume data.");
+                setData(normalizePrefilledResume(result.structuredData as ResumeSection));
+                setMessage("✨ AI has improved your resume data accuracy");
+                window.setTimeout(() => setMessage(""), 5000);
+              } else {
+                console.log("[refine] AI refinement completed but skipped because user has modified the data in the meantime.");
+              }
+            } else {
+              console.warn("[refine] AI refinement failed or skipped on server:", result);
+            }
+          } catch (err) {
+            console.error("[refine] AI refinement call threw error:", err);
+          } finally {
+            if (isMountedRef.current) setIsAiRefining(false);
+          }
+        })();
       }
-      setMessage("Resume imported — review your details in Edit.");
-      setActiveTab("edit");
+      if (isMountedRef.current) {
+        setMessage("Resume imported — review your details in Edit.");
+        setActiveTab("edit");
+      }
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Upload failed");
+      if (isMountedRef.current) {
+        setMessage(e instanceof Error ? e.message : "Upload failed");
+      }
     } finally {
-      setUploadLoading(false);
+      if (isMountedRef.current) {
+        setUploadLoading(false);
+      }
     }
   }, []);
 
@@ -155,6 +296,7 @@ export function ResumeEditorProvider({ children }: { children: ReactNode }) {
     uploadLoading,
     message,
     setMessage,
+    isAiRefining,
   };
 
   return (

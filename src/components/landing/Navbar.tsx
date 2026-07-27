@@ -2,18 +2,14 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import {
-  FileText,
-  Menu,
-  X,
-} from "lucide-react";
+import { FileText, Menu, X } from "lucide-react";
 
 const navLinks = [
-  { href: "#features", label: "Features" },
-  { href: "#how-it-works", label: "How It Works" },
-  { href: "#pricing", label: "Pricing" },
-  { href: "#testimonials", label: "Testimonials" },
+  { href: "#templates", label: "Resume Templates" },
+  { href: "#features", label: "Resume Examples" },
+  { href: "#how-it-works", label: "Cover Letter" },
   { href: "#faq", label: "FAQ" },
+  { href: "#pricing", label: "Resources" },
 ];
 
 export function Navbar() {
@@ -30,55 +26,54 @@ export function Navbar() {
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? "glass shadow-lg shadow-primary-950/20 py-3"
+          ? "bg-white/90 backdrop-blur-xl shadow-[0_1px_3px_rgba(0,0,0,0.08)] py-3"
           : "bg-transparent py-5"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+      <div className="max-w-[1400px] mx-auto px-6 sm:px-10 flex items-center justify-between h-[48px]">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 group">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center group-hover:scale-110 transition-transform">
+        <Link href="/" className="flex items-center gap-2.5 group">
+          <div className="w-9 h-9 rounded-xl bg-landing-blue flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-landing-blue/20">
             <FileText className="w-5 h-5 text-white" />
           </div>
-          <span className="font-display font-bold text-xl text-white">
-            Resume<span className="gradient-text">Kraft</span>
+          <span className="font-semibold text-xl text-landing-dark">
+            Resume<span className="text-landing-blue">Kraft</span>
           </span>
         </Link>
 
         {/* Desktop Links */}
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden lg:flex items-center gap-8">
           {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="text-sm text-surface-400 hover:text-white transition-colors relative group"
+              className="text-[15px] font-medium text-landing-dark/70 hover:text-landing-dark transition-colors"
             >
               {link.label}
-              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-500 to-accent-500 group-hover:w-full transition-all duration-300" />
             </a>
           ))}
         </div>
 
         {/* CTA */}
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden lg:flex items-center gap-3">
           <Link
             href="/login"
-            className="text-sm text-surface-300 hover:text-white transition-colors px-4 py-2"
+            className="text-[15px] font-medium text-landing-dark/70 hover:text-landing-dark transition-colors px-4 py-2"
           >
             Log in
           </Link>
           <Link
-            href="/signup"
-            className="text-sm font-medium bg-gradient-to-r from-primary-600 to-accent-600 hover:from-primary-500 hover:to-accent-500 text-white px-5 py-2.5 rounded-xl transition-all hover:shadow-lg hover:shadow-primary-500/25 hover:-translate-y-0.5"
+            href="/dashboard/resumes/new"
+            className="text-[15px] font-semibold bg-landing-blue hover:bg-landing-blue-hover text-white px-6 py-2.5 rounded-lg transition-all hover:shadow-lg hover:shadow-landing-blue/25 hover:-translate-y-0.5"
           >
-            Get Started Free
+            My Account
           </Link>
         </div>
 
         {/* Mobile Toggle */}
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="md:hidden text-surface-300 hover:text-white"
+          className="lg:hidden text-landing-dark/70 hover:text-landing-dark p-2"
         >
           {mobileOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
@@ -86,30 +81,30 @@ export function Navbar() {
 
       {/* Mobile Menu */}
       {mobileOpen && (
-        <div className="md:hidden glass mt-2 mx-4 rounded-2xl p-6 animate-scale-in">
+        <div className="lg:hidden bg-white border-t border-landing-border mt-2 mx-4 rounded-2xl shadow-xl p-6 animate-scale-in">
           <div className="flex flex-col gap-4">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="text-surface-300 hover:text-white transition-colors py-2"
+                className="text-landing-dark/70 hover:text-landing-dark transition-colors py-2 font-medium"
               >
                 {link.label}
               </a>
             ))}
-            <hr className="border-surface-800" />
+            <hr className="border-landing-border" />
             <Link
               href="/login"
-              className="text-surface-300 hover:text-white transition-colors py-2"
+              className="text-landing-dark/70 hover:text-landing-dark transition-colors py-2"
             >
               Log in
             </Link>
             <Link
-              href="/signup"
-              className="text-center font-medium bg-gradient-to-r from-primary-600 to-accent-600 text-white px-5 py-3 rounded-xl"
+              href="/dashboard/resumes/new"
+              className="text-center font-semibold bg-landing-blue text-white px-5 py-3 rounded-lg"
             >
-              Get Started Free
+              My Account
             </Link>
           </div>
         </div>

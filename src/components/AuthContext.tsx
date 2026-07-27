@@ -11,6 +11,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import type { User, Session } from "@supabase/supabase-js";
 import type { UserProfile } from "@/types/subscription";
+import { mergeGuestDraft, resetMergedFlag } from "@/lib/merge-guest-draft";
 
 interface AuthContextType {
   user: User | null;
@@ -89,21 +90,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const refreshProfile = useCallback(async () => {
-    if (user) {
-      await fetchProfile(user.id);
+    // Always re-read the session so payment handlers don't hit a stale `user` closure.
+    const {
+      data: { user: currentUser },
+    } = await supabase.auth.getUser();
+    if (currentUser) {
+      await fetchProfile(currentUser.id);
     }
-  }, [user, fetchProfile]);
+  }, [supabase, fetchProfile]);
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
     setUser(null);
     setProfile(null);
     setSession(null);
+    resetMergedFlag();
     window.location.href = "/";
   }, [supabase]);
 
   useEffect(() => {
-    // Get initial session
+    // Get initial session — set loading=false as soon as we know auth state,
+    // then load the profile in the background (non-blocking).
     const initAuth = async () => {
       try {
         const {
@@ -112,13 +119,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         setSession(initialSession);
         setUser(initialSession?.user ?? null);
+        // ✅ Unblock the UI immediately — profile loads in background
+        setLoading(false);
 
         if (initialSession?.user) {
-          await fetchProfile(initialSession.user.id);
+          // Fire-and-forget: don't await — page renders while this runs
+          fetchProfile(initialSession.user.id);
         }
       } catch (err) {
         console.error("Auth init error:", err);
-      } finally {
         setLoading(false);
       }
     };
@@ -134,6 +143,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (event === "SIGNED_IN" && newSession?.user) {
         await fetchProfile(newSession.user.id);
+        // Merge any guest draft built before login
+        mergeGuestDraft().catch(() => {});
       } else if (event === "SIGNED_OUT") {
         setProfile(null);
       }

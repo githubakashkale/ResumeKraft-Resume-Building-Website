@@ -5,6 +5,7 @@ import type { ResumeSection } from "@/types/resume";
 import { renderResumeTemplate } from "@/lib/templates";
 import type { ResumeTemplate } from "@/types/resume";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { profileHasFeature } from "@/lib/subscription";
 
 export async function POST(request: NextRequest) {
   const supabase = createServerSupabaseClient();
@@ -14,6 +15,28 @@ export async function POST(request: NextRequest) {
 
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  /* ─── Enforce download access based on plan ─────── */
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("plan, plan_expires_at, free_tailors_used, free_tailors_limit")
+    .eq("id", user.id)
+    .single();
+
+  if (!profile) {
+    return NextResponse.json({ error: "Profile not found" }, { status: 404 });
+  }
+
+  const canDownload = profileHasFeature(profile, "downloads");
+  if (!canDownload) {
+    return NextResponse.json(
+      {
+        error: "PDF/DOCX downloads require a paid plan. Upgrade to unlock unlimited downloads.",
+        upgradeRequired: true,
+      },
+      { status: 403 }
+    );
   }
 
   const limit = checkRateLimit(

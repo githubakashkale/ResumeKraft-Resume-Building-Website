@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { ChevronDown, HelpCircle } from "lucide-react";
 
 const faqs = [
@@ -50,51 +51,77 @@ export function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section id="faq" className="py-24 sm:py-32 relative">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="faq" className="py-20 sm:py-28 bg-landing-bg">
+      <div className="max-w-3xl mx-auto px-6 sm:px-10">
         {/* Header */}
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-500/10 text-surface-400 text-sm mb-4">
+        <div className="text-center mb-14">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-landing-blue-light text-landing-blue text-sm font-medium mb-6"
+          >
             <HelpCircle className="w-3.5 h-3.5" />
             FAQ
-          </div>
-          <h2 className="font-display font-bold text-3xl sm:text-4xl text-white mb-4">
+          </motion.div>
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-3xl sm:text-4xl font-semibold text-landing-dark mb-4 tracking-tight"
+          >
             Frequently Asked Questions
-          </h2>
+          </motion.h2>
         </div>
 
         {/* Accordion */}
         <div className="space-y-3">
           {faqs.map((faq, index) => (
-            <div
+            <motion.div
               key={index}
-              className="glass rounded-2xl overflow-hidden transition-all duration-300"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: index * 0.05 }}
+              className={`bg-white border rounded-2xl overflow-hidden transition-all duration-300 ${
+                openIndex === index
+                  ? "border-landing-blue/30 shadow-md"
+                  : "border-landing-border"
+              }`}
             >
               <button
                 onClick={() =>
                   setOpenIndex(openIndex === index ? null : index)
                 }
-                className="w-full flex items-center justify-between p-6 text-left group"
+                className="w-full flex items-center justify-between p-5 sm:p-6 text-left group"
               >
-                <span className="font-medium text-white pr-8 group-hover:text-primary-300 transition-colors">
+                <span
+                  className={`font-medium pr-8 transition-colors ${
+                    openIndex === index
+                      ? "text-landing-blue"
+                      : "text-landing-dark group-hover:text-landing-blue"
+                  }`}
+                >
                   {faq.question}
                 </span>
                 <ChevronDown
-                  className={`w-5 h-5 text-surface-400 flex-shrink-0 transition-transform duration-300 ${
-                    openIndex === index ? "rotate-180 text-primary-400" : ""
+                  className={`w-5 h-5 flex-shrink-0 transition-all duration-300 ${
+                    openIndex === index
+                      ? "rotate-180 text-landing-blue"
+                      : "text-landing-gray"
                   }`}
                 />
               </button>
               <div
                 className={`overflow-hidden transition-all duration-300 ${
-                  openIndex === index ? "max-h-96 pb-6" : "max-h-0"
+                  openIndex === index ? "max-h-96 pb-5 sm:pb-6" : "max-h-0"
                 }`}
               >
-                <p className="px-6 text-surface-400 leading-relaxed text-sm">
+                <p className="px-5 sm:px-6 text-landing-gray leading-relaxed text-sm">
                   {faq.answer}
                 </p>
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

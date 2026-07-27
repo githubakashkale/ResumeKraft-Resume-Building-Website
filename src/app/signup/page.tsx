@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { FileText, Mail, ArrowRight, Loader2, Sparkles } from "lucide-react";
@@ -11,6 +11,12 @@ export default function SignupPage() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
+  const [next, setNext] = useState("/dashboard");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setNext(params.get("next") || "/dashboard");
+  }, []);
 
   const getAuthSetupError = () => {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -39,7 +45,7 @@ export default function SignupPage() {
       const { error } = await supabase.auth.signInWithOtp({
         email,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
         },
       });
       if (error) throw error;
@@ -66,7 +72,7 @@ export default function SignupPage() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
         },
       });
       if (error) throw error;
@@ -82,25 +88,25 @@ export default function SignupPage() {
 
   if (sent) {
     return (
-      <div className="light-app min-h-screen flex items-center justify-center px-4 bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center px-4 bg-slate-50">
         <div className="absolute inset-0">
-          <div className="absolute top-1/3 left-1/3 w-[500px] h-[500px] bg-primary-600/15 rounded-full blur-[128px]" />
+          <div className="absolute top-1/3 left-1/3 w-[500px] h-[500px] bg-brand/5 rounded-full blur-[128px]" />
         </div>
-        <div className="relative glass rounded-3xl p-10 max-w-md w-full text-center">
-          <div className="w-16 h-16 rounded-2xl bg-green-500/10 flex items-center justify-center mx-auto mb-6">
-            <Mail className="w-8 h-8 text-green-400" />
+        <div className="relative bg-white rounded-2xl border border-slate-200 shadow-xl p-10 max-w-md w-full text-center">
+          <div className="w-16 h-16 rounded-2xl bg-green-50 flex items-center justify-center mx-auto mb-6">
+            <Mail className="w-8 h-8 text-green-500" />
           </div>
-          <h2 className="font-display font-bold text-2xl text-white mb-3">
+          <h2 className="font-display font-bold text-2xl text-slate-900 mb-3">
             Check Your Email
           </h2>
-          <p className="text-surface-400 mb-6">
+          <p className="text-slate-500 mb-6">
             We&apos;ve sent a magic link to{" "}
-            <span className="text-white font-medium">{email}</span>. Click it
+            <span className="text-slate-900 font-medium">{email}</span>. Click it
             to create your account.
           </p>
           <button
             onClick={() => setSent(false)}
-            className="text-primary-400 hover:text-primary-300 text-sm transition-colors"
+            className="text-brand hover:text-brand-hover text-sm transition-colors"
           >
             Use a different email
           </button>
@@ -110,28 +116,28 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="light-app min-h-screen flex items-center justify-center px-4 bg-slate-50">
+    <div className="min-h-screen flex items-center justify-center px-4 bg-slate-50">
       {/* Background */}
       <div className="absolute inset-0">
-        <div className="absolute top-1/3 left-1/3 w-[500px] h-[500px] bg-primary-600/15 rounded-full blur-[128px]" />
-        <div className="absolute bottom-1/3 right-1/3 w-[400px] h-[400px] bg-accent-600/10 rounded-full blur-[128px]" />
+        <div className="absolute top-1/3 left-1/3 w-[500px] h-[500px] bg-brand/5 rounded-full blur-[128px]" />
+        <div className="absolute bottom-1/3 right-1/3 w-[400px] h-[400px] bg-blue-100/40 rounded-full blur-[128px]" />
       </div>
 
-      <div className="relative glass rounded-3xl p-10 max-w-md w-full">
+      <div className="relative bg-white rounded-2xl border border-slate-200 shadow-xl p-10 max-w-md w-full">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2 justify-center mb-8">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-brand flex items-center justify-center shadow-md shadow-brand/20">
             <FileText className="w-5 h-5 text-white" />
           </div>
-          <span className="font-display font-bold text-xl text-white">
-            Resume<span className="gradient-text">Kraft</span>
+          <span className="font-display font-bold text-xl text-slate-900">
+            Resume<span className="text-brand">Kraft</span>
           </span>
         </Link>
 
-        <h1 className="font-display font-bold text-2xl text-white text-center mb-2">
+        <h1 className="font-display font-bold text-2xl text-slate-900 text-center mb-2">
           Create Your Account
         </h1>
-        <p className="text-surface-400 text-center mb-8">
+        <p className="text-slate-500 text-center mb-8">
           Start tailoring resumes for free — unlimited tailoring included
         </p>
 
@@ -139,7 +145,7 @@ export default function SignupPage() {
         <button
           onClick={handleGoogleSignup}
           disabled={googleLoading}
-          className="w-full flex items-center justify-center gap-3 bg-white hover:bg-gray-100 text-gray-800 font-medium py-3.5 rounded-xl transition-all mb-4 disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-50 text-slate-800 font-medium py-3.5 rounded-xl transition-all mb-4 disabled:opacity-60 disabled:cursor-not-allowed border border-slate-200 shadow-sm"
         >
           {googleLoading ? (
             <Loader2 className="w-5 h-5 animate-spin" />
@@ -157,10 +163,10 @@ export default function SignupPage() {
         {/* Divider */}
         <div className="relative my-6">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-surface-800" />
+            <div className="w-full border-t border-slate-200" />
           </div>
           <div className="relative flex justify-center text-xs">
-            <span className="px-3 bg-surface-950 text-surface-500">
+            <span className="px-3 bg-white text-slate-400">
               or sign up with email
             </span>
           </div>
@@ -169,7 +175,7 @@ export default function SignupPage() {
         {/* Email Form */}
         <form onSubmit={handleSignup}>
           <div className="mb-4">
-            <label htmlFor="email" className="block text-sm font-medium text-surface-300 mb-2">
+            <label htmlFor="email" className="block text-sm font-medium text-slate-600 mb-2">
               Email address
             </label>
             <input
@@ -179,16 +185,16 @@ export default function SignupPage() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
               required
-              className="w-full bg-surface-900 border border-surface-700 rounded-xl px-4 py-3 text-white placeholder-surface-500 focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 transition-all"
+              className="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-all"
             />
           </div>
 
-          {error && <p className="text-red-400 text-sm mb-4">{error}</p>}
+          {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-primary-600 to-accent-600 hover:from-primary-500 hover:to-accent-500 text-white font-medium py-3.5 rounded-xl transition-all disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 bg-brand hover:bg-brand-hover text-white font-medium py-3.5 rounded-xl transition-all disabled:opacity-50 shadow-md shadow-brand/20"
           >
             {loading ? (
               <Loader2 className="w-5 h-5 animate-spin" />
@@ -203,15 +209,15 @@ export default function SignupPage() {
         </form>
 
         {/* Benefits */}
-        <div className="mt-6 p-4 rounded-xl bg-primary-500/5 border border-primary-500/10">
-          <p className="text-xs text-surface-400 text-center">
+        <div className="mt-6 p-4 rounded-xl bg-brand-light border border-brand/10">
+          <p className="text-xs text-slate-600 text-center">
             ✨ Unlimited AI tailoring • 🔒 Your data stays private • 💳 No credit card needed
           </p>
         </div>
 
-        <p className="text-center text-surface-500 text-sm mt-6">
+        <p className="text-center text-slate-500 text-sm mt-6">
           Already have an account?{" "}
-          <Link href="/login" className="text-primary-400 hover:text-primary-300 transition-colors">
+          <Link href={`/login?next=${encodeURIComponent(next)}`} className="text-brand hover:text-brand-hover transition-colors font-medium">
             Sign in
           </Link>
         </p>

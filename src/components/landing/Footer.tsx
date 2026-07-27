@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { FileText, Mail } from "lucide-react";
 
@@ -27,20 +29,20 @@ const socials = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-surface-800/50 bg-surface-950/50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <footer className="bg-landing-dark text-white">
+      <div className="max-w-[1400px] mx-auto px-6 sm:px-10 py-16">
         <div className="grid md:grid-cols-5 gap-12">
           {/* Brand */}
           <div className="md:col-span-2">
             <Link href="/" className="flex items-center gap-2 mb-4">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-landing-blue flex items-center justify-center">
                 <FileText className="w-5 h-5 text-white" />
               </div>
-              <span className="font-display font-bold text-xl text-white">
-                Resume<span className="gradient-text">Kraft</span>
+              <span className="font-semibold text-xl text-white">
+                Resume<span className="text-landing-blue">Kraft</span>
               </span>
             </Link>
-            <p className="text-surface-500 text-sm leading-relaxed mb-6 max-w-sm">
+            <p className="text-white/50 text-sm leading-relaxed mb-6 max-w-sm">
               AI-powered resume tailoring built specifically for the Indian job
               market. Optimize for Naukri, LinkedIn, and every ATS out there.
             </p>
@@ -50,7 +52,7 @@ export function Footer() {
                   key={social.label}
                   href={social.href}
                   aria-label={social.label}
-                  className="w-9 h-9 rounded-lg bg-surface-800/50 hover:bg-surface-700 flex items-center justify-center text-surface-400 hover:text-white transition-all"
+                  className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/60 hover:text-white transition-all"
                 >
                   <social.icon className="w-4 h-4" />
                 </a>
@@ -61,13 +63,15 @@ export function Footer() {
           {/* Links */}
           {Object.entries(footerLinks).map(([title, links]) => (
             <div key={title}>
-              <h4 className="font-semibold text-white text-sm mb-4">{title}</h4>
+              <h4 className="font-semibold text-white text-sm mb-4">
+                {title}
+              </h4>
               <ul className="space-y-3">
                 {links.map((link) => (
                   <li key={link.label}>
                     <a
                       href={link.href}
-                      className="text-surface-500 hover:text-surface-300 text-sm transition-colors"
+                      className="text-white/50 hover:text-white text-sm transition-colors"
                     >
                       {link.label}
                     </a>
@@ -79,11 +83,12 @@ export function Footer() {
         </div>
 
         {/* Bottom */}
-        <div className="mt-12 pt-8 border-t border-surface-800/50 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-surface-600 text-sm">
-            © {new Date().getFullYear()} ResumeKraft. Made with ❤️ in Pune, India.
+        <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-white/40 text-sm">
+            © {new Date().getFullYear()} ResumeKraft. Made with ❤️ in Pune,
+            India.
           </p>
-          <p className="text-surface-600 text-xs">
+          <p className="text-white/30 text-xs">
             Built for Indian job seekers, by an Indian developer.
           </p>
         </div>

@@ -50,36 +50,36 @@ export default function CoverLettersPage() {
     <div className="max-w-6xl mx-auto space-y-6">
       {/* Header */}
       <div>
-        <h1 className="font-display font-bold text-2xl sm:text-3xl text-white flex items-center gap-3">
-          <FileEdit className="w-7 h-7 text-amber-400" />
+        <h1 className="font-display font-bold text-2xl sm:text-3xl text-slate-900 flex items-center gap-3">
+          <FileEdit className="w-7 h-7 text-amber-500" />
           Cover Letters
         </h1>
-        <p className="text-surface-400 mt-1">
+        <p className="text-slate-500 mt-1">
           AI-generated cover letters in professional Indian English
         </p>
       </div>
 
       {message && (
-        <div className="rounded-xl border border-primary-500/20 bg-primary-500/10 px-4 py-3 text-sm text-primary-200">
+        <div className="rounded-xl border border-brand/20 bg-brand-light px-4 py-3 text-sm text-brand-dark">
           {message}
         </div>
       )}
 
       {coverLetters.length === 0 ? (
-        <div className="glass rounded-2xl p-16 text-center">
-          <div className="w-20 h-20 rounded-2xl bg-amber-500/10 flex items-center justify-center mx-auto mb-6">
-            <FileEdit className="w-10 h-10 text-amber-400" />
+        <div className="bg-white rounded-2xl border border-slate-200 p-16 text-center">
+          <div className="w-20 h-20 rounded-2xl bg-amber-50 flex items-center justify-center mx-auto mb-6">
+            <FileEdit className="w-10 h-10 text-amber-500" />
           </div>
-          <h2 className="font-display font-semibold text-xl text-white mb-3">
+          <h2 className="font-display font-semibold text-xl text-slate-900 mb-3">
             No Cover Letters Yet
           </h2>
-          <p className="text-surface-400 max-w-md mx-auto mb-8">
+          <p className="text-slate-500 max-w-md mx-auto mb-8">
             Cover letters are generated automatically when you tailor a resume.
             Go to Tailor Resume to create your first one.
           </p>
           <a
             href="/dashboard/tailor"
-            className="inline-flex items-center gap-2 bg-gradient-to-r from-primary-600 to-accent-600 text-white font-medium px-6 py-3 rounded-xl hover:shadow-lg hover:shadow-primary-500/20 transition-all"
+            className="inline-flex items-center gap-2 bg-brand text-white font-medium px-6 py-3 rounded-xl hover:bg-brand-hover transition-all shadow-md shadow-brand/20"
           >
             Tailor Resume to Generate
           </a>
@@ -89,27 +89,27 @@ export default function CoverLettersPage() {
           {coverLetters.map((cl) => (
             <div
               key={cl.id}
-              className="glass rounded-2xl p-6 hover:glow transition-all duration-300 group"
+              className="bg-white rounded-2xl border border-slate-200 p-6 hover:shadow-lg hover:shadow-brand/5 hover:border-brand/20 transition-all duration-300 group"
             >
               <div className="flex items-start justify-between mb-3">
                 <div>
-                  <h3 className="font-semibold text-white">
+                  <h3 className="font-semibold text-slate-900">
                     {cl.company_name || "Company not specified"}
                   </h3>
-                  <p className="text-sm text-surface-400">{cl.job_title}</p>
+                  <p className="text-sm text-slate-500">{cl.job_title}</p>
                 </div>
                 <button
                   onClick={() => copyCoverLetter(cl.cover_letter)}
-                  className="flex items-center gap-1.5 text-xs text-primary-400 hover:text-primary-300 opacity-0 group-hover:opacity-100 transition-all"
+                  className="flex items-center gap-1.5 text-xs text-brand hover:text-brand-hover opacity-0 group-hover:opacity-100 transition-all"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   Copy
                 </button>
               </div>
-              <p className="text-surface-400 text-sm line-clamp-3 mb-3">
+              <p className="text-slate-500 text-sm line-clamp-3 mb-3">
                 {cl.cover_letter}
               </p>
-              <div className="flex items-center gap-2 text-xs text-surface-500">
+              <div className="flex items-center gap-2 text-xs text-slate-400">
                 <Calendar className="w-3 h-3" />
                 {new Date(cl.created_at).toLocaleDateString()}
               </div>

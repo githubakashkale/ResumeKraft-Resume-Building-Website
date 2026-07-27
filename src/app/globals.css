@@ -5,8 +5,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
-  --background: #020617;
-  --foreground: #f8fafc;
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --brand: #2490FF;
+  --brand-hover: #1A7FE8;
+  --brand-light: #EAF4FF;
+  --brand-dark: #1565C0;
 }
 
 * {
@@ -33,42 +37,38 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: #f1f5f9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #cbd5e1;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: #94a3b8;
 }
 
-/* Glass effect */
+/* ============================================
+   UTILITY CLASSES
+   ============================================ */
 @layer utilities {
   .glass {
-    background: rgba(15, 23, 42, 0.4);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.06);
   }
 
   .glass-light {
-    background: rgba(30, 41, 59, 0.2);
-    backdrop-filter: blur(12px) saturate(150%);
-    -webkit-backdrop-filter: blur(12px) saturate(150%);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
   }
 
   .gradient-text {
-    background: linear-gradient(135deg, #a78bfa 0%, #f43f5e 50%, #8b5cf6 100%);
-    background-size: 200% auto;
+    background: linear-gradient(135deg, #2490FF 0%, #1565C0 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-    animation: gradientShift 4s ease infinite;
   }
 
   .gradient-border {
@@ -82,132 +82,118 @@ body {
     inset: 0;
     padding: 1px;
     border-radius: inherit;
-    background: linear-gradient(135deg, #7c3aed, #f43f5e, #7c3aed);
-    background-size: 300% 300%;
-    animation: gradientShift 8s ease infinite;
+    background: linear-gradient(135deg, #2490FF, #1565C0);
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
   }
 
   .glow {
-    box-shadow: 0 0 40px rgba(139, 92, 246, 0.1),
-                0 0 80px rgba(139, 92, 246, 0.05);
+    box-shadow: 0 4px 20px rgba(36, 144, 255, 0.08),
+                0 1px 3px rgba(0, 0, 0, 0.06);
   }
 
   .glow-accent {
-    box-shadow: 0 0 40px rgba(244, 63, 94, 0.1),
-                0 0 80px rgba(244, 63, 94, 0.05);
+    box-shadow: 0 4px 20px rgba(36, 144, 255, 0.12),
+                0 1px 3px rgba(0, 0, 0, 0.06);
   }
 
   .text-balance {
     text-wrap: balance;
   }
-
-  .light-app {
-    background: #f8fafc;
-    color: #0f172a;
-  }
-
-  .light-app .glass,
-  .light-app .glass-light {
-    background: #ffffff;
-    border-color: #e2e8f0;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-
-  .light-app .gradient-text {
-    background: none;
-    -webkit-text-fill-color: currentColor;
-    color: #2563eb;
-    animation: none;
-  }
-
-  .light-app .text-white {
-    color: #0f172a;
-  }
-
-  .light-app .text-surface-200,
-  .light-app .text-surface-300 {
-    color: #334155;
-  }
-
-  .light-app .text-surface-400,
-  .light-app .text-surface-500 {
-    color: #64748b;
-  }
-
-  .light-app .text-surface-600 {
-    color: #94a3b8;
-  }
-
-  .light-app .text-primary-300,
-  .light-app .text-primary-400,
-  .light-app .text-accent-300,
-  .light-app .text-accent-400 {
-    color: #2563eb;
-  }
-
-  .light-app .bg-surface-950,
-  .light-app .bg-surface-900,
-  .light-app .bg-surface-900\/50 {
-    background-color: #ffffff;
-  }
-
-  .light-app .bg-surface-800,
-  .light-app .bg-surface-800\/50,
-  .light-app .bg-surface-700 {
-    background-color: #f1f5f9;
-  }
-
-  .light-app .border-surface-800,
-  .light-app .border-surface-800\/50,
-  .light-app .border-surface-700,
-  .light-app .border-primary-500\/20 {
-    border-color: #e2e8f0;
-  }
-
-  .light-app input,
-  .light-app textarea,
-  .light-app select {
-    background-color: #ffffff;
-    border-color: #cbd5e1;
-    color: #0f172a;
-  }
-
-  .light-app input::placeholder,
-  .light-app textarea::placeholder {
-    color: #94a3b8;
-  }
-
-  .light-app [class*="bg-gradient-to-r"],
-  .light-app [class*="bg-gradient-to-br"] {
-    background-image: none;
-    background-color: #2563eb;
-    color: #ffffff;
-  }
-
-  .light-app [class*="bg-gradient-to-r"] *,
-  .light-app [class*="bg-gradient-to-br"] * {
-    color: #ffffff;
-  }
-
-  .light-app button[class*="bg-surface"],
-  .light-app a[class*="bg-surface"] {
-    background-color: #f1f5f9;
-    color: #0f172a;
-  }
 }
 
-/* Noise background */
-.noise-bg::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  opacity: 0.015;
-  z-index: 100;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+/* ============================================
+   LANDING PAGE STYLES
+   ============================================ */
+
+/* Landing page card */
+.landing-card {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.landing-card:hover {
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+}
+
+/* Landing floating widget */
+.landing-widget {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  padding: 16px 20px;
+}
+
+/* Landing hero background */
+.landing-hero-bg {
+  background: #F5F7FB;
+  border-radius: 32px;
+}
+
+/* Landing section */
+.landing-section {
+  background: #ffffff;
+}
+
+/* Circular progress for resume score */
+.score-ring {
+  transform: rotate(-90deg);
+}
+
+.score-ring-circle {
+  transition: stroke-dashoffset 1s ease-in-out;
+}
+
+/* Resume mockup styles */
+.resume-mockup {
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.resume-mockup-line {
+  height: 8px;
+  border-radius: 4px;
+  background: #E5E7EB;
+}
+
+.resume-mockup-line-blue {
+  background: #2490FF;
+  opacity: 0.3;
+}
+
+.resume-mockup-line-dark {
+  background: #1D2433;
+  opacity: 0.15;
+}
+
+/* Landing scrollbar override */
+.landing-page ::-webkit-scrollbar-track {
+  background: #F5F7FB;
+}
+
+.landing-page ::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+}
+
+.landing-page ::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }

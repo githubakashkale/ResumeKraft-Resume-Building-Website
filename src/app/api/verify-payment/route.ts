@@ -4,6 +4,7 @@ import { createServerSupabaseClient, createServiceRoleSupabaseClient } from "@/l
 import { PLANS } from "@/types/subscription";
 import { sendPaymentReceipt } from "@/lib/email/resend";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { getPlanAiCredits } from "@/lib/subscription";
 
 export async function POST(request: NextRequest) {
   const supabase = createServerSupabaseClient();
@@ -38,6 +39,10 @@ export async function POST(request: NextRequest) {
     razorpay_signature: string;
     planId: string;
   };
+
+  if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature || !planId) {
+    return NextResponse.json({ error: "Missing payment verification fields." }, { status: 400 });
+  }
 
   const secret = process.env.RAZORPAY_KEY_SECRET;
   const plan = PLANS.find((item) => item.id === planId && item.price > 0);
@@ -77,14 +82,38 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Payment order not found." }, { status: 404 });
   }
 
-  if (
-    payment.status === "paid" ||
-    payment.plan !== plan.id ||
-    payment.amount !== plan.price * 100 ||
-    payment.currency !== "INR" ||
-    payment.duration_days !== plan.duration_days
-  ) {
-    return NextResponse.json({ error: "Payment order does not match the selected plan." }, { status: 400 });
+  const amountMatches = Number(payment.amount) === plan.price * 100;
+  const planMatches =
+    payment.plan === plan.id &&
+    payment.currency === "INR" &&
+    Number(payment.duration_days) === plan.duration_days &&
+    amountMatches;
+
+  if (!planMatches) {
+    return NextResponse.json(
+      { error: "Payment order does not match the selected plan." },
+      { status: 400 }
+    );
+  }
+
+  // Idempotent: already verified — still ensure profile is on the paid plan.
+  if (payment.status === "paid") {
+    const { data: existingProfile } = await adminSupabase
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .single();
+
+    if (existingProfile?.plan === plan.id) {
+      return NextResponse.json({
+        success: true,
+        alreadyProcessed: true,
+        plan: plan.id,
+        planName: plan.name,
+        plan_expires_at: existingProfile.plan_expires_at,
+        profile: existingProfile,
+      });
+    }
   }
 
   const expiresAt = new Date();
@@ -104,34 +133,43 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Could not update payment status." }, { status: 500 });
   }
 
-  const { error: profileUpdateError } = await adminSupabase
+  const planAiCredits = getPlanAiCredits(plan.id);
+
+  const { data: updatedProfile, error: profileUpdateError } = await adminSupabase
     .from("profiles")
     .update({
       plan: plan.id,
       plan_expires_at: expiresAt.toISOString(),
       free_tailors_used: 0,
+      free_tailors_limit: planAiCredits,
+      updated_at: new Date().toISOString(),
     })
-    .eq("id", user.id);
-
-  if (profileUpdateError) {
-    console.error("Plan update error:", profileUpdateError);
-    return NextResponse.json({ error: "Payment verified but plan could not be updated." }, { status: 500 });
-  }
-
-  const { data: profile } = await adminSupabase
-    .from("profiles")
-    .select("full_name, email")
     .eq("id", user.id)
+    .select("*")
     .single();
 
+  if (profileUpdateError || !updatedProfile) {
+    console.error("Plan update error:", profileUpdateError);
+    return NextResponse.json(
+      { error: "Payment verified but plan could not be updated on your profile." },
+      { status: 500 }
+    );
+  }
+
   await sendPaymentReceipt({
-    to: profile?.email || user.email,
-    name: profile?.full_name,
+    to: updatedProfile.email || user.email,
+    name: updatedProfile.full_name,
     planName: plan.name,
     amount: plan.price * 100,
     expiresAt: expiresAt.toISOString(),
     paymentId: razorpay_payment_id,
   }).catch((error) => console.error("Payment receipt email error:", error));
 
-  return NextResponse.json({ success: true });
+  return NextResponse.json({
+    success: true,
+    plan: plan.id,
+    planName: plan.name,
+    plan_expires_at: expiresAt.toISOString(),
+    profile: updatedProfile,
+  });
 }

@@ -1,161 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
-import { getGeminiModel } from "@/lib/ai/gemini";
-import { runWithGeminiRetry } from "@/lib/ai/gemini-retry";
-import type { ResumeSection } from "@/types/resume";
+import { parseResumeText } from "@/lib/resume-parser";
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
-const emptyResumeData = (): ResumeSection => ({
-  personal_info: {
-    name: "",
-    email: "",
-    phone: "",
-    address: "",
-    links: ["", ""],
-  },
-  summary: "",
-  experience: [],
-  education: [],
-  skills: {
-    technical: [],
-    tools: [],
-    soft: [],
-  },
-  projects: [],
-  certifications: [],
-  languages: [],
-  hobbies: [],
-  achievements: [],
-});
-
-const toStringArray = (value: unknown): string[] => {
-  if (!Array.isArray(value)) return [];
-  return value
-    .map((item) => String(item ?? "").trim())
-    .filter(Boolean);
-};
-
-const cleanJson = (value: string) => value.replace(/```json|```/g, "").trim();
-
-const normalizeResumeData = (value: unknown): ResumeSection => {
-  const source = typeof value === "object" && value !== null ? value as Record<string, unknown> : {};
-  const base = emptyResumeData();
-  const personalInfo = typeof source.personal_info === "object" && source.personal_info !== null
-    ? source.personal_info as Record<string, unknown>
-    : {};
-  const skills = typeof source.skills === "object" && source.skills !== null
-    ? source.skills as Record<string, unknown>
-    : {};
-
-  return {
-    personal_info: {
-      name: String(personalInfo.name ?? "").trim(),
-      email: String(personalInfo.email ?? "").trim(),
-      phone: String(personalInfo.phone ?? "").trim(),
-      address: String(personalInfo.address ?? "").trim(),
-      links: [
-        ...toStringArray(personalInfo.links),
-        "",
-        "",
-      ].slice(0, 2),
-    },
-    summary: String(source.summary ?? "").trim(),
-    experience: Array.isArray(source.experience)
-      ? source.experience.map((item) => {
-          const entry = typeof item === "object" && item !== null ? item as Record<string, unknown> : {};
-          return {
-            title: String(entry.title ?? "").trim(),
-            company: String(entry.company ?? "").trim(),
-            location: String(entry.location ?? "").trim() || undefined,
-            duration: String(entry.duration ?? "").trim(),
-            bullets: toStringArray(entry.bullets),
-          };
-        }).filter((item) => item.title || item.company || item.duration || item.bullets.length)
-      : base.experience,
-    education: Array.isArray(source.education)
-      ? source.education.map((item) => {
-          const entry = typeof item === "object" && item !== null ? item as Record<string, unknown> : {};
-          return {
-            degree: String(entry.degree ?? "").trim(),
-            institution: String(entry.institution ?? "").trim(),
-            year: String(entry.year ?? "").trim(),
-            grade: String(entry.grade ?? "").trim() || undefined,
-          };
-        }).filter((item) => item.degree || item.institution || item.year || item.grade)
-      : base.education,
-    skills: {
-      technical: toStringArray(skills.technical),
-      tools: toStringArray(skills.tools),
-      soft: toStringArray(skills.soft),
-    },
-    projects: Array.isArray(source.projects)
-      ? source.projects.map((item) => {
-          const entry = typeof item === "object" && item !== null ? item as Record<string, unknown> : {};
-          return {
-            name: String(entry.name ?? "").trim(),
-            description: String(entry.description ?? "").trim(),
-            technologies: toStringArray(entry.technologies),
-            link: String(entry.link ?? "").trim() || undefined,
-          };
-        }).filter((item) => item.name || item.description || item.technologies.length || item.link)
-      : base.projects,
-    certifications: toStringArray(source.certifications),
-    languages: toStringArray(source.languages),
-    hobbies: toStringArray(source.hobbies),
-    achievements: toStringArray(source.achievements),
-  };
-};
-
-const extractStructuredResume = async (text: string): Promise<ResumeSection> => {
-  if (!process.env.GEMINI_API_KEY || !text.trim()) {
-    return emptyResumeData();
-  }
-
-  const model = getGeminiModel();
-  const result = await runWithGeminiRetry(() =>
-    model.generateContent(`Extract this resume into strict JSON matching this TypeScript shape:
-{
-  "personal_info": { "name": "", "email": "", "phone": "", "address": "", "links": ["", ""] },
-  "summary": "",
-  "experience": [{ "title": "", "company": "", "location": "", "duration": "", "bullets": [] }],
-  "education": [{ "degree": "", "institution": "", "year": "", "grade": "" }],
-  "skills": { "technical": [], "tools": [], "soft": [] },
-  "projects": [{ "name": "", "description": "", "technologies": [], "link": "" }],
-  "certifications": [],
-  "languages": [],
-  "hobbies": [],
-  "achievements": []
-}
-
-Rules:
-- Return JSON only. No markdown.
-- Keep original facts. Do not invent details.
-- Put each work entry, education entry, and project into its own object.
-- Put profile links in personal_info.links, with LinkedIn first and GitHub/portfolio second when possible.
-- If a field is missing, use an empty string or empty array.
-
-Resume text:
-${text.slice(0, 30000)}`)
-  );
-  const response = await result.response;
-  return normalizeResumeData(JSON.parse(cleanJson(response.text())));
-};
-
 export async function POST(request: NextRequest) {
   try {
-    const supabase = createServerSupabaseClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    // Auth is optional — guests can parse resumes too
+    let userId: string | null = null;
+    try {
+      const supabase = createServerSupabaseClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      userId = user?.id ?? null;
+    } catch {
+      // Supabase not configured or no session — continue as guest
     }
 
     const ip = getClientIp(request.headers);
-    const limit = checkRateLimit(`parse-resume:${user.id}:${ip}`, 12, 60 * 60 * 1000);
+    // Logged-in users get 12 uploads/hour; guests get 5/hour (by IP)
+    const rateLimitKey = userId
+      ? `parse-resume:${userId}:${ip}`
+      : `parse-resume:guest:${ip}`;
+    const maxUploads = userId ? 12 : 5;
+    const limit = checkRateLimit(rateLimitKey, maxUploads, 60 * 60 * 1000);
     if (!limit.allowed) {
       return NextResponse.json(rateLimitResponse(limit.retryAfter), {
         status: 429,
@@ -194,7 +62,6 @@ export async function POST(request: NextRequest) {
     let text = "";
 
     if (isPdf) {
-      // pdf-parse v2+ exports PDFParse class (v1 used a default function(buffer) API).
       const { PDFParse } = await import("pdf-parse");
       const parser = new PDFParse({ data: buffer });
       try {
@@ -204,7 +71,6 @@ export async function POST(request: NextRequest) {
         await parser.destroy();
       }
     } else if (isDocx) {
-      // Parse DOCX
       const mammoth = await import("mammoth");
       const result = await mammoth.extractRawText({ buffer });
       text = result.value;
@@ -216,14 +82,24 @@ export async function POST(request: NextRequest) {
       .replace(/\n{3,}/g, "\n\n")
       .trim();
 
-    let structuredData = emptyResumeData();
-    try {
-      structuredData = await extractStructuredResume(text);
-    } catch (error) {
-      console.error("Structured resume extraction error:", error);
+    if (!text) {
+      return NextResponse.json(
+        { error: "No readable text found in the file. The file may be a scanned image — please upload a text-based PDF or DOCX." },
+        { status: 422 }
+      );
     }
 
-    return NextResponse.json({ text, structuredData });
+    // Use fast rule-based parser (no AI needed)
+    const structuredData = parseResumeText(text);
+
+    // Check if we got meaningful data
+    const hasData = !!(structuredData.personal_info?.name ||
+      structuredData.summary ||
+      (structuredData.experience && structuredData.experience.length > 0) ||
+      (structuredData.education && structuredData.education.length > 0) ||
+      (structuredData.skills?.technical && structuredData.skills.technical.length > 0));
+
+    return NextResponse.json({ text, structuredData, hasData });
   } catch (error: unknown) {
     console.error("Parse resume error:", error);
     return NextResponse.json(

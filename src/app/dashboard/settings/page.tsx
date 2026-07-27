@@ -7,9 +7,12 @@ import {
   CreditCard,
   Shield,
   Check,
+  X,
   Crown,
+  Sparkles,
+  Zap,
 } from "lucide-react";
-import { PLANS } from "@/types/subscription";
+import { PLANS, PLAN_BENEFITS, getEffectiveBenefits } from "@/types/subscription";
 import { createClient } from "@/lib/supabase/client";
 import { useUser } from "@/components/AuthContext";
 
@@ -46,6 +49,7 @@ export default function SettingsPage() {
   );
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
+  const [checkoutPlanId, setCheckoutPlanId] = useState<string | null>(null);
   const [profileForm, setProfileForm] = useState({
     full_name: "",
     email: "",
@@ -107,77 +111,108 @@ export default function SettingsPage() {
     });
 
   const startCheckout = async (planId: string) => {
-    const loaded = await loadRazorpay();
-    if (!loaded) {
-      setMessage("Could not load Razorpay checkout.");
-      return;
+    setMessage("");
+    setCheckoutPlanId(planId);
+
+    try {
+      const loaded = await loadRazorpay();
+      if (!loaded) {
+        setMessage("Could not load Razorpay checkout.");
+        return;
+      }
+
+      const orderRes = await fetch("/api/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ planId }),
+      });
+      const order = await orderRes.json();
+
+      if (!orderRes.ok) {
+        setMessage(order.error || "Could not create payment order.");
+        return;
+      }
+
+      if (!window.Razorpay) {
+        setMessage("Razorpay checkout is unavailable.");
+        return;
+      }
+
+      const razorpay = new window.Razorpay({
+        key: order.keyId,
+        amount: order.amount,
+        currency: order.currency,
+        name: "ResumeKraft",
+        description: `${order.plan.name} plan`,
+        order_id: order.orderId,
+        prefill: {
+          name: profile?.full_name ?? "",
+          email: profile?.email ?? user?.email ?? "",
+        },
+        handler: async (response) => {
+          try {
+            const verifyRes = await fetch("/api/verify-payment", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ...response, planId }),
+            });
+            const verified = await verifyRes.json();
+            if (!verifyRes.ok) {
+              setMessage(verified.error || "Payment verification failed.");
+              return;
+            }
+            await refreshProfile();
+            setActiveTab("billing");
+            setMessage(
+              `${verified.planName || "Plan"} activated on your profile. Enjoy your premium features!`
+            );
+          } catch {
+            setMessage("Payment succeeded but profile refresh failed. Reload the page.");
+          }
+        },
+      });
+
+      razorpay.open();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Checkout failed.");
+    } finally {
+      setCheckoutPlanId(null);
     }
-
-    const orderRes = await fetch("/api/create-order", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ planId }),
-    });
-    const order = await orderRes.json();
-
-    if (!orderRes.ok) {
-      setMessage(order.error || "Could not create payment order.");
-      return;
-    }
-
-    if (!window.Razorpay) {
-      setMessage("Razorpay checkout is unavailable.");
-      return;
-    }
-
-    const razorpay = new window.Razorpay({
-      key: order.keyId,
-      amount: order.amount,
-      currency: order.currency,
-      name: "ResumeKraft",
-      description: `${order.plan.name} plan`,
-      order_id: order.orderId,
-      prefill: {
-        name: profile?.full_name ?? "",
-        email: profile?.email ?? "",
-      },
-      handler: async (response) => {
-        const verifyRes = await fetch("/api/verify-payment", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...response, planId }),
-        });
-        const verified = await verifyRes.json();
-        if (!verifyRes.ok) {
-          setMessage(verified.error || "Payment verification failed.");
-          return;
-        }
-        await refreshProfile();
-        setMessage("Plan upgraded.");
-      },
-    });
-
-    razorpay.open();
   };
+
+  // Get active benefits
+  const activeBenefits = getEffectiveBenefits(
+    profile?.plan,
+    profile?.plan_expires_at
+  );
+  const creditsUsed = profile?.free_tailors_used ?? 0;
+  const creditsLimit = activeBenefits.aiCredits;
+  const creditsRemaining = Math.max(0, creditsLimit - creditsUsed);
+  const creditsPercent = creditsLimit > 0 ? Math.min(100, (creditsUsed / creditsLimit) * 100) : 0;
+
+  const isExpired =
+    profile?.plan !== "free" &&
+    profile?.plan_expires_at &&
+    new Date(profile.plan_expires_at) <= new Date();
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Header */}
       <div>
-        <h1 className="font-display font-bold text-2xl sm:text-3xl text-white flex items-center gap-3">
-          <Settings className="w-7 h-7 text-surface-400" />
+        <h1 className="font-display font-bold text-2xl sm:text-3xl text-slate-900 flex items-center gap-3">
+          <Settings className="w-7 h-7 text-slate-400" />
           Settings
         </h1>
       </div>
 
       {message && (
-        <div className="rounded-xl border border-primary-500/20 bg-primary-500/10 px-4 py-3 text-sm text-primary-200">
+        <div className="rounded-xl border border-brand/20 bg-brand-light px-4 py-3 text-sm text-brand-dark">
           {message}
         </div>
       )}
 
       {/* Tabs */}
-      <div className="flex gap-2 p-1 glass rounded-xl">
+      <div className="flex gap-1 p-1 bg-slate-100 rounded-xl">
         {[
           { key: "profile" as const, label: "Profile", icon: User },
           { key: "billing" as const, label: "Billing & Plan", icon: CreditCard },
@@ -188,8 +223,8 @@ export default function SettingsPage() {
             onClick={() => setActiveTab(tab.key)}
             className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-lg text-sm font-medium transition-all ${
               activeTab === tab.key
-                ? "bg-primary-600/20 text-primary-300 border border-primary-500/20"
-                : "text-surface-400 hover:text-white"
+                ? "bg-white text-brand shadow-sm"
+                : "text-slate-500 hover:text-slate-900"
             }`}
           >
             <tab.icon className="w-4 h-4" />
@@ -200,55 +235,55 @@ export default function SettingsPage() {
 
       {/* Profile Tab */}
       {activeTab === "profile" && (
-        <div className="glass rounded-2xl p-6 space-y-6">
-          <h2 className="font-semibold text-white">Profile Information</h2>
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-6">
+          <h2 className="font-semibold text-slate-900">Profile Information</h2>
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm text-surface-300 mb-2">Full Name</label>
+              <label className="block text-sm text-slate-600 mb-2">Full Name</label>
               <input
                 type="text"
                 value={profileForm.full_name}
                 onChange={(e) => setProfileForm({ ...profileForm, full_name: e.target.value })}
                 placeholder="Your name"
-                className="w-full bg-surface-900 border border-surface-700 rounded-xl px-4 py-3 text-white placeholder-surface-600 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-all"
+                className="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-all"
               />
             </div>
             <div>
-              <label className="block text-sm text-surface-300 mb-2">Email</label>
+              <label className="block text-sm text-slate-600 mb-2">Email</label>
               <input
                 type="email"
                 value={profileForm.email}
                 placeholder="you@example.com"
                 disabled
-                className="w-full bg-surface-900/50 border border-surface-800 rounded-xl px-4 py-3 text-surface-500 cursor-not-allowed"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-400 cursor-not-allowed"
               />
             </div>
             <div>
-              <label className="block text-sm text-surface-300 mb-2">Current Role</label>
+              <label className="block text-sm text-slate-600 mb-2">Current Role</label>
               <input
                 type="text"
                 value={profileForm.current_designation}
                 onChange={(e) => setProfileForm({ ...profileForm, current_designation: e.target.value })}
                 placeholder="e.g., Software Engineer"
-                className="w-full bg-surface-900 border border-surface-700 rounded-xl px-4 py-3 text-white placeholder-surface-600 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-all"
+                className="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-all"
               />
             </div>
             <div>
-              <label className="block text-sm text-surface-300 mb-2">Experience (years)</label>
+              <label className="block text-sm text-slate-600 mb-2">Experience (years)</label>
               <input
                 type="number"
                 value={profileForm.experience_years}
                 onChange={(e) => setProfileForm({ ...profileForm, experience_years: e.target.value })}
                 placeholder="e.g., 3"
-                className="w-full bg-surface-900 border border-surface-700 rounded-xl px-4 py-3 text-white placeholder-surface-600 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-all"
+                className="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-all"
               />
             </div>
             <div>
-              <label className="block text-sm text-surface-300 mb-2">Notice Period</label>
+              <label className="block text-sm text-slate-600 mb-2">Notice Period</label>
               <select
                 value={profileForm.notice_period}
                 onChange={(e) => setProfileForm({ ...profileForm, notice_period: e.target.value })}
-                className="w-full bg-surface-900 border border-surface-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-all"
+                className="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-all"
               >
                 <option value="">Not specified</option>
                 <option value="Immediate">Immediate</option>
@@ -259,20 +294,20 @@ export default function SettingsPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm text-surface-300 mb-2">Target Role</label>
+              <label className="block text-sm text-slate-600 mb-2">Target Role</label>
               <input
                 type="text"
                 value={profileForm.target_role}
                 onChange={(e) => setProfileForm({ ...profileForm, target_role: e.target.value })}
                 placeholder="e.g., Senior Software Engineer"
-                className="w-full bg-surface-900 border border-surface-700 rounded-xl px-4 py-3 text-white placeholder-surface-600 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-all"
+                className="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-all"
               />
             </div>
           </div>
           <button
             onClick={updateProfile}
             disabled={saving}
-            className="bg-gradient-to-r from-primary-600 to-accent-600 text-white font-medium px-6 py-3 rounded-xl hover:shadow-lg hover:shadow-primary-500/20 transition-all disabled:opacity-60"
+            className="bg-brand text-white font-medium px-6 py-3 rounded-xl hover:bg-brand-hover transition-all disabled:opacity-60 shadow-md shadow-brand/20"
           >
             {saving ? "Saving..." : "Save Changes"}
           </button>
@@ -282,30 +317,83 @@ export default function SettingsPage() {
       {/* Billing Tab */}
       {activeTab === "billing" && (
         <div className="space-y-6">
-          {/* Current Plan */}
-          <div className="glass rounded-2xl p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="font-semibold text-white">Current Plan</h2>
-              <span className="px-3 py-1 rounded-full bg-surface-800 text-surface-300 text-sm">
-                {(profile?.plan ?? "free").replace(/^\w/, (char) => char.toUpperCase())} Plan
+          {/* Current Plan Card */}
+          <div className="bg-white rounded-2xl border border-slate-200 p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="font-semibold text-slate-900">Current Plan</h2>
+              <span className={`px-3 py-1 rounded-full text-sm font-medium capitalize ${
+                isExpired
+                  ? "bg-red-50 text-red-600"
+                  : profile?.plan === "free"
+                    ? "bg-slate-100 text-slate-600"
+                    : "bg-brand-light text-brand"
+              }`}>
+                {isExpired ? "Expired" : profile?.plan ?? "free"} Plan
               </span>
             </div>
-            <div className="p-4 rounded-xl bg-surface-900/50 border border-surface-800">
-              <div className="flex items-center justify-between">
+
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 mb-6">
+              <div className="flex items-center justify-between mb-1">
                 <div>
-                  <p className="text-white font-medium">Resume Tailoring</p>
-                  <p className="text-surface-400 text-sm">Unlimited on every plan</p>
-                </div>
-                <div className="text-right">
-                  <p className="font-display font-bold text-2xl text-white">
-                    Unlimited
+                  <p className="text-slate-900 font-medium capitalize">
+                    {PLANS.find((plan) => plan.id === (profile?.plan ?? "free"))?.name ?? "Free"}
+                  </p>
+                  <p className="text-slate-500 text-sm">
+                    {isExpired
+                      ? "Your plan has expired. Upgrade to continue enjoying premium features."
+                      : profile?.plan_expires_at
+                        ? `Active until ${new Date(profile.plan_expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}`
+                        : profile?.plan === "free"
+                          ? "Upgrade to unlock downloads, cover letters, and more"
+                          : "Subscription active"}
                   </p>
                 </div>
               </div>
-              <div className="mt-3 h-2 bg-surface-800 rounded-full overflow-hidden">
+            </div>
+
+            {/* AI Credits Usage */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-slate-600 flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-brand" />
+                  AI Generations Used
+                </span>
+                <span className="font-semibold text-slate-900">
+                  {creditsUsed} / {creditsLimit}
+                </span>
+              </div>
+              <div className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-primary-500 to-accent-500 rounded-full"
-                  style={{ width: "100%" }}
+                  className={`h-full rounded-full transition-all duration-500 ${
+                    creditsPercent >= 90
+                      ? "bg-red-500"
+                      : creditsPercent >= 70
+                        ? "bg-amber-500"
+                        : "bg-brand"
+                  }`}
+                  style={{ width: `${creditsPercent}%` }}
+                />
+              </div>
+              <p className="text-xs text-slate-400">
+                {creditsRemaining} generation{creditsRemaining !== 1 ? "s" : ""} remaining
+              </p>
+            </div>
+
+            {/* Active Plan Benefits */}
+            <div className="mt-6 pt-6 border-t border-slate-100">
+              <h3 className="text-sm font-semibold text-slate-700 mb-3">Your Plan Includes</h3>
+              <div className="grid sm:grid-cols-2 gap-2">
+                <BenefitItem label="PDF & DOCX Downloads" active={activeBenefits.downloads} />
+                <BenefitItem label="Premium Templates" active={activeBenefits.premiumTemplates} />
+                <BenefitItem label="Cover Letters" active={activeBenefits.coverLetters} />
+                <BenefitItem label="Full ATS Feedback" active={activeBenefits.fullAtsFeedback} />
+                <BenefitItem label="AI Suggestions" active={activeBenefits.aiSuggestions} />
+                <BenefitItem
+                  label={activeBenefits.maxResumes === -1
+                    ? "Unlimited Resumes"
+                    : `${activeBenefits.maxResumes} Resume${activeBenefits.maxResumes !== 1 ? "s" : ""}`
+                  }
+                  active={true}
                 />
               </div>
             </div>
@@ -313,85 +401,122 @@ export default function SettingsPage() {
 
           {/* Upgrade Plans */}
           <div className="grid md:grid-cols-2 gap-4">
-            {PLANS.filter((p) => p.price > 0).map((plan) => (
-              <div
-                key={plan.id}
-                className={`glass rounded-2xl p-6 transition-all hover:glow ${
-                  plan.highlighted ? "border border-primary-500/30" : ""
-                }`}
-              >
-                {plan.highlighted && (
-                  <div className="flex items-center gap-1.5 text-xs text-primary-400 mb-3">
-                    <Crown className="w-3.5 h-3.5" />
-                    Recommended
-                  </div>
-                )}
-                <h3 className="font-display font-semibold text-xl text-white">
-                  {plan.name}
-                </h3>
-                <div className="flex items-baseline gap-1 mt-1 mb-4">
-                  <span className="font-display font-bold text-3xl text-white">
-                    ₹{plan.price}
-                  </span>
-                  <span className="text-surface-500 text-sm">
-                    / {plan.duration_days} days
-                  </span>
-                </div>
-                <ul className="space-y-2 mb-6">
-                  {plan.features.map((f) => (
-                    <li key={f} className="flex items-center gap-2 text-sm text-surface-300">
-                      <Check className="w-4 h-4 text-primary-400 flex-shrink-0" />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  onClick={() => startCheckout(plan.id)}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-primary-600 to-accent-600 text-white font-medium hover:shadow-lg hover:shadow-primary-500/20 transition-all"
+            {PLANS.filter((p) => p.price > 0).map((plan) => {
+              const planBenefits = PLAN_BENEFITS[plan.id];
+              const isCurrentPlan = profile?.plan === plan.id && !isExpired;
+
+              return (
+                <div
+                  key={plan.id}
+                  className={`bg-white rounded-2xl border p-6 transition-all hover:shadow-lg hover:shadow-brand/5 ${
+                    plan.highlighted ? "border-brand/30 ring-1 ring-brand/10" : "border-slate-200"
+                  }`}
                 >
-                  Upgrade to {plan.name}
-                </button>
-              </div>
-            ))}
+                  {plan.highlighted && (
+                    <div className="flex items-center gap-1.5 text-xs text-brand mb-3">
+                      <Crown className="w-3.5 h-3.5" />
+                      Recommended
+                    </div>
+                  )}
+                  <h3 className="font-display font-semibold text-xl text-slate-900">
+                    {plan.name}
+                  </h3>
+                  <div className="flex items-baseline gap-1 mt-1 mb-4">
+                    <span className="font-display font-bold text-3xl text-slate-900">
+                      ₹{plan.price}
+                    </span>
+                    <span className="text-slate-500 text-sm">
+                      / {plan.duration_days} days
+                    </span>
+                  </div>
+
+                  {/* Plan-specific key benefits */}
+                  <ul className="space-y-2 mb-6">
+                    <li className="flex items-center gap-2 text-sm text-slate-600">
+                      <Zap className="w-4 h-4 text-brand flex-shrink-0" />
+                      {planBenefits.aiCredits} AI generations
+                    </li>
+                    {plan.features.map((f) => (
+                      <li key={f} className="flex items-center gap-2 text-sm text-slate-600">
+                        <Check className="w-4 h-4 text-brand flex-shrink-0" />
+                        {f}
+                      </li>
+                    ))}
+                    {!planBenefits.coverLetters && (
+                      <li className="flex items-center gap-2 text-sm text-slate-300">
+                        <X className="w-4 h-4 flex-shrink-0" />
+                        <span className="line-through">Cover letters</span>
+                      </li>
+                    )}
+                  </ul>
+                  <button
+                    onClick={() => startCheckout(plan.id)}
+                    disabled={checkoutPlanId === plan.id || isCurrentPlan}
+                    className="w-full py-3 rounded-xl bg-brand text-white font-medium hover:bg-brand-hover transition-all disabled:opacity-60 shadow-md shadow-brand/20"
+                  >
+                    {isCurrentPlan
+                      ? "Current plan"
+                      : checkoutPlanId === plan.id
+                        ? "Opening checkout…"
+                        : `Pay ₹${plan.price} — Activate`}
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
 
       {/* Privacy Tab */}
       {activeTab === "privacy" && (
-        <div className="glass rounded-2xl p-6 space-y-6">
-          <h2 className="font-semibold text-white">Privacy & Security</h2>
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-6">
+          <h2 className="font-semibold text-slate-900">Privacy & Security</h2>
           <div className="space-y-4">
-            <div className="p-4 rounded-xl bg-green-500/5 border border-green-500/20">
-              <div className="flex items-center gap-2 text-green-400 font-medium mb-1">
+            <div className="p-4 rounded-xl bg-green-50 border border-green-200">
+              <div className="flex items-center gap-2 text-green-600 font-medium mb-1">
                 <Shield className="w-4 h-4" />
                 Your Data is Secure
               </div>
-              <p className="text-surface-400 text-sm">
+              <p className="text-slate-600 text-sm">
                 All your data is encrypted and stored securely with Row Level Security.
                 No one — not even our team — can access your resumes.
               </p>
             </div>
-            <div className="p-4 rounded-xl bg-surface-900/50 border border-surface-800">
-              <h3 className="text-white font-medium mb-1">AI Data Usage</h3>
-              <p className="text-surface-400 text-sm">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <h3 className="text-slate-900 font-medium mb-1">AI Data Usage</h3>
+              <p className="text-slate-500 text-sm">
                 Your resume data is sent to Google Gemini AI for processing. Google&apos;s API
                 does not use your data for training. Data is processed and discarded.
               </p>
             </div>
-            <div className="p-4 rounded-xl bg-surface-900/50 border border-surface-800">
-              <h3 className="text-white font-medium mb-1">Delete Account</h3>
-              <p className="text-surface-400 text-sm mb-3">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <h3 className="text-slate-900 font-medium mb-1">Delete Account</h3>
+              <p className="text-slate-500 text-sm mb-3">
                 Permanently delete your account and all associated data including
                 resumes, cover letters, and application history.
               </p>
-              <button className="text-red-400 hover:text-red-300 text-sm font-medium transition-colors">
+              <button className="text-red-500 hover:text-red-600 text-sm font-medium transition-colors">
                 Delete My Account
               </button>
             </div>
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/* ─── Benefit Item Component ─────────────────────── */
+
+function BenefitItem({ label, active }: { label: string; active: boolean }) {
+  return (
+    <div className={`flex items-center gap-2 text-sm py-1 ${active ? "text-slate-700" : "text-slate-300"}`}>
+      {active ? (
+        <Check className="w-4 h-4 text-green-500 flex-shrink-0" />
+      ) : (
+        <X className="w-4 h-4 text-slate-300 flex-shrink-0" />
+      )}
+      <span className={active ? "" : "line-through"}>{label}</span>
     </div>
   );
 }

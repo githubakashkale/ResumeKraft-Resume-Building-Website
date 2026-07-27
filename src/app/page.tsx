@@ -13,14 +13,7 @@ import { Footer } from "@/components/landing/Footer";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-surface-950 text-white relative overflow-hidden noise-bg">
-      {/* Global ambient background */}
-      <div className="fixed inset-0 -z-20 pointer-events-none">
-        <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-primary-600/8 rounded-full blur-[180px]" />
-        <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-accent-600/5 rounded-full blur-[160px]" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary-800/3 rounded-full blur-[200px]" />
-      </div>
-
+    <main className="min-h-screen bg-white text-landing-dark relative overflow-hidden landing-page">
       <Navbar />
       <Hero />
       <Features />

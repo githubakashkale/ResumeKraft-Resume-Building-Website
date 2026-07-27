@@ -1,7 +1,7 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 /** Override with `GEMINI_MODEL` in env if a model has available quota (see Google AI Studio). */
-export const GEMINI_MODEL = process.env.GEMINI_MODEL?.trim() || "gemini-2.0-flash";
+export const GEMINI_MODEL = process.env.GEMINI_MODEL?.trim() || "gemini-3.6-flash";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
