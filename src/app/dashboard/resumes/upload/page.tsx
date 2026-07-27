@@ -19,7 +19,6 @@ import { getTemplateEntry } from "@/lib/template-registry";
 import type { ResumeTemplate, ResumeSection } from "@/types/resume";
 
 const DRAFT_KEY = "resumekraft-editor-draft";
-const REFINE_KEY = "resumekraft-ai-refine";
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ACCEPTED_TYPES = [
   "application/pdf",
@@ -30,9 +29,9 @@ const ACCEPTED_EXTENSIONS = [".pdf", ".docx"];
 type UploadPhase = "idle" | "uploading" | "extracting" | "analyzing" | "success" | "error";
 
 const phases: { key: UploadPhase; label: string; percent: number }[] = [
-  { key: "uploading", label: "Uploading...", percent: 30 },
-  { key: "extracting", label: "Extracting Resume Data...", percent: 60 },
-  { key: "analyzing", label: "Analyzing Content...", percent: 90 },
+  { key: "uploading", label: "Uploading...", percent: 20 },
+  { key: "extracting", label: "Extracting text from resume...", percent: 45 },
+  { key: "analyzing", label: "AI arranging fields correctly...", percent: 90 },
   { key: "success", label: "Complete", percent: 100 },
 ];
 
@@ -84,22 +83,9 @@ function UploadResumePage() {
         resumeSource,
         updatedAt: new Date().toISOString(),
       };
+      // AI already arranged fields in /api/parse-resume — no background refine queue.
+      localStorage.removeItem("resumekraft-ai-refine");
       localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-
-      // Queue refinement for the editor rather than starting it on this page.
-      // Browser navigation can cancel an in-flight fetch, which made the old
-      // handoff intermittent. The editor starts this request immediately after
-      // it mounts and can safely show its progress there.
-      localStorage.setItem(
-        REFINE_KEY,
-        JSON.stringify({
-          status: "pending",
-          rawText,
-          parsedData: structuredData,
-          baseData: normalizePrefilledResume(structuredData),
-          createdAt: new Date().toISOString(),
-        })
-      );
 
       // Auto-redirect after 2.5 seconds
       redirectTimerRef.current = setTimeout(() => {
@@ -151,15 +137,22 @@ function UploadResumePage() {
         const formData = new FormData();
         formData.append("file", file);
 
-        // Phase 2: Extracting (switch phase when fetch starts)
+        // Phase 2–3: server extracts text, then Gemini arranges all fields
         setPhase("extracting");
         setProgress(25);
+
+        // Switch to AI phase after a short delay so the UI reflects the long AI step
+        const aiPhaseTimer = window.setTimeout(() => {
+          setPhase("analyzing");
+          setProgress(55);
+        }, 1200);
 
         const res = await fetch("/api/parse-resume", {
           method: "POST",
           body: formData,
         });
 
+        window.clearTimeout(aiPhaseTimer);
         clearInterval(progressInterval);
 
         const json = await res.json();
@@ -168,22 +161,21 @@ function UploadResumePage() {
           throw new Error(json.error || "Failed to parse resume.");
         }
 
-        // Phase 3: Analyzing
         setPhase("analyzing");
-        setProgress(90);
-        await new Promise((r) => setTimeout(r, 600));
+        setProgress(95);
 
-        // Log for debugging
         console.log("[Upload] API response:", {
           hasData: json.hasData,
+          aiRefined: json.aiRefined,
           personalName: json.structuredData?.personal_info?.name,
+          jobTitle: json.structuredData?.personal_info?.jobTitle,
+          email: json.structuredData?.personal_info?.email,
           experienceCount: json.structuredData?.experience?.length,
         });
 
         setProgress(100);
 
         if (!json.hasData) {
-          // The parser completed but could not recover enough structured content.
           setPhase("error");
           setErrorMsg(
             "We couldn't find enough information in your resume. Please check that the file contains readable text and is not a scanned image."
@@ -191,7 +183,12 @@ function UploadResumePage() {
           return;
         }
 
-        // Success — save draft and redirect
+        if (!json.aiRefined) {
+          console.warn(
+            "[Upload] AI field arrangement did not run — form may need manual fixes"
+          );
+        }
+
         setPhase("success");
         saveDraftAndRedirect(
           json.structuredData,
@@ -454,7 +451,7 @@ function UploadResumePage() {
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   <span className="text-sm font-medium">
-                    Information extracted successfully
+                    AI arranged your resume fields
                   </span>
                 </motion.div>
               </div>

@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 import { parseResumeText } from "@/lib/resume-parser";
+import { refineResumeWithAI } from "@/lib/ai/refine-parsed-resume";
+import { sanitizeParsedResume } from "@/lib/sanitize-parsed-resume";
+
+export const maxDuration = 60;
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
@@ -87,17 +91,41 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Use fast rule-based parser (no AI needed)
-    const structuredData = parseResumeText(text);
+    // 1) Fast regex parse (rough seed only — field placement is often wrong)
+    const regexParsed = sanitizeParsedResume(parseResumeText(text));
 
-    // Check if we got meaningful data
-    const hasData = !!(structuredData.personal_info?.name ||
+    // 2) Gemini arranges every field using raw text as source of truth
+    let structuredData = regexParsed;
+    let aiRefined = false;
+    try {
+      const refined = await refineResumeWithAI(text, regexParsed);
+      if (refined) {
+        structuredData = refined;
+        aiRefined = true;
+      } else {
+        console.warn("[parse-resume] AI structuring returned null — using sanitized regex parse");
+      }
+    } catch (aiError) {
+      console.error(
+        "[parse-resume] AI structuring threw:",
+        aiError instanceof Error ? aiError.message : aiError
+      );
+    }
+
+    const hasData = !!(
+      structuredData.personal_info?.name ||
       structuredData.summary ||
       (structuredData.experience && structuredData.experience.length > 0) ||
       (structuredData.education && structuredData.education.length > 0) ||
-      (structuredData.skills?.technical && structuredData.skills.technical.length > 0));
+      (structuredData.skills?.technical && structuredData.skills.technical.length > 0)
+    );
 
-    return NextResponse.json({ text, structuredData, hasData });
+    return NextResponse.json({
+      text,
+      structuredData,
+      hasData,
+      aiRefined,
+    });
   } catch (error: unknown) {
     console.error("Parse resume error:", error);
     return NextResponse.json(

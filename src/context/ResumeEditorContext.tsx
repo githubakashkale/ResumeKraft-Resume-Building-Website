@@ -221,7 +221,8 @@ export function ResumeEditorProvider({ children }: { children: ReactNode }) {
   // ── Upload and prefill (for in-editor uploads) ─────
   const uploadAndPrefill = useCallback(async (file: File) => {
     setUploadLoading(true);
-    setMessage("Extracting resume…");
+    setIsAiRefining(true);
+    setMessage("Extracting resume & AI arranging fields…");
     try {
       const formData = new FormData();
       formData.append("file", file);
@@ -229,42 +230,20 @@ export function ResumeEditorProvider({ children }: { children: ReactNode }) {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Upload failed");
       if (json.structuredData) {
-        const importedData = normalizePrefilledResume(json.structuredData);
-        const importedSignature = JSON.stringify(importedData);
-        setData(importedData);
-
-        // Refinement must never replace changes made while it is running.
-        setIsAiRefining(true);
-        void (async () => {
-          try {
-            const { response, result } = await requestRefinement(
-              json.text,
-              json.structuredData as ResumeSection
-            );
-            if (!isMountedRef.current) return;
-            if (response.ok && result?.refined && result.structuredData) {
-              const isUnmodified = JSON.stringify(currentDataRef.current) === importedSignature;
-              if (isUnmodified) {
-                console.log("[refine] Applying AI refined resume data.");
-                setData(normalizePrefilledResume(result.structuredData as ResumeSection));
-                setMessage("✨ AI has improved your resume data accuracy");
-                window.setTimeout(() => setMessage(""), 5000);
-              } else {
-                console.log("[refine] AI refinement completed but skipped because user has modified the data in the meantime.");
-              }
-            } else {
-              console.warn("[refine] AI refinement failed or skipped on server:", result);
-            }
-          } catch (err) {
-            console.error("[refine] AI refinement call threw error:", err);
-          } finally {
-            if (isMountedRef.current) setIsAiRefining(false);
-          }
-        })();
+        // /api/parse-resume already runs Gemini after text extraction
+        setData(normalizePrefilledResume(json.structuredData));
+        localStorage.removeItem(REFINE_KEY);
       }
       if (isMountedRef.current) {
-        setMessage("Resume imported — review your details in Edit.");
+        setMessage(
+          json.aiRefined
+            ? "Resume imported — AI arranged your fields. Review in Edit."
+            : "Resume imported — review your details in Edit."
+        );
         setActiveTab("edit");
+        window.setTimeout(() => {
+          if (isMountedRef.current) setMessage("");
+        }, 5000);
       }
     } catch (e) {
       if (isMountedRef.current) {
@@ -273,6 +252,7 @@ export function ResumeEditorProvider({ children }: { children: ReactNode }) {
     } finally {
       if (isMountedRef.current) {
         setUploadLoading(false);
+        setIsAiRefining(false);
       }
     }
   }, []);

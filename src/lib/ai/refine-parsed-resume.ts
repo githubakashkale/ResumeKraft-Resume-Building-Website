@@ -2,49 +2,53 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import { GEMINI_MODEL } from "@/lib/ai/gemini";
 import { runWithGeminiRetry } from "@/lib/ai/gemini-retry";
 import { getRefineResumePrompt } from "@/lib/ai/prompts/refine-resume";
-import { sanitizeParsedResume } from "@/lib/sanitize-parsed-resume";
+import {
+  looksLikeEmail,
+  looksLikePhone,
+  sanitizeParsedResume,
+} from "@/lib/sanitize-parsed-resume";
 import type { ResumeSection } from "@/types/resume";
 
-/**
- * Use a lighter Gemini config for refinement: lower temperature (we want
- * deterministic corrections, not creative writing) and fewer output tokens
- * (the payload is a small JSON fix-up, not a full generation).
- */
 function getRefinementModel(systemInstruction: string) {
   const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
   return genAI.getGenerativeModel({
     model: GEMINI_MODEL,
     systemInstruction: { role: "system", parts: [{ text: systemInstruction }] },
     generationConfig: {
-      temperature: 0.2,
+      temperature: 0.1,
       topP: 0.8,
-      maxOutputTokens: 4096,
+      maxOutputTokens: 8192,
       responseMimeType: "application/json",
     },
   });
 }
 
-/**
- * Safely extract a JSON object from the AI response text.
- * Handles markdown fences, leading/trailing whitespace, and partial responses.
- */
 function extractJson(text: string): Record<string, unknown> {
-  // Strip markdown code fences if present
   const cleaned = text.replace(/```json\s*/gi, "").replace(/```\s*/g, "").trim();
 
   try {
     return JSON.parse(cleaned) as Record<string, unknown>;
   } catch {
-    // Try to find the outermost JSON object
     const match = cleaned.match(/\{[\s\S]*\}/);
     if (!match) throw new Error("No valid JSON found in AI response");
     return JSON.parse(match[0]) as Record<string, unknown>;
   }
 }
 
+function safeRoleOrName(aiValue: unknown, fallback: string, maxLength: number): string {
+  const ai = typeof aiValue === "string" ? aiValue.trim() : "";
+  if (ai) {
+    if (looksLikeEmail(ai) || looksLikePhone(ai)) return "";
+    return ai.slice(0, maxLength);
+  }
+  // Never restore regex mistakes like email-in-jobTitle
+  if (!fallback || looksLikeEmail(fallback) || looksLikePhone(fallback)) return "";
+  return fallback.slice(0, maxLength);
+}
+
 /**
  * Validates and normalises the AI response into a proper ResumeSection.
- * Missing fields are filled from the original parsed data as fallback.
+ * Prefer AI values for field placement; regex parse is only a weak fallback.
  */
 function validateRefinedData(
   raw: Record<string, unknown>,
@@ -69,8 +73,8 @@ function validateRefinedData(
 
   const refined: ResumeSection = {
     personal_info: {
-      name: text(pi.name, original.personal_info?.name ?? "", 120),
-      jobTitle: text(pi.jobTitle, original.personal_info?.jobTitle ?? "", 160),
+      name: safeRoleOrName(pi.name, original.personal_info?.name ?? "", 120),
+      jobTitle: safeRoleOrName(pi.jobTitle, original.personal_info?.jobTitle ?? "", 160),
       email: text(pi.email, original.personal_info?.email ?? "", 254),
       phone: text(pi.phone, original.personal_info?.phone ?? "", 80),
       address: text(pi.address, original.personal_info?.address ?? "", 300),
@@ -126,17 +130,12 @@ function validateRefinedData(
     achievements: strings(raw.achievements, original.achievements ?? [], 30, 1_000),
   };
 
-  // Deterministic pass: never trust AI to leave email/phone in jobTitle, etc.
   return sanitizeParsedResume(refined);
 }
 
 /**
- * Refines regex-parsed resume data using Gemini AI.
- *
- * @param rawText  - The original plain text extracted from the uploaded file.
- * @param parsed   - The structured data produced by the rule-based parser.
- * @returns The corrected ResumeSection, or `null` if AI refinement fails
- *          (caller should fall back to the original parsed data).
+ * Uses Gemini to arrange resume fields correctly from raw extracted text.
+ * Regex-parsed data is only a weak hint — raw text is the source of truth.
  */
 export async function refineResumeWithAI(
   rawText: string,
@@ -151,27 +150,26 @@ export async function refineResumeWithAI(
     const systemPrompt = getRefineResumePrompt();
     const model = getRefinementModel(systemPrompt);
 
-    // Keep both the header and trailing sections. Resumes frequently put skills,
-    // projects, and education near the end, so a prefix-only slice loses context.
-    const truncatedText = rawText.length > 12_000
-      ? `${rawText.slice(0, 8_000)}\n\n[...middle omitted...]\n\n${rawText.slice(-4_000)}`
-      : rawText;
+    const truncatedText =
+      rawText.length > 14_000
+        ? `${rawText.slice(0, 9_000)}\n\n[...middle omitted...]\n\n${rawText.slice(-5_000)}`
+        : rawText;
 
-    // Sanitize before sending so the model starts from cleaner field placements.
     const sanitizedParsed = sanitizeParsedResume(parsed);
 
     const userMessage = `## raw_text
 ${truncatedText}
 
-## parsed_data
+## parsed_data (UNTRUSTED — often has wrong field placements; fix everything using raw_text)
 ${JSON.stringify(sanitizedParsed, null, 2)}
 
-Please analyze the raw_text, compare it with parsed_data, verify EVERY field (name, jobTitle, email, phone, address, links, experience, education, skills, projects, etc.), and return the corrected JSON. Never put an email or phone number in jobTitle or name.`;
+Build the complete corrected ResumeSection JSON from raw_text.
+Double-check personal_info: name, jobTitle, email, phone, address, links must each contain the right kind of value.
+jobTitle must be a job role — never an email or phone.`;
 
     const result = await runWithGeminiRetry(
       () => model.generateContent(userMessage),
-      // Billing is enabled; allow one quick retry for transient failures.
-      { maxAttempts: 2, maxDelayMs: 2_000 }
+      { maxAttempts: 3, maxDelayMs: 15_000 }
     );
 
     const responseText = result.response.text();
@@ -181,10 +179,15 @@ Please analyze the raw_text, compare it with parsed_data, verify EVERY field (na
     }
 
     const rawJson = extractJson(responseText);
-    // Fall back to sanitized parse (not the raw regex output) if AI omits fields.
-    return validateRefinedData(rawJson, sanitizedParsed);
+    const refined = validateRefinedData(rawJson, sanitizedParsed);
+    console.log("[refine] AI structuring succeeded", {
+      name: refined.personal_info?.name,
+      jobTitle: refined.personal_info?.jobTitle,
+      email: refined.personal_info?.email,
+      experienceCount: refined.experience?.length ?? 0,
+    });
+    return refined;
   } catch (error) {
-    // Graceful failure — the caller will use the original parsed data
     console.error("[refine] AI refinement failed:", error instanceof Error ? error.message : error);
     return null;
   }
