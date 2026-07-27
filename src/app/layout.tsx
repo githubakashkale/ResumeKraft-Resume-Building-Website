@@ -24,6 +24,7 @@ export const metadata: Metadata = {
 };
 
 import { AnimatedBackground } from "@/components/ui/AnimatedBackground";
+import { Analytics } from "@vercel/analytics/react";
 
 export default function RootLayout({
   children,
@@ -43,6 +44,7 @@ export default function RootLayout({
       <body>
         <AnimatedBackground />
         {children}
+        <Analytics />
       </body>
     </html>
   );
