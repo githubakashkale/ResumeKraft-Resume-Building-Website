@@ -126,10 +126,17 @@ export default function SettingsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ planId }),
       });
-      const order = await orderRes.json();
+
+      let order: any;
+      try {
+        order = await orderRes.json();
+      } catch {
+        setMessage(`Server error (${orderRes.status}). Check server env keys or logs.`);
+        return;
+      }
 
       if (!orderRes.ok) {
-        setMessage(order.error || "Could not create payment order.");
+        setMessage(order?.error || "Could not create payment order.");
         return;
       }
 
@@ -156,9 +163,15 @@ export default function SettingsPage() {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ ...response, planId }),
             });
-            const verified = await verifyRes.json();
+            let verified: any;
+            try {
+              verified = await verifyRes.json();
+            } catch {
+              setMessage(`Verification server error (${verifyRes.status}). Reload page.`);
+              return;
+            }
             if (!verifyRes.ok) {
-              setMessage(verified.error || "Payment verification failed.");
+              setMessage(verified?.error || "Payment verification failed.");
               return;
             }
             await refreshProfile();

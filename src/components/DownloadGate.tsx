@@ -166,9 +166,15 @@ export function DownloadGateProvider({
           body: JSON.stringify({ planId }),
         });
 
-        const orderData = await orderRes.json();
+        let orderData: any;
+        try {
+          orderData = await orderRes.json();
+        } catch {
+          throw new Error(`Server returned error (${orderRes.status}). Check Razorpay environment keys.`);
+        }
+
         if (!orderRes.ok)
-          throw new Error(orderData.error || "Failed to create order.");
+          throw new Error(orderData?.error || "Failed to create order.");
 
         // Open Razorpay checkout
         const Razorpay = (window as unknown as { Razorpay: unknown })
