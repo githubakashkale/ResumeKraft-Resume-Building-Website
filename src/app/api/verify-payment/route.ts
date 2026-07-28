@@ -175,10 +175,11 @@ export async function POST(request: NextRequest) {
       plan_expires_at: expiresAt.toISOString(),
       profile: updatedProfile,
     });
-  } catch (globalErr: any) {
+  } catch (globalErr: unknown) {
     console.error("Unhandled error in /api/verify-payment:", globalErr);
+    const errObj = globalErr as { message?: string };
     return NextResponse.json(
-      { error: globalErr?.message || "An unexpected server error occurred during verification." },
+      { error: errObj?.message || "An unexpected server error occurred during verification." },
       { status: 500 }
     );
   }

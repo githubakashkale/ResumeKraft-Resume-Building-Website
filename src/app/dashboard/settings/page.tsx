@@ -127,16 +127,25 @@ export default function SettingsPage() {
         body: JSON.stringify({ planId }),
       });
 
-      let order: any;
+      type CreateOrderResult = {
+        keyId?: string;
+        amount?: number;
+        currency?: string;
+        orderId?: string;
+        plan?: { name: string };
+        error?: string;
+      };
+
+      let orderResData: CreateOrderResult = {};
       try {
-        order = await orderRes.json();
+        orderResData = (await orderRes.json()) as CreateOrderResult;
       } catch {
         setMessage(`Server error (${orderRes.status}). Check server env keys or logs.`);
         return;
       }
 
-      if (!orderRes.ok) {
-        setMessage(order?.error || "Could not create payment order.");
+      if (!orderRes.ok || !orderResData.keyId || !orderResData.orderId || !orderResData.plan || !orderResData.amount) {
+        setMessage(orderResData.error || "Could not create payment order.");
         return;
       }
 
@@ -146,12 +155,12 @@ export default function SettingsPage() {
       }
 
       const razorpay = new window.Razorpay({
-        key: order.keyId,
-        amount: order.amount,
-        currency: order.currency,
+        key: orderResData.keyId,
+        amount: orderResData.amount,
+        currency: orderResData.currency || "INR",
         name: "ResumeKraft",
-        description: `${order.plan.name} plan`,
-        order_id: order.orderId,
+        description: `${orderResData.plan.name} plan`,
+        order_id: orderResData.orderId,
         prefill: {
           name: profile?.full_name ?? "",
           email: profile?.email ?? user?.email ?? "",
@@ -163,21 +172,22 @@ export default function SettingsPage() {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ ...response, planId }),
             });
-            let verified: any;
+            type VerifyResult = { planName?: string; error?: string };
+            let verifiedResData: VerifyResult = {};
             try {
-              verified = await verifyRes.json();
+              verifiedResData = (await verifyRes.json()) as VerifyResult;
             } catch {
               setMessage(`Verification server error (${verifyRes.status}). Reload page.`);
               return;
             }
             if (!verifyRes.ok) {
-              setMessage(verified?.error || "Payment verification failed.");
+              setMessage(verifiedResData.error || "Payment verification failed.");
               return;
             }
             await refreshProfile();
             setActiveTab("billing");
             setMessage(
-              `${verified.planName || "Plan"} activated on your profile. Enjoy your premium features!`
+              `${verifiedResData.planName || "Plan"} activated on your profile. Enjoy your premium features!`
             );
           } catch {
             setMessage("Payment succeeded but profile refresh failed. Reload the page.");

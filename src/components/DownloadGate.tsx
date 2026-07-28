@@ -166,15 +166,16 @@ export function DownloadGateProvider({
           body: JSON.stringify({ planId }),
         });
 
-        let orderData: any;
+        type OrderData = { keyId?: string; amount?: number; currency?: string; orderId?: string; plan?: { name: string }; error?: string };
+        let orderData: OrderData = {};
         try {
-          orderData = await orderRes.json();
+          orderData = (await orderRes.json()) as OrderData;
         } catch {
           throw new Error(`Server returned error (${orderRes.status}). Check Razorpay environment keys.`);
         }
 
         if (!orderRes.ok)
-          throw new Error(orderData?.error || "Failed to create order.");
+          throw new Error(orderData.error || "Failed to create order.");
 
         // Open Razorpay checkout
         const Razorpay = (window as unknown as { Razorpay: unknown })
@@ -189,7 +190,7 @@ export function DownloadGateProvider({
           amount: orderData.amount,
           currency: orderData.currency,
           name: "ResumeKraft",
-          description: `${orderData.plan.name} Plan`,
+          description: `${orderData.plan?.name ?? "Premium"} Plan`,
           order_id: orderData.orderId,
           handler: async (response: {
             razorpay_order_id: string;

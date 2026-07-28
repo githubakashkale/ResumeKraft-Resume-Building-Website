@@ -54,21 +54,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    let order: any;
+    let order: { id: string; amount: number; currency: string };
     try {
       const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
-      order = await razorpay.orders.create({
+      order = (await razorpay.orders.create({
         amount: plan.price * 100,
         currency: "INR",
         receipt: `rk_${user.id.slice(0, 8)}_${Date.now()}`,
         notes: { user_id: user.id, plan_id: plan.id },
-      });
-    } catch (orderErr: any) {
+      })) as { id: string; amount: number; currency: string };
+    } catch (orderErr: unknown) {
       console.error("Razorpay order creation error:", orderErr);
+      const errObj = orderErr as { error?: { description?: string }; description?: string; message?: string };
       const rzpMsg =
-        orderErr?.error?.description ||
-        orderErr?.description ||
-        orderErr?.message ||
+        errObj?.error?.description ||
+        errObj?.description ||
+        errObj?.message ||
         "Razorpay rejected order creation. Please check your Razorpay Key ID and Secret.";
       return NextResponse.json(
         { error: `Razorpay Error: ${rzpMsg}` },
@@ -112,10 +113,11 @@ export async function POST(request: NextRequest) {
       keyId,
       plan,
     });
-  } catch (globalErr: any) {
+  } catch (globalErr: unknown) {
     console.error("Unhandled error in /api/create-order:", globalErr);
+    const errObj = globalErr as { message?: string };
     return NextResponse.json(
-      { error: globalErr?.message || "An unexpected server error occurred." },
+      { error: errObj?.message || "An unexpected server error occurred." },
       { status: 500 }
     );
   }
