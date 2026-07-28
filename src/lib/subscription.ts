@@ -8,18 +8,20 @@ import {
   type PlanBenefits,
   PLAN_BENEFITS,
   getEffectiveBenefits,
+  isPlanExpired,
 } from "@/types/subscription";
 
-interface ProfileLike {
-  plan: PlanId | string | null;
-  plan_expires_at: string | null;
-  free_tailors_used: number;
-  free_tailors_limit: number;
+export interface ProfileLike {
+  plan?: PlanId | string | null;
+  plan_expires_at?: string | null;
+  downloads_used?: number | null;
+  downloads_limit?: number | null;
+  ai_creations_used?: number | null;
+  ai_creations_limit?: number | null;
+  free_tailors_used?: number | null;
+  free_tailors_limit?: number | null;
 }
 
-/**
- * Get the effective benefits for the given profile.
- */
 export function getProfileBenefits(profile: ProfileLike): PlanBenefits {
   return getEffectiveBenefits(
     profile.plan as PlanId,
@@ -27,10 +29,97 @@ export function getProfileBenefits(profile: ProfileLike): PlanBenefits {
   );
 }
 
+export function hasActivePaidPlan(profile: ProfileLike): boolean {
+  if (!profile.plan || profile.plan === "free") return false;
+  return !isPlanExpired(profile.plan_expires_at);
+}
+
 /**
- * Check if the user still has AI generation credits remaining.
- * Returns { allowed, remaining, limit }.
+ * Check download quota for user profile.
  */
+export function checkDownloadLimit(profile: ProfileLike): {
+  allowed: boolean;
+  used: number;
+  limit: number;
+  remaining: number;
+  reason?: "no_active_plan" | "limit_reached";
+} {
+  if (!hasActivePaidPlan(profile)) {
+    return {
+      allowed: false,
+      used: profile.downloads_used ?? 0,
+      limit: 0,
+      remaining: 0,
+      reason: "no_active_plan",
+    };
+  }
+
+  const benefits = getProfileBenefits(profile);
+  const limit = profile.downloads_limit ?? benefits.downloadsLimit;
+  const used = profile.downloads_used ?? 0;
+  const remaining = Math.max(0, limit - used);
+
+  if (used >= limit) {
+    return {
+      allowed: false,
+      used,
+      limit,
+      remaining: 0,
+      reason: "limit_reached",
+    };
+  }
+
+  return {
+    allowed: true,
+    used,
+    limit,
+    remaining,
+  };
+}
+
+/**
+ * Check AI Resume Creation quota for user profile.
+ */
+export function checkAiCreationLimit(profile: ProfileLike): {
+  allowed: boolean;
+  used: number;
+  limit: number;
+  remaining: number;
+  reason?: "no_active_plan" | "limit_reached";
+} {
+  if (!hasActivePaidPlan(profile)) {
+    return {
+      allowed: false,
+      used: profile.ai_creations_used ?? 0,
+      limit: 0,
+      remaining: 0,
+      reason: "no_active_plan",
+    };
+  }
+
+  const benefits = getProfileBenefits(profile);
+  const limit = profile.ai_creations_limit ?? benefits.aiCreationsLimit;
+  const used = profile.ai_creations_used ?? 0;
+  const remaining = Math.max(0, limit - used);
+
+  if (used >= limit) {
+    return {
+      allowed: false,
+      used,
+      limit,
+      remaining: 0,
+      reason: "limit_reached",
+    };
+  }
+
+  return {
+    allowed: true,
+    used,
+    limit,
+    remaining,
+  };
+}
+
 export function checkAiCredits(profile: ProfileLike): {
   allowed: boolean;
   remaining: number;
@@ -48,9 +137,6 @@ export function checkAiCredits(profile: ProfileLike): {
   };
 }
 
-/**
- * Check if the user has access to a specific feature.
- */
 export function profileHasFeature(
   profile: ProfileLike,
   feature: keyof PlanBenefits
@@ -62,18 +148,6 @@ export function profileHasFeature(
   return false;
 }
 
-/**
- * Check if the user has an active (non-expired) paid plan.
- */
-export function hasActivePaidPlan(profile: ProfileLike): boolean {
-  if (!profile.plan || profile.plan === "free") return false;
-  if (!profile.plan_expires_at) return false;
-  return new Date(profile.plan_expires_at) > new Date();
-}
-
-/**
- * Get the AI credits limit for a plan (used during payment verification).
- */
 export function getPlanAiCredits(planId: PlanId): number {
   return (PLAN_BENEFITS[planId] ?? PLAN_BENEFITS.free).aiCredits;
 }

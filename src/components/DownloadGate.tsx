@@ -14,15 +14,14 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Download,
-  Shield,
-  Crown,
   Loader2,
   CheckCircle2,
   X,
   FileDown,
+  AlertCircle,
 } from "lucide-react";
 import { useUser } from "@/components/AuthContext";
-import { PLANS, hasFeature } from "@/types/subscription";
+import { PLANS, canUpgradePlan, isPlanExpired } from "@/types/subscription";
 
 /* ─── Types ───────────────────────────────────────── */
 
@@ -33,6 +32,7 @@ const PENDING_DOWNLOAD_KEY = "resumekraft-pending-download";
 
 interface DownloadGateContextValue {
   requestDownload: (format: DownloadFormat) => void;
+  showUpgradeModal: (reason?: string) => void;
 }
 
 const DownloadGateContext = createContext<DownloadGateContextValue | null>(null);
@@ -60,13 +60,13 @@ export function DownloadGateProvider({
   const { user, profile, refreshProfile } = useUser();
   const pathname = usePathname();
   const [showModal, setShowModal] = useState(false);
-  const [pendingFormat, setPendingFormat] = useState<DownloadFormat | null>(
-    null
-  );
+  const [modalReason, setModalReason] = useState<string | null>(null);
+  const [pendingFormat, setPendingFormat] = useState<DownloadFormat | null>(null);
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
   const paymentPendingRef = useRef(false);
   const resumedDownloadRef = useRef(false);
+
   const currentPath = useMemo(() => {
     if (typeof window === "undefined") {
       return pathname;
@@ -74,25 +74,43 @@ export function DownloadGateProvider({
     return `${window.location.pathname}${window.location.search}`;
   }, [pathname]);
 
-  const hasActiveSubscription = useCallback(() => {
-    if (!profile) return false;
-    return hasFeature(profile.plan, profile.plan_expires_at, "downloads");
-  }, [profile]);
-
   const executeDownload = useCallback(
     async (format: DownloadFormat) => {
       setIsDownloading(true);
       try {
+        // Record download usage on backend
+        const res = await fetch("/api/record-download", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+        });
+
+        const data = await res.json().catch(() => null);
+
+        if (!res.ok || !data?.allowed) {
+          setShowModal(true);
+          setModalReason(
+            data?.error ||
+              "You have reached your resume download limit. Please upgrade your plan to continue downloading resumes."
+          );
+          setIsDownloading(false);
+          await refreshProfile();
+          return;
+        }
+
+        // Perform actual download action
         if (format === "pdf") {
           await onDownloadPdf();
         } else {
           await onDownloadDocx();
         }
+
+        await refreshProfile();
         setDownloadSuccess(true);
         setTimeout(() => {
           setDownloadSuccess(false);
           setShowModal(false);
           setPendingFormat(null);
+          setModalReason(null);
         }, 2000);
       } catch (err) {
         console.error("Download error:", err);
@@ -100,7 +118,7 @@ export function DownloadGateProvider({
         setIsDownloading(false);
       }
     },
-    [onDownloadPdf, onDownloadDocx]
+    [onDownloadPdf, onDownloadDocx, refreshProfile]
   );
 
   const requestDownload = useCallback(
@@ -114,18 +132,35 @@ export function DownloadGateProvider({
         return;
       }
 
-      if (hasActiveSubscription()) {
-        // Has subscription, download directly
-        void executeDownload(format);
+      const isExpired = isPlanExpired(profile?.plan_expires_at);
+      const downloadsUsed = profile?.downloads_used ?? 0;
+      const downloadsLimit = profile?.downloads_limit ?? 0;
+      const hasActivePlan = profile?.plan && profile.plan !== "free" && !isExpired;
+
+      if (!hasActivePlan) {
+        setPendingFormat(format);
+        setModalReason("You need an active subscription plan to download resumes. Please select a plan below to upgrade.");
+        setShowModal(true);
         return;
       }
 
-      // Show modal prompting upgrade
-      setPendingFormat(format);
-      setShowModal(true);
+      if (downloadsUsed >= downloadsLimit) {
+        setPendingFormat(format);
+        setModalReason(`You have reached your resume download limit (${downloadsUsed}/${downloadsLimit} used). Please upgrade your plan to continue downloading.`);
+        setShowModal(true);
+        return;
+      }
+
+      // Download allowed, execute download
+      void executeDownload(format);
     },
-    [currentPath, user, hasActiveSubscription, executeDownload]
+    [currentPath, user, profile, executeDownload]
   );
+
+  const showUpgradeModal = useCallback((reason?: string) => {
+    setModalReason(reason || "Please upgrade your plan to access this feature.");
+    setShowModal(true);
+  }, []);
 
   useEffect(() => {
     if (!user || resumedDownloadRef.current || typeof window === "undefined") {
@@ -144,14 +179,20 @@ export function DownloadGateProvider({
     localStorage.removeItem(RETURN_PATH_KEY);
     localStorage.removeItem(PENDING_DOWNLOAD_KEY);
 
-    if (hasActiveSubscription()) {
+    const isExpired = isPlanExpired(profile?.plan_expires_at);
+    const downloadsUsed = profile?.downloads_used ?? 0;
+    const downloadsLimit = profile?.downloads_limit ?? 0;
+    const hasActivePlan = profile?.plan && profile.plan !== "free" && !isExpired;
+
+    if (hasActivePlan && downloadsUsed < downloadsLimit) {
       void executeDownload(savedFormat);
       return;
     }
 
     setPendingFormat(savedFormat);
+    setModalReason("Please upgrade your plan to complete your download.");
     setShowModal(true);
-  }, [currentPath, executeDownload, hasActiveSubscription, user]);
+  }, [currentPath, executeDownload, profile, user]);
 
   // Handle Razorpay payment flow
   const handlePayment = useCallback(
@@ -159,7 +200,6 @@ export function DownloadGateProvider({
       if (!user) return;
 
       try {
-        // Create order
         const orderRes = await fetch("/api/create-order", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -171,13 +211,12 @@ export function DownloadGateProvider({
         try {
           orderData = (await orderRes.json()) as OrderData;
         } catch {
-          throw new Error(`Server returned error (${orderRes.status}). Check Razorpay environment keys.`);
+          throw new Error(`Server returned error (${orderRes.status}). Check Razorpay configuration.`);
         }
 
         if (!orderRes.ok)
           throw new Error(orderData.error || "Failed to create order.");
 
-        // Open Razorpay checkout
         const Razorpay = (window as unknown as { Razorpay: unknown })
           .Razorpay as new (options: Record<string, unknown>) => {
           open: () => void;
@@ -245,31 +284,29 @@ export function DownloadGateProvider({
       } catch (err) {
         console.error("Payment error:", err);
         paymentPendingRef.current = false;
+        alert(err instanceof Error ? err.message : "Payment checkout failed.");
       }
     },
     [user, profile, pendingFormat, executeDownload, refreshProfile]
   );
 
   const goToPricing = () => {
-    // Store return path so user can come back after viewing pricing
     if (typeof window !== "undefined") {
       localStorage.setItem(RETURN_PATH_KEY, currentPath);
     }
-    window.location.href = "/#pricing";
+    window.location.href = "/dashboard/settings";
   };
 
-  const contextValue: DownloadGateContextValue = { requestDownload };
-
+  const contextValue: DownloadGateContextValue = { requestDownload, showUpgradeModal };
   const paidPlans = PLANS.filter((p) => p.price > 0);
 
   return (
     <DownloadGateContext.Provider value={contextValue}>
       {children}
 
-      {/* Razorpay script */}
       <Script />
 
-      {/* Subscription Gate Modal */}
+      {/* Subscription / Limit Gate Modal */}
       <AnimatePresence>
         {showModal && (
           <motion.div
@@ -280,11 +317,12 @@ export function DownloadGateProvider({
           >
             {/* Backdrop */}
             <div
-              className="absolute inset-0 bg-black/20 backdrop-blur-sm"
+              className="absolute inset-0 bg-black/40 backdrop-blur-sm"
               onClick={() => {
                 if (!isDownloading) {
                   setShowModal(false);
                   setPendingFormat(null);
+                  setModalReason(null);
                 }
               }}
             />
@@ -294,7 +332,7 @@ export function DownloadGateProvider({
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="relative w-full max-w-lg bg-white rounded-3xl border border-slate-200 shadow-2xl p-8 shadow-2xl border border-white/10"
+              className="relative w-full max-w-lg bg-white rounded-3xl border border-slate-200 shadow-2xl p-8"
             >
               {/* Close */}
               {!isDownloading && (
@@ -302,6 +340,7 @@ export function DownloadGateProvider({
                   onClick={() => {
                     setShowModal(false);
                     setPendingFormat(null);
+                    setModalReason(null);
                   }}
                   className="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-900 transition-colors"
                 >
@@ -317,19 +356,19 @@ export function DownloadGateProvider({
                     animate={{ scale: 1 }}
                     transition={{ type: "spring", stiffness: 200 }}
                   >
-                    <CheckCircle2 className="w-16 h-16 text-green-400 mx-auto mb-4" />
+                    <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto mb-4" />
                   </motion.div>
                   <h3 className="text-xl font-bold text-slate-900 mb-2">
                     Download Complete!
                   </h3>
                   <p className="text-slate-500 text-sm">
-                    Your resume has been downloaded successfully.
+                    Your resume has been generated and downloaded successfully.
                   </p>
                 </div>
               ) : isDownloading ? (
                 /* Downloading */
                 <div className="text-center py-10">
-                  <Loader2 className="w-12 h-12 text-brand animate-spin mx-auto mb-4" />
+                  <Loader2 className="w-12 h-12 text-blue-600 animate-spin mx-auto mb-4" />
                   <h3 className="text-xl font-bold text-slate-900 mb-2">
                     Preparing Download...
                   </h3>
@@ -338,66 +377,83 @@ export function DownloadGateProvider({
                   </p>
                 </div>
               ) : (
-                /* Subscription Prompt */
+                /* Subscription / Upgrade Required Prompt */
                 <>
-                  <div className="text-center mb-8">
-                    <div className="w-16 h-16 rounded-2xl bg-brand-light flex items-center justify-center mx-auto mb-4 border border-brand/20">
-                      <Crown className="w-8 h-8 text-brand" />
+                  <div className="text-center mb-6">
+                    <div className="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center mx-auto mb-4 border border-amber-200">
+                      <AlertCircle className="w-7 h-7 text-amber-600" />
                     </div>
                     <h3 className="text-xl font-bold text-slate-900 mb-2">
-                      Upgrade to Download
+                      Upgrade Required
                     </h3>
-                    <p className="text-slate-500 text-sm max-w-sm mx-auto">
-                      Get unlimited resume downloads with a premium plan. 
-                      Choose a plan below or view all options.
+                    <p className="text-slate-600 text-sm max-w-sm mx-auto">
+                      {modalReason || "You have reached your current plan limit. Upgrade your subscription to continue using premium features."}
                     </p>
                   </div>
 
-                  {/* Quick plan cards */}
+                  {/* Quick Plan Upgrades */}
                   <div className="grid gap-3 mb-6">
-                    {paidPlans.map((plan) => (
-                      <button
-                        key={plan.id}
-                        onClick={() => handlePayment(plan.id)}
-                        className={`flex items-center justify-between p-4 rounded-2xl border transition-all group hover:-translate-y-0.5 ${
-                          plan.highlighted
-                            ? "border-brand/30 bg-brand/5 hover:border-brand/50"
-                            : "border-slate-300 hover:border-surface-600 bg-slate-50/50"
-                        }`}
-                      >
-                        <div className="text-left">
+                    {paidPlans.map((plan) => {
+                      const canUpgrade = canUpgradePlan(profile?.plan, profile?.plan_expires_at, plan.id);
+                      const isCurrentPlan = profile?.plan === plan.id && !isPlanExpired(profile?.plan_expires_at);
+
+                      return (
+                        <button
+                          key={plan.id}
+                          onClick={() => canUpgrade && handlePayment(plan.id)}
+                          disabled={!canUpgrade || isCurrentPlan}
+                          className={`flex items-center justify-between p-4 rounded-2xl border transition-all text-left ${
+                            plan.highlighted && canUpgrade
+                              ? "border-blue-500/40 bg-blue-50/50 hover:border-blue-500 hover:shadow-md"
+                              : canUpgrade
+                                ? "border-slate-200 hover:border-slate-300 bg-white hover:shadow-sm"
+                                : "border-slate-100 bg-slate-50 opacity-60 cursor-not-allowed"
+                          }`}
+                        >
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold text-slate-900 text-sm">
+                                {plan.name}
+                              </span>
+                              {plan.highlighted && (
+                                <span className="text-[10px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded-full">
+                                  BEST VALUE
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-slate-500 mt-1 flex items-center gap-3">
+                              <span>{plan.downloadsLimit} Downloads</span>
+                              <span>•</span>
+                              <span>{plan.aiCreationsLimit} AI Creations</span>
+                              <span>•</span>
+                              <span>{plan.duration_days} Days</span>
+                            </p>
+                          </div>
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-slate-900 text-sm">
-                              {plan.name}
+                              ₹{plan.price}
                             </span>
-                            {plan.highlighted && (
-                              <span className="text-[10px] font-bold bg-brand-light text-brand px-2 py-0.5 rounded-full">
-                                POPULAR
-                              </span>
-                            )}
+                            <div className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${
+                              isCurrentPlan
+                                ? "bg-slate-200 text-slate-600"
+                                : canUpgrade
+                                  ? "bg-blue-600 text-white hover:bg-blue-700"
+                                  : "bg-slate-200 text-slate-400"
+                            }`}>
+                              {isCurrentPlan ? "Active" : canUpgrade ? "Upgrade" : "Locked"}
+                            </div>
                           </div>
-                          <p className="text-xs text-slate-400 mt-0.5">
-                            {plan.duration_days} days access
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <span className="font-bold text-slate-900">
-                            ₹{plan.price}
-                          </span>
-                          <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center text-slate-900 group-hover:scale-110 transition-transform">
-                            <Shield className="w-4 h-4" />
-                          </div>
-                        </div>
-                      </button>
-                    ))}
+                        </button>
+                      );
+                    })}
                   </div>
 
-                  {/* View all plans link */}
+                  {/* View Settings Link */}
                   <button
                     onClick={goToPricing}
-                    className="w-full text-center text-sm text-brand hover:text-brand font-medium transition-colors"
+                    className="w-full text-center text-sm text-blue-600 hover:text-blue-700 font-semibold transition-colors"
                   >
-                    View all plans & features →
+                    Manage Billing & Subscription →
                   </button>
                 </>
               )}
@@ -425,7 +481,7 @@ export function DownloadPdfButton({
       onClick={() => requestDownload("pdf")}
       className={
         className ??
-        "flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand to-brand-hover text-slate-900 text-sm font-medium transition-all hover:shadow-lg hover:shadow-brand/20"
+        "flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-all shadow-md shadow-blue-500/20"
       }
     >
       <Download className="w-4 h-4" />
@@ -448,7 +504,7 @@ export function DownloadDocxButton({
       onClick={() => requestDownload("docx")}
       className={
         className ??
-        "flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-slate-900 text-sm font-medium transition-all hover:shadow-lg hover:shadow-blue-500/20"
+        "flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium transition-all shadow-md"
       }
     >
       <FileDown className="w-4 h-4" />

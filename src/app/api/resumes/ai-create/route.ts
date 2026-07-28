@@ -9,7 +9,7 @@ import {
 } from "@/lib/ai/prompts/create-resume";
 import { normalizePrefilledResume } from "@/lib/resume-defaults";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
-import { checkAiCredits } from "@/lib/subscription";
+import { checkAiCreationLimit, checkAiCredits } from "@/lib/subscription";
 import type { ResumeMode, ResumeSection } from "@/types/resume";
 
 const actions = new Set<AiResumeAction>(["create", "rewrite", "skills"]);
@@ -145,12 +145,30 @@ export async function POST(request: NextRequest) {
 
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("plan, plan_expires_at, free_tailors_used, free_tailors_limit")
+      .select("plan, plan_expires_at, ai_creations_used, ai_creations_limit, free_tailors_used, free_tailors_limit")
       .eq("id", user.id)
       .single();
 
     if (profileError || !profile) {
-      return NextResponse.json({ error: "Could not load your AI credit balance." }, { status: 500 });
+      return NextResponse.json({ error: "Could not load your AI creation balance." }, { status: 500 });
+    }
+
+    const aiCreationCheck = checkAiCreationLimit(profile);
+    if (!aiCreationCheck.allowed) {
+      const errorMsg =
+        aiCreationCheck.reason === "no_active_plan"
+          ? "You need an active subscription plan to create resumes with AI. Please upgrade your plan."
+          : `You have reached your AI resume creation limit (${aiCreationCheck.used}/${aiCreationCheck.limit}). Please upgrade your plan to create more resumes with AI.`;
+
+      return NextResponse.json(
+        {
+          error: errorMsg,
+          reason: aiCreationCheck.reason,
+          creationsUsed: aiCreationCheck.used,
+          creationsLimit: aiCreationCheck.limit,
+        },
+        { status: 403 }
+      );
     }
 
     const credits = checkAiCredits(profile);
@@ -244,7 +262,8 @@ Return the JSON object exactly as instructed.`;
     const { error: creditUpdateError } = await adminSupabase
       .from("profiles")
       .update({
-        free_tailors_used: profile.free_tailors_used + 1,
+        ai_creations_used: (profile.ai_creations_used ?? 0) + 1,
+        free_tailors_used: (profile.free_tailors_used ?? 0) + 1,
         updated_at: new Date().toISOString(),
       })
       .eq("id", user.id);

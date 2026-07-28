@@ -41,6 +41,25 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid plan selected." }, { status: 400 });
     }
 
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("plan, plan_expires_at")
+      .eq("id", user.id)
+      .single();
+
+    if (profile && profile.plan && profile.plan !== "free" && profile.plan_expires_at) {
+      const isExpired = new Date(profile.plan_expires_at) <= new Date();
+      if (!isExpired) {
+        const currentPlanObj = PLANS.find((p) => p.id === profile.plan) ?? { price: 0 };
+        if (plan.price <= currentPlanObj.price) {
+          return NextResponse.json(
+            { error: "You cannot downgrade or repurchase a lower plan while your current plan is active. Please select a higher plan to upgrade." },
+            { status: 400 }
+          );
+        }
+      }
+    }
+
     const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
 

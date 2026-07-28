@@ -20,6 +20,7 @@ import type { ResumeEditorDraft } from "@/types/resume-editor";
 import { DEFAULT_CUSTOMIZATION } from "@/types/resume-editor";
 import { getTemplateEntry } from "@/lib/template-registry";
 import { normalizePrefilledResume } from "@/lib/resume-defaults";
+import { useDownloadGate } from "@/components/DownloadGate";
 
 const DRAFT_KEY = "resumekraft-editor-draft";
 
@@ -36,6 +37,7 @@ type AiCreateResponse = {
   };
   creditsRemaining?: number;
   creditsLimit?: number;
+  reason?: string;
 };
 
 const actionOptions: {
@@ -127,6 +129,7 @@ function getResumeLabel(draft: ResumeEditorDraft | null) {
 function AiResumePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { showUpgradeModal } = useDownloadGate();
   const requestedTemplate = searchParams.get("template") as ResumeTemplate | null;
   const [currentDraft, setCurrentDraft] = useState<ResumeEditorDraft | null>(null);
   const [action, setAction] = useState<AiResumeAction>("create");
@@ -186,6 +189,9 @@ function AiResumePage() {
       };
 
       if (!response.ok) {
+        if (response.status === 403 || data?.reason === "limit_reached" || data?.reason === "no_active_plan") {
+          showUpgradeModal(data?.error || "You have reached your AI creation limit. Please upgrade your plan.");
+        }
         throw new Error(data?.error || "AI resume creation failed.");
       }
 

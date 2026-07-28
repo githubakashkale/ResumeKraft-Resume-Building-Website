@@ -143,6 +143,10 @@ export async function POST(request: NextRequest) {
       .update({
         plan: plan.id,
         plan_expires_at: expiresAt.toISOString(),
+        downloads_used: 0,
+        downloads_limit: plan.downloadsLimit,
+        ai_creations_used: 0,
+        ai_creations_limit: plan.aiCreationsLimit,
         free_tailors_used: 0,
         free_tailors_limit: planAiCredits,
         updated_at: new Date().toISOString(),

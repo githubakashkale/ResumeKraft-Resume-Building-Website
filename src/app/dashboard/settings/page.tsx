@@ -10,9 +10,9 @@ import {
   X,
   Crown,
   Sparkles,
-  Zap,
+  Download,
 } from "lucide-react";
-import { PLANS, PLAN_BENEFITS, getEffectiveBenefits } from "@/types/subscription";
+import { PLANS, canUpgradePlan, getEffectiveBenefits } from "@/types/subscription";
 import { createClient } from "@/lib/supabase/client";
 import { useUser } from "@/components/AuthContext";
 
@@ -208,10 +208,6 @@ export default function SettingsPage() {
     profile?.plan,
     profile?.plan_expires_at
   );
-  const creditsUsed = profile?.free_tailors_used ?? 0;
-  const creditsLimit = activeBenefits.aiCredits;
-  const creditsRemaining = Math.max(0, creditsLimit - creditsUsed);
-  const creditsPercent = creditsLimit > 0 ? Math.min(100, (creditsUsed / creditsLimit) * 100) : 0;
 
   const isExpired =
     profile?.plan !== "free" &&
@@ -343,11 +339,11 @@ export default function SettingsPage() {
           {/* Current Plan Card */}
           <div className="bg-white rounded-2xl border border-slate-200 p-6">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="font-semibold text-slate-900">Current Plan</h2>
+              <h2 className="font-semibold text-slate-900">Current Plan & Usage</h2>
               <span className={`px-3 py-1 rounded-full text-sm font-medium capitalize ${
                 isExpired
                   ? "bg-red-50 text-red-600"
-                  : profile?.plan === "free"
+                  : profile?.plan === "free" || !profile?.plan
                     ? "bg-slate-100 text-slate-600"
                     : "bg-brand-light text-brand"
               }`}>
@@ -363,47 +359,80 @@ export default function SettingsPage() {
                   </p>
                   <p className="text-slate-500 text-sm">
                     {isExpired
-                      ? "Your plan has expired. Upgrade to continue enjoying premium features."
+                      ? "Your plan has expired. Upgrade to continue downloading resumes and creating resumes with AI."
                       : profile?.plan_expires_at
                         ? `Active until ${new Date(profile.plan_expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}`
-                        : profile?.plan === "free"
-                          ? "Upgrade to unlock downloads, cover letters, and more"
+                        : profile?.plan === "free" || !profile?.plan
+                          ? "Purchase a plan to unlock resume downloads & AI resume creations"
                           : "Subscription active"}
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* AI Credits Usage */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-600 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-brand" />
-                  AI Generations Used
-                </span>
-                <span className="font-semibold text-slate-900">
-                  {creditsUsed} / {creditsLimit}
-                </span>
+            {/* Usage Progress Cards */}
+            <div className="grid sm:grid-cols-2 gap-4 mb-6">
+              {/* Resume Downloads */}
+              <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
+                <div className="flex items-center justify-between text-sm font-medium">
+                  <span className="text-slate-700 flex items-center gap-2">
+                    <Download className="w-4 h-4 text-blue-600" />
+                    Resume Downloads
+                  </span>
+                  <span className="text-slate-900 font-bold">
+                    {profile?.downloads_used ?? 0} / {profile?.downloads_limit ?? activeBenefits.downloadsLimit}
+                  </span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div
+                    className="h-full bg-blue-600 rounded-full transition-all"
+                    style={{
+                      width: `${Math.min(
+                        100,
+                        ((profile?.downloads_used ?? 0) /
+                          Math.max(1, (profile?.downloads_limit ?? activeBenefits.downloadsLimit) || 1)) *
+                          100
+                      )}%`,
+                    }}
+                  />
+                </div>
+                <p className="text-xs text-slate-400">
+                  {Math.max(0, (profile?.downloads_limit ?? activeBenefits.downloadsLimit) - (profile?.downloads_used ?? 0))} remaining
+                </p>
               </div>
-              <div className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all duration-500 ${
-                    creditsPercent >= 90
-                      ? "bg-red-500"
-                      : creditsPercent >= 70
-                        ? "bg-amber-500"
-                        : "bg-brand"
-                  }`}
-                  style={{ width: `${creditsPercent}%` }}
-                />
+
+              {/* AI Resume Creations */}
+              <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
+                <div className="flex items-center justify-between text-sm font-medium">
+                  <span className="text-slate-700 flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-amber-500" />
+                    AI Resume Creations
+                  </span>
+                  <span className="text-slate-900 font-bold">
+                    {profile?.ai_creations_used ?? 0} / {profile?.ai_creations_limit ?? activeBenefits.aiCreationsLimit}
+                  </span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div
+                    className="h-full bg-amber-500 rounded-full transition-all"
+                    style={{
+                      width: `${Math.min(
+                        100,
+                        ((profile?.ai_creations_used ?? 0) /
+                          Math.max(1, (profile?.ai_creations_limit ?? activeBenefits.aiCreationsLimit) || 1)) *
+                          100
+                      )}%`,
+                    }}
+                  />
+                </div>
+                <p className="text-xs text-slate-400">
+                  {Math.max(0, (profile?.ai_creations_limit ?? activeBenefits.aiCreationsLimit) - (profile?.ai_creations_used ?? 0))} remaining
+                </p>
               </div>
-              <p className="text-xs text-slate-400">
-                {creditsRemaining} generation{creditsRemaining !== 1 ? "s" : ""} remaining
-              </p>
             </div>
 
             {/* Active Plan Benefits */}
-            <div className="mt-6 pt-6 border-t border-slate-100">
+            <div className="pt-4 border-t border-slate-100">
               <h3 className="text-sm font-semibold text-slate-700 mb-3">Your Plan Includes</h3>
               <div className="grid sm:grid-cols-2 gap-2">
                 <BenefitItem label="PDF & DOCX Downloads" active={activeBenefits.downloads} />
@@ -411,77 +440,83 @@ export default function SettingsPage() {
                 <BenefitItem label="Cover Letters" active={activeBenefits.coverLetters} />
                 <BenefitItem label="Full ATS Feedback" active={activeBenefits.fullAtsFeedback} />
                 <BenefitItem label="AI Suggestions" active={activeBenefits.aiSuggestions} />
-                <BenefitItem
-                  label={activeBenefits.maxResumes === -1
-                    ? "Unlimited Resumes"
-                    : `${activeBenefits.maxResumes} Resume${activeBenefits.maxResumes !== 1 ? "s" : ""}`
-                  }
-                  active={true}
-                />
               </div>
             </div>
           </div>
 
           {/* Upgrade Plans */}
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid md:grid-cols-3 gap-4">
             {PLANS.filter((p) => p.price > 0).map((plan) => {
-              const planBenefits = PLAN_BENEFITS[plan.id];
-              const isCurrentPlan = profile?.plan === plan.id && !isExpired;
+              const isCurrentActivePlan = profile?.plan === plan.id && !isExpired;
+              const canUpgrade = canUpgradePlan(profile?.plan, profile?.plan_expires_at, plan.id);
 
               return (
                 <div
                   key={plan.id}
-                  className={`bg-white rounded-2xl border p-6 transition-all hover:shadow-lg hover:shadow-brand/5 ${
-                    plan.highlighted ? "border-brand/30 ring-1 ring-brand/10" : "border-slate-200"
+                  className={`bg-white rounded-2xl border p-6 flex flex-col justify-between transition-all ${
+                    plan.highlighted ? "border-brand/40 ring-2 ring-brand/10 shadow-lg" : "border-slate-200 hover:shadow-md"
                   }`}
                 >
-                  {plan.highlighted && (
-                    <div className="flex items-center gap-1.5 text-xs text-brand mb-3">
-                      <Crown className="w-3.5 h-3.5" />
-                      Recommended
+                  <div>
+                    {plan.highlighted && (
+                      <div className="flex items-center gap-1 text-xs font-bold text-brand mb-2 uppercase tracking-wide">
+                        <Crown className="w-3.5 h-3.5" />
+                        Best Value
+                      </div>
+                    )}
+                    <h3 className="font-display font-semibold text-lg text-slate-900">
+                      {plan.name}
+                    </h3>
+                    <div className="flex items-baseline gap-1.5 mt-1 mb-4">
+                      <span className="font-display font-bold text-3xl text-slate-900">
+                        ₹{plan.price}
+                      </span>
+                      {plan.originalPrice && (
+                        <span className="text-slate-400 line-through text-xs font-medium">
+                          ₹{plan.originalPrice}
+                        </span>
+                      )}
+                      <span className="text-slate-500 text-xs">
+                        / {plan.duration_days} day{plan.duration_days > 1 ? "s" : ""}
+                      </span>
                     </div>
-                  )}
-                  <h3 className="font-display font-semibold text-xl text-slate-900">
-                    {plan.name}
-                  </h3>
-                  <div className="flex items-baseline gap-1 mt-1 mb-4">
-                    <span className="font-display font-bold text-3xl text-slate-900">
-                      ₹{plan.price}
-                    </span>
-                    <span className="text-slate-500 text-sm">
-                      / {plan.duration_days} days
-                    </span>
+
+                    <ul className="space-y-2.5 mb-6 text-xs text-slate-600">
+                      <li className="flex items-center gap-2 font-medium text-slate-900">
+                        <Download className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
+                        {plan.downloadsLimit} Resume Downloads
+                      </li>
+                      <li className="flex items-center gap-2 font-medium text-slate-900">
+                        <Sparkles className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
+                        {plan.aiCreationsLimit} AI Resume Creations
+                      </li>
+                      {plan.features.map((f) => (
+                        <li key={f} className="flex items-center gap-2 text-slate-600">
+                          <Check className="w-3.5 h-3.5 text-green-500 flex-shrink-0" />
+                          {f}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
 
-                  {/* Plan-specific key benefits */}
-                  <ul className="space-y-2 mb-6">
-                    <li className="flex items-center gap-2 text-sm text-slate-600">
-                      <Zap className="w-4 h-4 text-brand flex-shrink-0" />
-                      {planBenefits.aiCredits} AI generations
-                    </li>
-                    {plan.features.map((f) => (
-                      <li key={f} className="flex items-center gap-2 text-sm text-slate-600">
-                        <Check className="w-4 h-4 text-brand flex-shrink-0" />
-                        {f}
-                      </li>
-                    ))}
-                    {!planBenefits.coverLetters && (
-                      <li className="flex items-center gap-2 text-sm text-slate-300">
-                        <X className="w-4 h-4 flex-shrink-0" />
-                        <span className="line-through">Cover letters</span>
-                      </li>
-                    )}
-                  </ul>
                   <button
                     onClick={() => startCheckout(plan.id)}
-                    disabled={checkoutPlanId === plan.id || isCurrentPlan}
-                    className="w-full py-3 rounded-xl bg-brand text-white font-medium hover:bg-brand-hover transition-all disabled:opacity-60 shadow-md shadow-brand/20"
+                    disabled={checkoutPlanId === plan.id || !canUpgrade}
+                    className={`w-full py-3 rounded-xl text-sm font-semibold transition-all shadow-md ${
+                      isCurrentActivePlan
+                        ? "bg-slate-100 text-slate-500 cursor-not-allowed border border-slate-200"
+                        : canUpgrade
+                          ? "bg-brand text-white hover:bg-brand-hover shadow-brand/20"
+                          : "bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200"
+                    }`}
                   >
-                    {isCurrentPlan
-                      ? "Current plan"
-                      : checkoutPlanId === plan.id
-                        ? "Opening checkout…"
-                        : `Pay ₹${plan.price} — Activate`}
+                    {isCurrentActivePlan
+                      ? "Active Plan"
+                      : !canUpgrade
+                        ? "Lower Tier"
+                        : checkoutPlanId === plan.id
+                          ? "Opening checkout…"
+                          : `Pay ₹${plan.price} — Upgrade`}
                   </button>
                 </div>
               );

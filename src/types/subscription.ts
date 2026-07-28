@@ -11,6 +11,10 @@ export interface UserProfile {
   expected_ctc: string | null;
   plan: PlanId;
   plan_expires_at: string | null;
+  downloads_used: number;
+  downloads_limit: number;
+  ai_creations_used: number;
+  ai_creations_limit: number;
   free_tailors_used: number;
   free_tailors_limit: number;
   created_at: string;
@@ -21,17 +25,23 @@ export interface UserProfile {
 
 export type PlanId =
   | "free"
+  | "starter"
+  | "weekly_pro"
+  | "monthly_pro"
+  // Legacy plan IDs mapped for backwards compatibility
   | "two_day"
   | "seven_day"
   | "monthly"
   | "ninety_day"
   | "annual"
-  | "basic"    // legacy
-  | "premium"; // legacy
+  | "basic"
+  | "premium";
 
 /* ─── Plan Benefits ────────────────────────────────── */
 
 export interface PlanBenefits {
+  downloadsLimit: number;
+  aiCreationsLimit: number;
   aiCredits: number;
   downloads: boolean;
   coverLetters: boolean;
@@ -41,13 +51,11 @@ export interface PlanBenefits {
   maxResumes: number; // -1 = unlimited
 }
 
-/**
- * Central source of truth for what each plan unlocks.
- * When a user purchases a plan, ONLY these benefits are granted.
- */
 export const PLAN_BENEFITS: Record<PlanId, PlanBenefits> = {
   free: {
-    aiCredits: 3,
+    downloadsLimit: 0,
+    aiCreationsLimit: 0,
+    aiCredits: 0,
     downloads: false,
     coverLetters: false,
     fullAtsFeedback: false,
@@ -55,7 +63,43 @@ export const PLAN_BENEFITS: Record<PlanId, PlanBenefits> = {
     aiSuggestions: false,
     maxResumes: 1,
   },
+  starter: {
+    downloadsLimit: 2,
+    aiCreationsLimit: 1,
+    aiCredits: 5,
+    downloads: true,
+    coverLetters: false,
+    fullAtsFeedback: true,
+    premiumTemplates: true,
+    aiSuggestions: true,
+    maxResumes: 3,
+  },
+  weekly_pro: {
+    downloadsLimit: 10,
+    aiCreationsLimit: 5,
+    aiCredits: 50,
+    downloads: true,
+    coverLetters: true,
+    fullAtsFeedback: true,
+    premiumTemplates: true,
+    aiSuggestions: true,
+    maxResumes: 10,
+  },
+  monthly_pro: {
+    downloadsLimit: 30,
+    aiCreationsLimit: 20,
+    aiCredits: 200,
+    downloads: true,
+    coverLetters: true,
+    fullAtsFeedback: true,
+    premiumTemplates: true,
+    aiSuggestions: true,
+    maxResumes: -1,
+  },
+  // Legacy plan mappings
   two_day: {
+    downloadsLimit: 5,
+    aiCreationsLimit: 2,
     aiCredits: 20,
     downloads: true,
     coverLetters: false,
@@ -65,6 +109,8 @@ export const PLAN_BENEFITS: Record<PlanId, PlanBenefits> = {
     maxResumes: 5,
   },
   seven_day: {
+    downloadsLimit: 10,
+    aiCreationsLimit: 5,
     aiCredits: 50,
     downloads: true,
     coverLetters: true,
@@ -74,6 +120,8 @@ export const PLAN_BENEFITS: Record<PlanId, PlanBenefits> = {
     maxResumes: 10,
   },
   monthly: {
+    downloadsLimit: 30,
+    aiCreationsLimit: 20,
     aiCredits: 100,
     downloads: true,
     coverLetters: true,
@@ -83,6 +131,8 @@ export const PLAN_BENEFITS: Record<PlanId, PlanBenefits> = {
     maxResumes: -1,
   },
   ninety_day: {
+    downloadsLimit: 90,
+    aiCreationsLimit: 50,
     aiCredits: 300,
     downloads: true,
     coverLetters: true,
@@ -92,6 +142,8 @@ export const PLAN_BENEFITS: Record<PlanId, PlanBenefits> = {
     maxResumes: -1,
   },
   annual: {
+    downloadsLimit: 365,
+    aiCreationsLimit: 200,
     aiCredits: 1200,
     downloads: true,
     coverLetters: true,
@@ -100,8 +152,9 @@ export const PLAN_BENEFITS: Record<PlanId, PlanBenefits> = {
     aiSuggestions: true,
     maxResumes: -1,
   },
-  // Legacy plan IDs mapped to reasonable defaults
   basic: {
+    downloadsLimit: 10,
+    aiCreationsLimit: 5,
     aiCredits: 50,
     downloads: true,
     coverLetters: false,
@@ -111,6 +164,8 @@ export const PLAN_BENEFITS: Record<PlanId, PlanBenefits> = {
     maxResumes: 10,
   },
   premium: {
+    downloadsLimit: 30,
+    aiCreationsLimit: 20,
     aiCredits: 300,
     downloads: true,
     coverLetters: true,
@@ -121,13 +176,16 @@ export const PLAN_BENEFITS: Record<PlanId, PlanBenefits> = {
   },
 };
 
-/* ─── Plan Definitions (for pricing UI & payment) ── */
+/* ─── Plan Definitions (for UI & payment) ───────────── */
 
 export interface SubscriptionPlan {
   id: PlanId;
   name: string;
   price: number;
+  originalPrice?: number;
   duration_days: number;
+  downloadsLimit: number;
+  aiCreationsLimit: number;
   features: string[];
   highlighted?: boolean;
 }
@@ -138,82 +196,74 @@ export const PLANS: SubscriptionPlan[] = [
     name: "Free",
     price: 0,
     duration_days: 0,
+    downloadsLimit: 0,
+    aiCreationsLimit: 0,
     features: [
-      "1 resume",
+      "1 resume draft",
       "Athens template only",
-      "3 AI generations",
-      "Basic ATS score",
+      "Manual builder & local upload",
+      "Preview resume before download",
     ],
   },
   {
-    id: "two_day",
-    name: "2-Day Pass",
-    price: 20,
-    duration_days: 2,
+    id: "starter",
+    name: "Starter Plan",
+    price: 39,
+    duration_days: 1,
+    downloadsLimit: 2,
+    aiCreationsLimit: 1,
     features: [
-      "Unlimited PDF & DOCX downloads",
-      "All premium templates",
-      "Full ATS feedback & AI suggestions",
-      "20 AI generations • 5 resumes",
+      "1 Day Access",
+      "2 Resume Downloads",
+      "1 AI Resume Creation",
+      "All Premium Templates",
+      "Full ATS Feedback",
     ],
   },
   {
-    id: "seven_day",
-    name: "7-Day Pass",
-    price: 49,
+    id: "weekly_pro",
+    name: "Weekly Pro Plan",
+    price: 199,
+    originalPrice: 273,
     duration_days: 7,
-    features: [
-      "Unlimited PDF & DOCX downloads",
-      "All premium templates",
-      "Cover letters & full ATS matching",
-      "50 AI generations • 10 resumes",
-    ],
-  },
-  {
-    id: "monthly",
-    name: "30-Day Premium",
-    price: 99,
-    duration_days: 30,
+    downloadsLimit: 10,
+    aiCreationsLimit: 5,
     highlighted: true,
     features: [
-      "Unlimited downloads & resumes",
-      "All premium templates",
-      "Cover letters & full ATS matching",
-      "100 AI generations",
+      "7 Days Access",
+      "10 Resume Downloads",
+      "5 AI Resume Creations",
+      "Cover Letter Generator",
+      "All Premium Templates",
+      "Full ATS Matching",
     ],
   },
   {
-    id: "ninety_day",
-    name: "90-Day Premium",
-    price: 199,
-    duration_days: 90,
+    id: "monthly_pro",
+    name: "Monthly Pro Plan",
+    price: 999,
+    originalPrice: 1092,
+    duration_days: 30,
+    downloadsLimit: 30,
+    aiCreationsLimit: 20,
     features: [
-      "Everything in 30-Day Premium",
-      "Campus placement ready",
-      "300 AI generations",
-      "Priority support",
-    ],
-  },
-  {
-    id: "annual",
-    name: "1-Year Premium",
-    price: 499,
-    duration_days: 365,
-    features: [
-      "Everything in Premium",
-      "1 year of access",
-      "1,200 AI generations",
-      "Best value for heavy users",
+      "30 Days Access",
+      "30 Resume Downloads",
+      "20 AI Resume Creations",
+      "Cover Letter Generator",
+      "All Premium Templates",
+      "Priority Support",
     ],
   },
 ];
 
 /* ─── Helpers ──────────────────────────────────────── */
 
-/**
- * Returns the effective benefits for a user profile.
- * If the paid plan has expired, falls back to free-tier benefits.
- */
+export function isPlanExpired(planExpiresAt: string | null | undefined): boolean {
+  if (!planExpiresAt) return true;
+  return new Date(planExpiresAt) <= new Date();
+}
+
 export function getEffectiveBenefits(
   plan: PlanId | undefined | null,
   planExpiresAt: string | null | undefined
@@ -224,18 +274,14 @@ export function getEffectiveBenefits(
     return PLAN_BENEFITS.free;
   }
 
-  // Paid plan — check expiry
+  // Check expiry for paid plan
   if (planExpiresAt && new Date(planExpiresAt) > new Date()) {
     return PLAN_BENEFITS[planId] ?? PLAN_BENEFITS.free;
   }
 
-  // Expired paid plan → free benefits
   return PLAN_BENEFITS.free;
 }
 
-/**
- * Check if a specific feature is available for the user.
- */
 export function hasFeature(
   plan: PlanId | undefined | null,
   planExpiresAt: string | null | undefined,
@@ -244,6 +290,29 @@ export function hasFeature(
   const benefits = getEffectiveBenefits(plan, planExpiresAt);
   const value = benefits[feature];
   if (typeof value === "boolean") return value;
-  if (typeof value === "number") return value !== 0;
+  if (typeof value === "number") return value > 0;
   return false;
+}
+
+/**
+ * Checks if a user on `currentPlanId` can upgrade to `targetPlanId`.
+ * Users can only upgrade to a plan priced HIGHER than their currently active plan.
+ */
+export function canUpgradePlan(
+  currentPlanId: PlanId | undefined | null,
+  planExpiresAt: string | null | undefined,
+  targetPlanId: PlanId
+): boolean {
+  const targetPlan = PLANS.find((p) => p.id === targetPlanId);
+  if (!targetPlan || targetPlan.price === 0) return false;
+
+  // If no active plan or plan is expired or free, user can buy any paid plan
+  if (!currentPlanId || currentPlanId === "free" || isPlanExpired(planExpiresAt)) {
+    return true;
+  }
+
+  const currentPlan = PLANS.find((p) => p.id === currentPlanId) ?? { price: 0 };
+  
+  // Can ONLY upgrade to a strictly higher-priced plan
+  return targetPlan.price > currentPlan.price;
 }
