@@ -128,25 +128,32 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
         const isPaid = profile?.plan && profile.plan !== "free";
         const isExpired = isPaid && profile?.plan_expires_at && new Date(profile.plan_expires_at) <= new Date();
         const planLabel = PLANS.find(p => p.id === profile?.plan)?.name ?? "Free";
+        const downloadsLeft = Math.max(0, (profile?.downloads_limit ?? 0) - (profile?.downloads_used ?? 0));
+        const aiCreationsLeft = Math.max(0, (profile?.ai_creations_limit ?? 0) - (profile?.ai_creations_used ?? 0));
 
         return (
           <div className="px-4 pb-4">
             <div className="rounded-2xl bg-brand-light border border-brand/10 p-5 relative overflow-hidden">
               <p className="text-xs font-bold text-brand uppercase tracking-widest mb-1">
-                {isExpired ? "Plan Expired" : isPaid ? planLabel : "Free Member"}
+                {isExpired ? "Plan Expired" : isPaid ? `${planLabel} Active` : "Free Member"}
               </p>
-              <p className="text-sm font-bold text-slate-800 mb-4">
-                {isExpired
-                  ? "Renew to restore your features"
-                  : isPaid
-                    ? `${Math.max(0, (profile?.free_tailors_limit ?? 0) - (profile?.free_tailors_used ?? 0))} AI credits remaining`
-                    : "Unlock downloads & AI features"}
-              </p>
+              <div className="text-xs font-medium text-slate-700 mb-3 space-y-0.5">
+                {isExpired ? (
+                  <p className="font-semibold text-red-600">Renew to restore downloads & AI</p>
+                ) : isPaid ? (
+                  <>
+                    <p className="font-semibold text-slate-800">{downloadsLeft} Downloads left</p>
+                    <p className="text-slate-500">{aiCreationsLeft} AI Creations left</p>
+                  </>
+                ) : (
+                  <p className="text-slate-600">Unlock downloads & AI resume builder</p>
+                )}
+              </div>
               <Link
                 href="/dashboard/settings"
                 className="block text-center text-xs font-bold bg-brand text-white py-2.5 rounded-xl hover:bg-brand-hover transition-all shadow-md shadow-brand/20"
               >
-                {isExpired ? "Renew Plan" : isPaid ? "Manage Plan" : "Upgrade to Pro"}
+                {isExpired ? "Renew Plan" : isPaid ? "Manage / Upgrade" : "Upgrade Plan"}
               </Link>
             </div>
           </div>
@@ -251,7 +258,9 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
               <>
                 <div className="text-right hidden sm:block">
                   <p className="text-xs font-bold text-slate-800">{profile?.full_name || "User"}</p>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{profile?.plan || "Free"} Account</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                    {PLANS.find(p => p.id === profile?.plan)?.name || "Free"} Account
+                  </p>
                 </div>
                 <div className="w-10 h-10 rounded-2xl bg-brand flex items-center justify-center text-white text-sm font-black shadow-md shadow-brand/20">
                   {initials}
