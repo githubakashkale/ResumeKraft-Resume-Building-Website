@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { FileText, Mail, ArrowRight, Loader2, Sparkles } from "lucide-react";
+import { Mail, ArrowRight, Loader2, Sparkles } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export default function SignupPage() {
   const [email, setEmail] = useState("");
@@ -125,14 +126,9 @@ export default function SignupPage() {
 
       <div className="relative bg-white rounded-2xl border border-slate-200 shadow-xl p-10 max-w-md w-full">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 justify-center mb-8">
-          <div className="w-10 h-10 rounded-xl bg-brand flex items-center justify-center shadow-md shadow-brand/20">
-            <FileText className="w-5 h-5 text-white" />
-          </div>
-          <span className="font-display font-bold text-xl text-slate-900">
-            Resume<span className="text-brand">Kraft</span>
-          </span>
-        </Link>
+        <div className="flex justify-center mb-8">
+          <BrandLogo href="/" size="lg" />
+        </div>
 
         <h1 className="font-display font-bold text-2xl text-slate-900 text-center mb-2">
           Create Your Account

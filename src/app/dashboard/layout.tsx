@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  FileText,
   LayoutDashboard,
   Wand2,
   Files,
@@ -20,6 +19,7 @@ import { useRouter } from "next/navigation";
 import { AuthProvider, useUser } from "@/components/AuthContext";
 import { cn } from "@/lib/utils";
 import { PLANS } from "@/types/subscription";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const sidebarLinks = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -83,14 +83,9 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
   const SidebarContent = () => (
     <div className="flex flex-col h-full bg-white border-r border-slate-200">
       {/* Logo */}
-      <Link href="/" className="flex items-center gap-3 px-7 py-7 border-b border-slate-100">
-        <div className="w-9 h-9 rounded-xl bg-brand flex items-center justify-center shadow-md shadow-brand/20">
-          <FileText className="w-5 h-5 text-white" />
-        </div>
-        <span className="font-display font-black text-xl text-slate-900 tracking-tight">
-          Resume<span className="text-brand">Kraft</span>
-        </span>
-      </Link>
+      <div className="px-6 py-6 border-b border-slate-100">
+        <BrandLogo href="/" size="md" />
+      </div>
 
       {/* Navigation */}
       <nav className="flex-1 px-4 py-6 space-y-1">

@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { FileText, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const navLinks = [
   { href: "#templates", label: "Resume Templates" },
@@ -32,14 +33,7 @@ export function Navbar() {
     >
       <div className="max-w-[1400px] mx-auto px-6 sm:px-10 flex items-center justify-between h-[48px]">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="w-9 h-9 rounded-xl bg-landing-blue flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-landing-blue/20">
-            <FileText className="w-5 h-5 text-white" />
-          </div>
-          <span className="font-semibold text-xl text-landing-dark">
-            Resume<span className="text-landing-blue">Kraft</span>
-          </span>
-        </Link>
+        <BrandLogo href="/" size="md" />
 
         {/* Desktop Links */}
         <div className="hidden lg:flex items-center gap-8">

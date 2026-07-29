@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { FileText, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const footerLinks = {
   Product: [
@@ -34,14 +34,9 @@ export function Footer() {
         <div className="grid md:grid-cols-5 gap-12">
           {/* Brand */}
           <div className="md:col-span-2">
-            <Link href="/" className="flex items-center gap-2 mb-4">
-              <div className="w-9 h-9 rounded-xl bg-landing-blue flex items-center justify-center">
-                <FileText className="w-5 h-5 text-white" />
-              </div>
-              <span className="font-semibold text-xl text-white">
-                Resume<span className="text-landing-blue">Kraft</span>
-              </span>
-            </Link>
+            <div className="mb-4">
+              <BrandLogo href="/" size="lg" />
+            </div>
             <p className="text-white/50 text-sm leading-relaxed mb-6 max-w-sm">
               AI-powered resume tailoring built specifically for the Indian job
               market. Optimize for Naukri, LinkedIn, and every ATS out there.

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { FileText, ArrowLeft, RefreshCw } from "lucide-react";
+import { ArrowLeft, RefreshCw } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export const metadata = {
   title: "Refund & Cancellation Policy — ResumeKraft",
@@ -12,14 +13,7 @@ export default function RefundPage() {
       {/* Header */}
       <header className="border-b border-white/10 bg-[#0b0f19]/80 backdrop-blur-md sticky top-0 z-50">
         <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
-              <FileText className="w-4 h-4 text-white" />
-            </div>
-            <span className="font-semibold text-lg text-white">
-              Resume<span className="text-blue-500">Kraft</span>
-            </span>
-          </Link>
+          <BrandLogo href="/" size="md" />
 
           <Link
             href="/"
