@@ -114,13 +114,11 @@ export function Hero() {
               {/* Headline */}
               <motion.h1
                 variants={itemVariants}
-                className="text-4xl sm:text-5xl md:text-6xl lg:text-[72px] font-medium leading-[1.05] tracking-tight text-landing-dark mb-6"
+                className="text-4xl sm:text-5xl md:text-6xl lg:text-[68px] font-medium leading-[1.05] tracking-tight text-landing-dark mb-6"
               >
-                This resume
-                <br />
-                builder gets you
-                <br />
-                <span className="text-landing-blue">an interview</span>
+                #1 Free AI <br />
+                Resume Builder & <br />
+                <span className="text-landing-blue">ATS Tailor in India</span>
               </motion.h1>
 
               {/* Subtitle */}
@@ -128,9 +126,8 @@ export function Hero() {
                 variants={itemVariants}
                 className="text-lg sm:text-xl text-landing-gray font-normal mb-8 max-w-md"
               >
-                Only 2% of resumes win.
-                <br />
-                Yours will be one of them.
+                Tailor your resume for Naukri, LinkedIn & top IT companies in seconds. 
+                Optimized for Indian recruiters & ATS algorithms.
               </motion.p>
 
               {/* CTA Buttons */}
