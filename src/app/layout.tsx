@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
+const defaultAppUrl = process.env.NEXT_PUBLIC_APP_URL || "https://resumekraft.com";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(defaultAppUrl),
   title: "ResumeKraft — AI Resume Tailorer for Indian Job Market",
   description:
     "Tailor your resume for every job application. ATS-optimized, India-specific career gap handling, cover letters, and application tracking. Built for Naukri, LinkedIn, and Indian recruiters.",
@@ -15,6 +18,10 @@ export const metadata: Metadata = {
     "product company resume",
     "UPSC to IT resume",
   ],
+  robots: {
+    index: true,
+    follow: true,
+  },
   openGraph: {
     title: "ResumeKraft — AI Resume Tailorer for Indian Job Market",
     description:
