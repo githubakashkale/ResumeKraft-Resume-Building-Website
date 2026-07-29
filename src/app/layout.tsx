@@ -32,12 +32,15 @@ export const metadata: Metadata = {
 
 import { AnimatedBackground } from "@/components/ui/AnimatedBackground";
 import { Analytics } from "@vercel/analytics/react";
+import { GoogleAnalytics } from "@next/third-parties/google";
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const gaId = process.env.NEXT_PUBLIC_GA_ID;
+
   return (
     <html lang="en">
       <head>
@@ -52,6 +55,7 @@ export default function RootLayout({
         <AnimatedBackground />
         {children}
         <Analytics />
+        {gaId && <GoogleAnalytics gaId={gaId} />}
       </body>
     </html>
   );
