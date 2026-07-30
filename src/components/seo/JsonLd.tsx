@@ -14,7 +14,11 @@ export function JsonLd() {
     "author": {
       "@type": "Organization",
       "name": "ResumeKraft India",
-      "url": "https://resumekraft.in"
+      "url": "https://resumekraft.in",
+      "sameAs": [
+        "https://www.linkedin.com/company/resumekraft-in/",
+        "https://www.instagram.com/resumekraft.in"
+      ]
     },
     "offers": {
       "@type": "Offer",
