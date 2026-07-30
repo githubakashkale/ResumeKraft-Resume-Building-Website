@@ -192,6 +192,17 @@ function templateAccent(template: ResumeTemplate): string {
     case "tokyo": return "#7c2d12";
     case "vienna": return "#374151";
     case "shanghai": return "#b45309";
+    case "chicago": return "#0B2545";
+    case "griffin": return "#2C2A4A";
+    case "lincoln_park": return "#0F2942";
+    case "marion": return "#1D4ED8";
+    case "passaic": return "#00B4D8";
+    case "cleanblue": return "#0284C7";
+    case "corporate": return "#0F2537";
+    case "general_ats": return "#8B2613";
+    case "professional_man": return "#0F4C5C";
+    case "taxes": return "#2C5E8A";
+    case "tokio": return "#111827";
     default: return "#1e4d3e";
   }
 }

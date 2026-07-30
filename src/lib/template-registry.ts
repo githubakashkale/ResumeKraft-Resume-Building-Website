@@ -22,6 +22,11 @@ const ATS_TEMPLATES = new Set<ResumeTemplate>([
   "prague",
   "helsinki",
   "shanghai",
+  "lincoln_park",
+  "marion",
+  "passaic",
+  "general_ats",
+  "taxes",
 ]);
 
 const TWO_COLUMN_TEMPLATES = new Set<ResumeTemplate>([
@@ -30,6 +35,9 @@ const TWO_COLUMN_TEMPLATES = new Set<ResumeTemplate>([
   "brussels",
   "sydney",
   "london",
+  "cleanblue",
+  "professional_man",
+  "griffin",
 ]);
 
 const PHOTO_TEMPLATES = new Set<ResumeTemplate>([
@@ -39,6 +47,8 @@ const PHOTO_TEMPLATES = new Set<ResumeTemplate>([
   "sydney",
   "london",
   "new_york",
+  "professional_man",
+  "tokio",
 ]);
 
 function enrich(config: TemplateConfig): TemplateRegistryEntry {

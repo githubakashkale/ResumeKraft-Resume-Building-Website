@@ -110,9 +110,78 @@ export const TEMPLATE_OPTIONS: TemplateConfig[] = [
     description: "Specialist traditional resume template",
     image: "/templates/specialist_traditional1-b43cbc80.jpg",
   },
+  {
+    value: "chicago",
+    label: "Chicago",
+    description: "Clean modern design with blue icon badges and section lines",
+    image: "/templates/new template/Chicago.jpeg",
+    badge: "New",
+  },
+  {
+    value: "griffin",
+    label: "Griffin",
+    description: "Cream background with left accent bar and 2-column skills",
+    image: "/templates/new template/Griffin.jpeg",
+  },
+  {
+    value: "lincoln_park",
+    label: "Lincoln Park",
+    description: "High-density tech engineer format with arrow bullet points",
+    image: "/templates/new template/Lincoln Park .jpeg",
+    badge: "Popular",
+  },
+  {
+    value: "marion",
+    label: "Marion",
+    description: "Split header with centered section dividers & circle bullets",
+    image: "/templates/new template/Marion.jpeg",
+  },
+  {
+    value: "passaic",
+    label: "Passaic",
+    description: "Vibrant cyan-teal ATS format with icon contact row",
+    image: "/templates/new template/Passaic.jpeg",
+  },
+  {
+    value: "cleanblue",
+    label: "Clean Blue",
+    description: "Two-column sidebar layout with sky blue accents",
+    image: "/templates/new template/cleanblue.docx",
+    badge: "Popular",
+  },
+  {
+    value: "corporate",
+    label: "Corporate",
+    description: "Framed header box with navy section bars and tag badges",
+    image: "/templates/new template/corporate.jpg",
+  },
+  {
+    value: "general_ats",
+    label: "General ATS",
+    description: "Terracotta header bar with skill progress ratings",
+    image: "/templates/new template/general ats.png",
+  },
+  {
+    value: "professional_man",
+    label: "Professional Man",
+    description: "Gradient top banner card layout with photo frame & sidebar",
+    image: "/templates/new template/professional  man.png",
+  },
+  {
+    value: "taxes",
+    label: "Taxes",
+    description: "Classic serif executive format with double line header",
+    image: "/templates/new template/taxes.jpeg",
+  },
+  {
+    value: "tokio",
+    label: "Tokio",
+    description: "Modern portfolio layout with photo frame & section icons",
+    image: "/templates/new template/tokio.jpg",
+  },
 ];
 
-/** All 15 templates for the landing page showcase gallery */
+/** All templates for the landing page showcase gallery */
 export const SHOWCASE_TEMPLATES: ShowcaseTemplate[] = [
   { name: "Athens", image: "/templates/athens-resume-templates.jpg", style: "Modern", badge: "Popular" },
   { name: "Paris", image: "/templates/paris-resume-templates.jpg", style: "Classic" },
@@ -129,4 +198,15 @@ export const SHOWCASE_TEMPLATES: ShowcaseTemplate[] = [
   { name: "Sydney", image: "/templates/sydney-resume-templates.jpg", style: "Bold" },
   { name: "Santiago", image: "/templates/santiago-e9da5710.jpg", style: "Fresh" },
   { name: "Tokyo", image: "/templates/specialist_traditional1-b43cbc80.jpg", style: "Specialist" },
+  { name: "Chicago", image: "/templates/new template/Chicago.jpeg", style: "Modern", badge: "New" },
+  { name: "Griffin", image: "/templates/new template/Griffin.jpeg", style: "Elegant" },
+  { name: "Lincoln Park", image: "/templates/new template/Lincoln Park .jpeg", style: "Technical", badge: "Popular" },
+  { name: "Marion", image: "/templates/new template/Marion.jpeg", style: "Classic" },
+  { name: "Passaic", image: "/templates/new template/Passaic.jpeg", style: "ATS" },
+  { name: "Clean Blue", image: "/templates/new template/cleanblue.docx", style: "Two-Column", badge: "Popular" },
+  { name: "Corporate", image: "/templates/new template/corporate.jpg", style: "Corporate" },
+  { name: "General ATS", image: "/templates/new template/general ats.png", style: "ATS" },
+  { name: "Professional Man", image: "/templates/new template/professional  man.png", style: "Modern" },
+  { name: "Taxes", image: "/templates/new template/taxes.jpeg", style: "Executive" },
+  { name: "Tokio", image: "/templates/new template/tokio.jpg", style: "Creative" },
 ];
