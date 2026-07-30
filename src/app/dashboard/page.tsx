@@ -14,6 +14,8 @@ import {
   Plus,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import Image from "next/image";
+import { TEMPLATE_OPTIONS } from "@/lib/template-config";
 import { createClient } from "@/lib/supabase/client";
 import { useUser } from "@/components/AuthContext";
 
@@ -253,6 +255,55 @@ export default function DashboardPage() {
               <div className="flex items-center gap-2 text-brand font-bold text-xs uppercase tracking-widest group-hover:gap-3 transition-all">
                 Get Started
                 <ArrowRight className="w-4 h-4" />
+              </div>
+            </Link>
+          ))}
+        </div>
+      </motion.div>
+
+      {/* Resume Templates Showcase */}
+      <motion.div variants={itemVariants}>
+        <div className="flex items-center justify-between gap-3 mb-6">
+          <div className="flex items-center gap-3">
+            <h2 className="font-display font-black text-lg text-slate-800 uppercase tracking-wider">
+              Resume Templates ({TEMPLATE_OPTIONS.length} Available)
+            </h2>
+            <span className="bg-brand-light text-brand text-xs font-bold px-2.5 py-1 rounded-full">
+              11 New Added
+            </span>
+          </div>
+          <Link
+            href="/dashboard/resumes/new"
+            className="text-xs font-bold uppercase tracking-widest text-brand hover:text-brand-hover flex items-center gap-1.5 transition-colors"
+          >
+            View All <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          {TEMPLATE_OPTIONS.slice(0, 6).map((tmpl) => (
+            <Link
+              key={tmpl.value}
+              href={`/dashboard/resumes/new?template=${tmpl.value}`}
+              className="group relative bg-white rounded-xl border border-slate-200 overflow-hidden hover:border-brand/40 hover:shadow-lg hover:shadow-brand/5 transition-all duration-300 flex flex-col"
+            >
+              <div className="relative aspect-[3/4] bg-slate-50 overflow-hidden">
+                <Image
+                  src={tmpl.image}
+                  alt={tmpl.label}
+                  fill
+                  className="object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                  sizes="180px"
+                />
+                {tmpl.badge && (
+                  <span className="absolute top-2 left-2 bg-brand text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">
+                    {tmpl.badge}
+                  </span>
+                )}
+              </div>
+              <div className="p-3 border-t border-slate-100 bg-white group-hover:bg-slate-50/80 transition-colors">
+                <p className="font-semibold text-xs text-slate-900 truncate">{tmpl.label}</p>
+                <p className="text-[10px] text-slate-400 truncate mt-0.5">{tmpl.description}</p>
               </div>
             </Link>
           ))}
