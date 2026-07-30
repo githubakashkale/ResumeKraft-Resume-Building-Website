@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
+import Link from "next/link";
 import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { SHOWCASE_TEMPLATES } from "@/lib/template-config";
 
@@ -55,7 +56,7 @@ export function TemplateShowcase() {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-landing-dark mb-4 tracking-tight"
           >
-            15+ Professional Templates
+            25+ Professional Templates
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -109,58 +110,63 @@ export function TemplateShowcase() {
                 className="flex-shrink-0 w-[220px] sm:w-[240px] cursor-pointer group"
                 onMouseEnter={() => setActiveIdx(idx)}
               >
-                <div
-                  className={`rounded-2xl overflow-hidden border-2 transition-all duration-300 bg-white ${
-                    activeIdx === idx
-                      ? "border-landing-blue/60 shadow-xl shadow-landing-blue/10 scale-[1.03]"
-                      : "border-landing-border hover:border-landing-gray/30"
-                  }`}
+                <Link
+                  href={`/dashboard/resumes/new?template=${tpl.value}`}
+                  className="block h-full"
                 >
-                  {/* Image */}
-                  <div className="relative aspect-[3/4] overflow-hidden bg-landing-bg">
-                    <Image
-                      src={tpl.image}
-                      alt={`${tpl.name} resume template`}
-                      fill
-                      className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                      sizes="(max-width: 640px) 220px, 240px"
-                    />
-                    {/* Hover Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-landing-dark/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  <div
+                    className={`rounded-2xl overflow-hidden border-2 transition-all duration-300 bg-white ${
+                      activeIdx === idx
+                        ? "border-landing-blue/60 shadow-xl shadow-landing-blue/10 scale-[1.03]"
+                        : "border-landing-border hover:border-landing-gray/30"
+                    }`}
+                  >
+                    {/* Image */}
+                    <div className="relative aspect-[3/4] overflow-hidden bg-landing-bg">
+                      <Image
+                        src={tpl.image}
+                        alt={`${tpl.name} resume template`}
+                        fill
+                        className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                        sizes="(max-width: 640px) 220px, 240px"
+                      />
+                      {/* Hover Overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-landing-dark/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-                    {/* Badge */}
-                    {tpl.badge && (
-                      <div
-                        className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-lg ${
-                          tpl.badge === "Popular"
-                            ? "bg-landing-blue text-white"
-                            : tpl.badge === "New"
-                            ? "bg-green-500 text-white"
-                            : "bg-white text-landing-dark"
-                        }`}
-                      >
-                        {tpl.badge}
+                      {/* Badge */}
+                      {tpl.badge && (
+                        <div
+                          className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-lg ${
+                            tpl.badge === "Popular"
+                              ? "bg-landing-blue text-white"
+                              : tpl.badge === "New"
+                              ? "bg-green-500 text-white"
+                              : "bg-white text-landing-dark"
+                          }`}
+                        >
+                          {tpl.badge}
+                        </div>
+                      )}
+
+                      {/* Bottom Info (on hover) */}
+                      <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
+                        <span className="px-3 py-1.5 rounded-lg bg-white text-landing-dark text-xs font-semibold shadow-md inline-block">
+                          Use this template →
+                        </span>
                       </div>
-                    )}
+                    </div>
 
-                    {/* Bottom Info (on hover) */}
-                    <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
-                      <span className="px-3 py-1.5 rounded-lg bg-white text-landing-dark text-xs font-semibold shadow-md">
-                        Use this template →
-                      </span>
+                    {/* Info */}
+                    <div className="p-3">
+                      <div className="font-semibold text-sm text-landing-dark">
+                        {tpl.name}
+                      </div>
+                      <div className="text-xs text-landing-gray mt-0.5">
+                        {tpl.style}
+                      </div>
                     </div>
                   </div>
-
-                  {/* Info */}
-                  <div className="p-3">
-                    <div className="font-semibold text-sm text-landing-dark">
-                      {tpl.name}
-                    </div>
-                    <div className="text-xs text-landing-gray mt-0.5">
-                      {tpl.style}
-                    </div>
-                  </div>
-                </div>
+                </Link>
               </motion.div>
             ))}
           </div>
@@ -175,7 +181,7 @@ export function TemplateShowcase() {
           className="mt-12 flex flex-wrap items-center justify-center gap-8 sm:gap-16"
         >
           {[
-            { label: "Templates", value: "15+" },
+            { label: "Templates", value: "25+" },
             { label: "ATS-Optimized", value: "100%" },
             { label: "Export Formats", value: "PDF & DOCX" },
             { label: "Customizable", value: "Fully" },

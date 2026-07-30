@@ -9,6 +9,7 @@ export interface TemplateConfig {
 }
 
 export interface ShowcaseTemplate {
+  value: ResumeTemplate;
   name: string;
   image: string;
   style: string;
@@ -183,30 +184,30 @@ export const TEMPLATE_OPTIONS: TemplateConfig[] = [
 
 /** All templates for the landing page showcase gallery */
 export const SHOWCASE_TEMPLATES: ShowcaseTemplate[] = [
-  { name: "Athens", image: "/templates/athens-resume-templates.jpg", style: "Modern", badge: "Popular" },
-  { name: "Paris", image: "/templates/paris-resume-templates.jpg", style: "Classic" },
-  { name: "Amsterdam", image: "/templates/amsterdam-4d95083c.jpg", style: "Minimal" },
-  { name: "Stockholm", image: "/templates/stockholm-resume-templates.jpg", style: "Professional", badge: "Popular" },
-  { name: "Berlin", image: "/templates/berlin-37dd67af.jpg", style: "Creative" },
-  { name: "New York", image: "/templates/new_york-afac6df9.jpg", style: "Corporate", badge: "New" },
-  { name: "London", image: "/templates/london-bd8262b0.jpg", style: "Executive" },
-  { name: "Helsinki", image: "/templates/helsinki-ca1d2b7f.jpg", style: "Technical" },
-  { name: "Prague", image: "/templates/prague-resume-templates.jpg", style: "Elegant" },
-  { name: "Shanghai", image: "/templates/shanghai-resume-templates.jpg", style: "Compact" },
-  { name: "Brussels", image: "/templates/brussels-resume-templates.jpg", style: "Two-Column" },
-  { name: "Vienna", image: "/templates/vienna-resume-templates.jpg", style: "Traditional" },
-  { name: "Sydney", image: "/templates/sydney-resume-templates.jpg", style: "Bold" },
-  { name: "Santiago", image: "/templates/santiago-e9da5710.jpg", style: "Fresh" },
-  { name: "Tokyo", image: "/templates/specialist_traditional1-b43cbc80.jpg", style: "Specialist" },
-  { name: "Chicago", image: "/templates/new-template/chicago.jpg", style: "Modern", badge: "New" },
-  { name: "Griffin", image: "/templates/new-template/griffin.jpg", style: "Elegant" },
-  { name: "Lincoln Park", image: "/templates/new-template/lincoln_park.jpg", style: "Technical", badge: "Popular" },
-  { name: "Marion", image: "/templates/new-template/marion.jpg", style: "Classic" },
-  { name: "Passaic", image: "/templates/new-template/passaic.jpg", style: "ATS" },
-  { name: "Clean Blue", image: "/templates/new-template/cleanblue.png", style: "Two-Column", badge: "Popular" },
-  { name: "Corporate", image: "/templates/new-template/corporate.jpg", style: "Corporate" },
-  { name: "General ATS", image: "/templates/new-template/general_ats.png", style: "ATS" },
-  { name: "Professional Man", image: "/templates/new-template/professional_man.png", style: "Modern" },
-  { name: "Taxes", image: "/templates/new-template/taxes.jpg", style: "Executive" },
-  { name: "Tokio", image: "/templates/new-template/tokio.jpg", style: "Creative" },
+  { value: "athens", name: "Athens", image: "/templates/athens-resume-templates.jpg", style: "Modern", badge: "Popular" },
+  { value: "paris", name: "Paris", image: "/templates/paris-resume-templates.jpg", style: "Classic" },
+  { value: "amsterdam", name: "Amsterdam", image: "/templates/amsterdam-4d95083c.jpg", style: "Minimal" },
+  { value: "stockholm", name: "Stockholm", image: "/templates/stockholm-resume-templates.jpg", style: "Professional", badge: "Popular" },
+  { value: "berlin", name: "Berlin", image: "/templates/berlin-37dd67af.jpg", style: "Creative" },
+  { value: "new_york", name: "New York", image: "/templates/new_york-afac6df9.jpg", style: "Corporate", badge: "New" },
+  { value: "london", name: "London", image: "/templates/london-bd8262b0.jpg", style: "Executive" },
+  { value: "helsinki", name: "Helsinki", image: "/templates/helsinki-ca1d2b7f.jpg", style: "Technical" },
+  { value: "prague", name: "Prague", image: "/templates/prague-resume-templates.jpg", style: "Elegant" },
+  { value: "shanghai", name: "Shanghai", image: "/templates/shanghai-resume-templates.jpg", style: "Compact" },
+  { value: "brussels", name: "Brussels", image: "/templates/brussels-resume-templates.jpg", style: "Two-Column" },
+  { value: "vienna", name: "Vienna", image: "/templates/vienna-resume-templates.jpg", style: "Traditional" },
+  { value: "sydney", name: "Sydney", image: "/templates/sydney-resume-templates.jpg", style: "Bold" },
+  { value: "santiago", name: "Santiago", image: "/templates/santiago-e9da5710.jpg", style: "Fresh" },
+  { value: "tokyo", name: "Tokyo", image: "/templates/specialist_traditional1-b43cbc80.jpg", style: "Specialist" },
+  { value: "chicago", name: "Chicago", image: "/templates/new-template/chicago.jpg", style: "Modern", badge: "New" },
+  { value: "griffin", name: "Griffin", image: "/templates/new-template/griffin.jpg", style: "Elegant" },
+  { value: "lincoln_park", name: "Lincoln Park", image: "/templates/new-template/lincoln_park.jpg", style: "Technical", badge: "Popular" },
+  { value: "marion", name: "Marion", image: "/templates/new-template/marion.jpg", style: "Classic" },
+  { value: "passaic", name: "Passaic", image: "/templates/new-template/passaic.jpg", style: "ATS" },
+  { value: "cleanblue", name: "Clean Blue", image: "/templates/new-template/cleanblue.png", style: "Two-Column", badge: "Popular" },
+  { value: "corporate", name: "Corporate", image: "/templates/new-template/corporate.jpg", style: "Corporate" },
+  { value: "general_ats", name: "General ATS", image: "/templates/new-template/general_ats.png", style: "ATS" },
+  { value: "professional_man", name: "Professional Man", image: "/templates/new-template/professional_man.png", style: "Modern" },
+  { value: "taxes", name: "Taxes", image: "/templates/new-template/taxes.jpg", style: "Executive" },
+  { value: "tokio", name: "Tokio", image: "/templates/new-template/tokio.jpg", style: "Creative" },
 ];
