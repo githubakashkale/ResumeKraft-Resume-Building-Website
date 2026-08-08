@@ -16,6 +16,13 @@ import {
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
 import { TEMPLATE_OPTIONS } from "@/lib/template-config";
+import { TEMPLATE_SEO_DATA } from "@/lib/template-seo-data";
+
+// Map template value to its SEO slug for linking
+const getTemplateSlug = (value: string): string => {
+  const found = TEMPLATE_SEO_DATA.find((t) => t.templateValue === value);
+  return found ? found.slug : value;
+};
 
 const CATEGORIES = [
   { id: "all", label: "All Templates (26)" },
@@ -152,47 +159,48 @@ export default function TemplatesPage() {
                   key={tpl.value}
                   className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-landing-blue/40 transition-all duration-300 group flex flex-col"
                 >
-                  {/* Template Image Preview */}
-                  <div className="relative aspect-[3/4] bg-slate-100 overflow-hidden">
-                    <Image
-                      src={tpl.image}
-                      alt={`${tpl.label} resume template preview`}
-                      fill
-                      className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                    />
+                  {/* Template Image Preview — links to detail page */}
+                  <Link href={`/templates/${getTemplateSlug(tpl.value)}`} className="block">
+                    <div className="relative aspect-[3/4] bg-slate-100 overflow-hidden">
+                      <Image
+                        src={tpl.image}
+                        alt={`${tpl.label} resume template preview`}
+                        fill
+                        className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      />
 
-                    {/* Badge */}
-                    {tpl.badge && (
-                      <div
-                        className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase shadow-md ${
-                          tpl.badge === "Popular"
-                            ? "bg-landing-blue text-white"
-                            : "bg-emerald-500 text-white"
-                        }`}
-                      >
-                        {tpl.badge}
+                      {/* Badge */}
+                      {tpl.badge && (
+                        <div
+                          className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase shadow-md ${
+                            tpl.badge === "Popular"
+                              ? "bg-landing-blue text-white"
+                              : "bg-emerald-500 text-white"
+                          }`}
+                        >
+                          {tpl.badge}
+                        </div>
+                      )}
+
+                      {/* Hover Overlay */}
+                      <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center p-4">
+                        <span className="bg-white text-slate-900 font-semibold px-5 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+                          View Template
+                          <ArrowRight className="w-4 h-4" />
+                        </span>
                       </div>
-                    )}
-
-                    {/* Hover Overlay Button */}
-                    <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center p-4">
-                      <Link
-                        href={`/dashboard/resumes/new?template=${tpl.value}`}
-                        className="bg-white text-slate-900 hover:bg-landing-blue hover:text-white font-semibold px-5 py-2.5 rounded-xl shadow-lg transition-all flex items-center gap-2 transform translate-y-2 group-hover:translate-y-0"
-                      >
-                        Use This Template
-                        <ArrowRight className="w-4 h-4" />
-                      </Link>
                     </div>
-                  </div>
+                  </Link>
 
                   {/* Card Content */}
                   <div className="p-5 flex-1 flex flex-col justify-between">
                     <div>
-                      <h3 className="font-bold text-lg text-slate-900 group-hover:text-landing-blue transition-colors">
-                        {tpl.label}
-                      </h3>
+                      <Link href={`/templates/${getTemplateSlug(tpl.value)}`}>
+                        <h3 className="font-bold text-lg text-slate-900 group-hover:text-landing-blue transition-colors">
+                          {tpl.label}
+                        </h3>
+                      </Link>
                       <p className="text-slate-500 text-xs mt-1 line-clamp-2 leading-relaxed">
                         {tpl.description}
                       </p>
@@ -204,10 +212,10 @@ export default function TemplatesPage() {
                         ATS-Optimized
                       </span>
                       <Link
-                        href={`/dashboard/resumes/new?template=${tpl.value}`}
+                        href={`/templates/${getTemplateSlug(tpl.value)}`}
                         className="text-landing-blue font-semibold hover:underline flex items-center gap-1"
                       >
-                        Edit Now →
+                        View Details →
                       </Link>
                     </div>
                   </div>

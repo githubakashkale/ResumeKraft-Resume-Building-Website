@@ -161,27 +161,34 @@ export function JsonLd() {
       {
         "@type": "SiteNavigationElement",
         "position": 1,
+        "name": "Create Resume Free",
+        "description": "Create an ATS-friendly resume online with AI in minutes",
+        "url": `${baseUrl}/create`
+      },
+      {
+        "@type": "SiteNavigationElement",
+        "position": 2,
         "name": "Resume Templates (26+)",
         "description": "Browse 26+ ATS-optimized resume templates in PDF & Word format",
         "url": `${baseUrl}/templates`
       },
       {
         "@type": "SiteNavigationElement",
-        "position": 2,
+        "position": 3,
         "name": "AI Features & ATS Tools",
         "description": "AI resume tailoring, ATS scoring, career gap reframing, and IT services mode",
         "url": `${baseUrl}/features`
       },
       {
         "@type": "SiteNavigationElement",
-        "position": 3,
+        "position": 4,
         "name": "Sign Up Free",
         "description": "Create a free ResumeKraft account with unlimited tailoring",
         "url": `${baseUrl}/signup`
       },
       {
         "@type": "SiteNavigationElement",
-        "position": 4,
+        "position": 5,
         "name": "Login",
         "description": "Sign in to your ResumeKraft account",
         "url": `${baseUrl}/login`

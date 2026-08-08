@@ -1,15 +1,23 @@
 import { MetadataRoute } from 'next';
+import { getAllTemplateSlugs } from '@/lib/template-seo-data';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://resumekraft.in';
   const now = new Date();
 
-  return [
+  // Core pages
+  const corePages: MetadataRoute.Sitemap = [
     {
       url: baseUrl,
       lastModified: now,
       changeFrequency: 'weekly',
       priority: 1.0,
+    },
+    {
+      url: `${baseUrl}/create`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.95,
     },
     {
       url: `${baseUrl}/templates`,
@@ -54,4 +62,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.3,
     },
   ];
+
+  // Individual template pages (26 templates)
+  const templatePages: MetadataRoute.Sitemap = getAllTemplateSlugs().map(
+    (slug) => ({
+      url: `${baseUrl}/templates/${slug}`,
+      lastModified: now,
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    })
+  );
+
+  return [...corePages, ...templatePages];
 }

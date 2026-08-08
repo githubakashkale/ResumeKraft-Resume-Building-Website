@@ -57,7 +57,7 @@ export function Navbar() {
             Log in
           </Link>
           <Link
-            href="/dashboard/resumes/new"
+            href="/create"
             className="text-[15px] font-semibold bg-landing-blue hover:bg-landing-blue-hover text-white px-6 py-2.5 rounded-lg transition-all hover:shadow-lg hover:shadow-landing-blue/25 hover:-translate-y-0.5"
           >
             Create Resume
@@ -96,7 +96,7 @@ export function Navbar() {
               Log in
             </Link>
             <Link
-              href="/dashboard/resumes/new"
+              href="/create"
               className="text-center font-semibold bg-landing-blue text-white px-5 py-3 rounded-lg"
             >
               Create Resume

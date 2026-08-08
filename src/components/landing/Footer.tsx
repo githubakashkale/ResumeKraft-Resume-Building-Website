@@ -39,7 +39,7 @@ const footerLinks = {
     { label: "How It Works", href: "/#how-it-works" },
   ],
   Account: [
-    { label: "Create Resume", href: "/dashboard/resumes/new" },
+    { label: "Create Resume", href: "/create" },
     { label: "Sign Up Free", href: "/signup" },
     { label: "Login", href: "/login" },
     { label: "FAQ", href: "/#faq" },
