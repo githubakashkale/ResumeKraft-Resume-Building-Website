@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import type { Metadata } from "next";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Privacy Policy — ResumeKraft",
-  description: "Privacy policy and data security commitments of ResumeKraft.",
+  description: "Privacy policy and data security commitments of ResumeKraft. Learn how we protect your resume data and personal information.",
+  alternates: {
+    canonical: "https://resumekraft.in/privacy",
+  },
 };
 
 export default function PrivacyPage() {

@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import type { Metadata } from "next";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Refund & Cancellation Policy — ResumeKraft",
-  description: "Refund and cancellation terms for ResumeKraft subscriptions.",
+  description: "Refund and cancellation terms for ResumeKraft subscriptions. 7-day money-back guarantee for paid plans.",
+  alternates: {
+    canonical: "https://resumekraft.in/refund",
+  },
 };
 
 export default function RefundPage() {

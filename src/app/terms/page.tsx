@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { ArrowLeft, Scale } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import type { Metadata } from "next";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Terms of Service — ResumeKraft",
-  description: "Terms of service and usage conditions for ResumeKraft.",
+  description: "Terms of service and usage conditions for ResumeKraft AI resume builder platform.",
+  alternates: {
+    canonical: "https://resumekraft.in/terms",
+  },
 };
 
 export default function TermsPage() {

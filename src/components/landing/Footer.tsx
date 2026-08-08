@@ -32,16 +32,15 @@ function InstagramIcon(props: React.SVGProps<SVGSVGElement>) {
 
 const footerLinks = {
   Product: [
-    { label: "Features", href: "#features" },
-    { label: "Pricing", href: "#pricing" },
+    { label: "AI Resume Tailoring", href: "#features" },
+    { label: "Resume Templates", href: "#templates" },
+    { label: "Pricing Plans", href: "#pricing" },
     { label: "How It Works", href: "#how-it-works" },
-    { label: "FAQ", href: "#faq" },
   ],
-  Resources: [
-    { label: "Resume Tips Blog", href: "/blog" },
-    { label: "ATS Guide", href: "/guides/ats" },
-    { label: "Career Gap Tips", href: "/guides/career-gap" },
-    { label: "Interview Prep", href: "/guides/interview" },
+  Company: [
+    { label: "FAQ", href: "#faq" },
+    { label: "Login", href: "/login" },
+    { label: "Sign Up Free", href: "/signup" },
   ],
   Legal: [
     { label: "Privacy Policy", href: "/privacy" },

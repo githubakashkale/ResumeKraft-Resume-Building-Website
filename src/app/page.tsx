@@ -1,29 +1,15 @@
-"use client";
+import { Metadata } from "next";
+import { HomePageClient } from "@/components/landing/HomePageClient";
 
-import { Navbar } from "@/components/landing/Navbar";
-import { Hero } from "@/components/landing/Hero";
-import { Features } from "@/components/landing/Features";
-import { TemplateShowcase } from "@/components/landing/TemplateShowcase";
-import { HowItWorks } from "@/components/landing/HowItWorks";
-import { Testimonials } from "@/components/landing/Testimonials";
-import { Pricing } from "@/components/landing/Pricing";
-import { FAQ } from "@/components/landing/FAQ";
-import { CTA } from "@/components/landing/CTA";
-import { Footer } from "@/components/landing/Footer";
+export const metadata: Metadata = {
+  title: "ResumeKraft — #1 Free AI Resume Builder & ATS Tailor in India",
+  description:
+    "Create ATS-optimized resumes in seconds with AI. Specially designed for Indian job seekers & recruiters. Tailor for Naukri, LinkedIn, TCS, Infosys, and top MNCs. Free PDF & DOCX export.",
+  alternates: {
+    canonical: "https://resumekraft.in",
+  },
+};
 
 export default function Home() {
-  return (
-    <main className="min-h-screen bg-white text-landing-dark relative overflow-hidden landing-page">
-      <Navbar />
-      <Hero />
-      <Features />
-      <TemplateShowcase />
-      <HowItWorks />
-      <Testimonials />
-      <Pricing />
-      <FAQ />
-      <CTA />
-      <Footer />
-    </main>
-  );
+  return <HomePageClient />;
 }

@@ -29,14 +29,18 @@ export const metadata: Metadata = {
     "free pdf resume download builder",
     "resume maker docx export",
     "resume kraft",
+    "resumekraft",
   ],
-  authors: [{ name: "ResumeKraft India", url: "https://resumekraft.in" }],
+  authors: [{ name: "ResumeKraft India", url: defaultAppUrl }],
   creator: "ResumeKraft",
   publisher: "ResumeKraft India",
   formatDetection: {
     email: false,
     address: false,
     telephone: false,
+  },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GSC_VERIFICATION,
   },
   robots: {
     index: true,
@@ -53,16 +57,16 @@ export const metadata: Metadata = {
     title: "ResumeKraft — #1 Free AI Resume Builder & ATS Tailor in India",
     description:
       "Boost your callback rate by 3x with AI resume tailoring. Built for Naukri, LinkedIn, and Indian recruiters. Try for free!",
-    url: "https://resumekraft.in",
+    url: defaultAppUrl,
     siteName: "ResumeKraft",
     locale: "en_IN",
     type: "website",
     images: [
       {
-        url: "/logo.png",
+        url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "ResumeKraft AI Resume Builder Logo",
+        alt: "ResumeKraft — #1 Free AI Resume Builder & ATS Tailor in India",
       },
     ],
   },
@@ -71,10 +75,17 @@ export const metadata: Metadata = {
     title: "ResumeKraft — #1 Free AI Resume Builder in India",
     description:
       "Tailor your resume for every job with AI. Optimized for Indian ATS systems.",
-    images: ["/logo.png"],
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "ResumeKraft — #1 Free AI Resume Builder & ATS Tailor in India",
+      },
+    ],
   },
   alternates: {
-    canonical: "https://resumekraft.in",
+    canonical: defaultAppUrl,
   },
 };
 
