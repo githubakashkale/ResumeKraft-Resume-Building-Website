@@ -6,11 +6,11 @@ import { Menu, X } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const navLinks = [
-  { href: "#templates", label: "Resume Templates" },
-  { href: "#features", label: "Resume Examples" },
-  { href: "#how-it-works", label: "Cover Letter" },
-  { href: "#faq", label: "FAQ" },
-  { href: "#pricing", label: "Resources" },
+  { href: "/templates", label: "Resume Templates" },
+  { href: "/features", label: "Features & ATS" },
+  { href: "/#how-it-works", label: "How It Works" },
+  { href: "/#faq", label: "FAQ" },
+  { href: "/#pricing", label: "Pricing" },
 ];
 
 export function Navbar() {
@@ -38,13 +38,13 @@ export function Navbar() {
         {/* Desktop Links */}
         <div className="hidden lg:flex items-center gap-8">
           {navLinks.map((link) => (
-            <a
+            <Link
               key={link.href}
               href={link.href}
               className="text-[15px] font-medium text-landing-dark/70 hover:text-landing-dark transition-colors"
             >
               {link.label}
-            </a>
+            </Link>
           ))}
         </div>
 
@@ -60,7 +60,7 @@ export function Navbar() {
             href="/dashboard/resumes/new"
             className="text-[15px] font-semibold bg-landing-blue hover:bg-landing-blue-hover text-white px-6 py-2.5 rounded-lg transition-all hover:shadow-lg hover:shadow-landing-blue/25 hover:-translate-y-0.5"
           >
-            My Account
+            Create Resume
           </Link>
         </div>
 
@@ -68,6 +68,7 @@ export function Navbar() {
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
           className="lg:hidden text-landing-dark/70 hover:text-landing-dark p-2"
+          aria-label="Toggle Menu"
         >
           {mobileOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
@@ -78,14 +79,14 @@ export function Navbar() {
         <div className="lg:hidden bg-white border-t border-landing-border mt-2 mx-4 rounded-2xl shadow-xl p-6 animate-scale-in">
           <div className="flex flex-col gap-4">
             {navLinks.map((link) => (
-              <a
+              <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
                 className="text-landing-dark/70 hover:text-landing-dark transition-colors py-2 font-medium"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
             <hr className="border-landing-border" />
             <Link
@@ -98,7 +99,7 @@ export function Navbar() {
               href="/dashboard/resumes/new"
               className="text-center font-semibold bg-landing-blue text-white px-5 py-3 rounded-lg"
             >
-              My Account
+              Create Resume
             </Link>
           </div>
         </div>

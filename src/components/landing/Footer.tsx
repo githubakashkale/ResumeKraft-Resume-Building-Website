@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { Mail } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
@@ -32,15 +33,16 @@ function InstagramIcon(props: React.SVGProps<SVGSVGElement>) {
 
 const footerLinks = {
   Product: [
-    { label: "AI Resume Tailoring", href: "#features" },
-    { label: "Resume Templates", href: "#templates" },
-    { label: "Pricing Plans", href: "#pricing" },
-    { label: "How It Works", href: "#how-it-works" },
+    { label: "Resume Templates (26+)", href: "/templates" },
+    { label: "AI Features & ATS Tools", href: "/features" },
+    { label: "Pricing Plans", href: "/#pricing" },
+    { label: "How It Works", href: "/#how-it-works" },
   ],
-  Company: [
-    { label: "FAQ", href: "#faq" },
-    { label: "Login", href: "/login" },
+  Account: [
+    { label: "Create Resume", href: "/dashboard/resumes/new" },
     { label: "Sign Up Free", href: "/signup" },
+    { label: "Login", href: "/login" },
+    { label: "FAQ", href: "/#faq" },
   ],
   Legal: [
     { label: "Privacy Policy", href: "/privacy" },
@@ -106,12 +108,12 @@ export function Footer() {
               <ul className="space-y-3">
                 {links.map((link) => (
                   <li key={link.label}>
-                    <a
+                    <Link
                       href={link.href}
                       className="text-white/50 hover:text-white text-sm transition-colors"
                     >
                       {link.label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>

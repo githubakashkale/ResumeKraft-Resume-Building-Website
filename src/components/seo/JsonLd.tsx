@@ -12,7 +12,7 @@ export function JsonLd() {
       "@type": "SearchAction",
       "target": {
         "@type": "EntryPoint",
-        "urlTemplate": `${baseUrl}/dashboard/resumes/new?q={search_term_string}`
+        "urlTemplate": `${baseUrl}/templates?q={search_term_string}`
       },
       "query-input": "required name=search_term_string"
     }
@@ -87,12 +87,13 @@ export function JsonLd() {
       "worstRating": "1"
     },
     "featureList": [
+      "26+ Free ATS Resume Templates",
       "AI Resume Tailoring",
-      "ATS Compatibility Optimization",
-      "Naukri & LinkedIn Format Support",
       "Career Gap AI Explainer",
-      "AI Cover Letter Generator",
-      "Instant PDF & DOCX Export"
+      "IT Services vs Product Company Mode",
+      "Job-Specific Keyword Injection",
+      "Instant PDF & DOCX Export",
+      "Job Application Tracker"
     ]
   };
 
@@ -143,18 +144,10 @@ export function JsonLd() {
       },
       {
         "@type": "Question",
-        "name": "Can I use UPI to pay for ResumeKraft?",
+        "name": "Can I download resumes in Word DOCX and PDF format?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes! We use Razorpay which supports UPI (GPay, PhonePe, Paytm), all debit/credit cards, net banking, and wallets. The payment is instant and your premium access is activated immediately."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How accurate is the ATS score in ResumeKraft?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Our ATS scoring simulates popular systems used by Indian companies (Zoho Recruit, Freshteam, SAP SuccessFactors). It checks keyword matching, format compatibility, section completeness, and gives actionable suggestions. Most users see a 20-40 point improvement after tailoring."
+          "text": "Yes! ResumeKraft allows you to export all 26+ templates in both high-resolution ATS-optimized PDF and fully editable Microsoft Word DOCX formats."
         }
       }
     ]
@@ -168,23 +161,23 @@ export function JsonLd() {
       {
         "@type": "SiteNavigationElement",
         "position": 1,
-        "name": "Resume Templates",
-        "description": "Browse professional resume templates optimized for Indian job market",
-        "url": `${baseUrl}/#templates`
+        "name": "Resume Templates (26+)",
+        "description": "Browse 26+ ATS-optimized resume templates in PDF & Word format",
+        "url": `${baseUrl}/templates`
       },
       {
         "@type": "SiteNavigationElement",
         "position": 2,
-        "name": "Features",
-        "description": "AI resume tailoring, ATS optimization, and career gap handling",
-        "url": `${baseUrl}/#features`
+        "name": "AI Features & ATS Tools",
+        "description": "AI resume tailoring, ATS scoring, career gap reframing, and IT services mode",
+        "url": `${baseUrl}/features`
       },
       {
         "@type": "SiteNavigationElement",
         "position": 3,
-        "name": "Pricing",
-        "description": "Free and premium plans for resume building",
-        "url": `${baseUrl}/#pricing`
+        "name": "Sign Up Free",
+        "description": "Create a free ResumeKraft account with unlimited tailoring",
+        "url": `${baseUrl}/signup`
       },
       {
         "@type": "SiteNavigationElement",
@@ -192,13 +185,6 @@ export function JsonLd() {
         "name": "Login",
         "description": "Sign in to your ResumeKraft account",
         "url": `${baseUrl}/login`
-      },
-      {
-        "@type": "SiteNavigationElement",
-        "position": 5,
-        "name": "Sign Up Free",
-        "description": "Create a free ResumeKraft account",
-        "url": `${baseUrl}/signup`
       }
     ]
   };
