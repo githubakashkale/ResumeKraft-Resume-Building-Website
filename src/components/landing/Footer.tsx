@@ -80,8 +80,8 @@ export function Footer() {
               <BrandLogo href="/" size="lg" />
             </div>
             <p className="text-white/50 text-sm leading-relaxed mb-6 max-w-sm">
-              AI-powered resume tailoring built specifically for the Indian job
-              market. Optimize for Naukri, LinkedIn, and every ATS out there.
+              AI-powered resume tailoring built for the global job
+              market. Optimize for LinkedIn, Indeed, and every ATS out there.
             </p>
             <div className="flex gap-3">
               {socials.map((social) => (
@@ -128,7 +128,7 @@ export function Footer() {
             India.
           </p>
           <p className="text-white/30 text-xs">
-            Built for Indian job seekers, by an Indian developer.
+            Built for job seekers worldwide.
           </p>
         </div>
       </div>

@@ -13,9 +13,9 @@ import {
 const features = [
   {
     icon: Target,
-    title: "India-Specific ATS Optimization",
+    title: "Advanced ATS Optimization",
     description:
-      "Tuned for Naukri, Foundit, and LinkedIn. Smart keyword density for IT services vs product company resumes.",
+      "Tuned for top ATS platforms — Greenhouse, Lever, Workday, iCIMS, and more. Smart keyword density for enterprise vs startup resumes.",
     accent: "bg-blue-50 text-blue-600",
     className: "md:col-span-2",
   },
@@ -92,7 +92,7 @@ export function Features() {
             transition={{ delay: 0.1 }}
             className="text-landing-gray text-lg max-w-2xl mx-auto"
           >
-            Deep Indian market intelligence baked into every feature.
+            Smart market intelligence baked into every feature.
             Built for the modern professional aiming for top-tier roles.
           </motion.p>
         </div>

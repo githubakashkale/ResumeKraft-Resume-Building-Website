@@ -3,15 +3,15 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "26+ Free ATS Resume Templates (Word & PDF) — ResumeKraft",
   description:
-    "Browse 26+ ATS-friendly resume templates designed for Indian job seekers. Specially formatted for TCS, Infosys, Wipro, Google, and top MNCs. Free instant PDF & DOCX export.",
+    "Browse 26+ ATS-friendly resume templates designed for job seekers worldwide. Formatted for top companies and every ATS. Free instant PDF & DOCX export.",
   keywords: [
-    "free resume templates india",
+    "free resume templates",
     "ats friendly resume templates",
     "word docx resume templates download",
     "fresher resume templates",
-    "software engineer resume template india",
-    "tcs infosys resume format",
-    "naukri linkedin resume template",
+    "software engineer resume template",
+    "professional resume format",
+    "linkedin resume template",
     "two column resume templates free",
   ],
   alternates: {

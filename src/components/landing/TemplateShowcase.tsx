@@ -65,7 +65,7 @@ export function TemplateShowcase() {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-landing-gray text-lg max-w-2xl mx-auto"
           >
-            Each template is ATS-optimized and designed for the Indian job market.
+            Each template is ATS-optimized and designed for the global job market.
             Choose from classic to creative styles.
           </motion.p>
         </div>

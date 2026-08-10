@@ -37,7 +37,7 @@ export function Pricing() {
             transition={{ delay: 0.1 }}
             className="text-landing-gray text-lg max-w-2xl mx-auto"
           >
-            Fair, simple pricing designed for Indian job seekers. One-time payment, clear usage limits, no hidden subscription traps.
+            Fair, simple pricing designed for job seekers. One-time payment, clear usage limits, no hidden subscription traps.
           </motion.p>
         </div>
 

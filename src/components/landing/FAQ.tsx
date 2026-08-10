@@ -6,9 +6,9 @@ import { ChevronDown, HelpCircle } from "lucide-react";
 
 const faqs = [
   {
-    question: "Is this different from Naukri's resume builder?",
+    question: "How is ResumeKraft different from other resume builders?",
     answer:
-      "Yes! Naukri's builder creates generic resumes tied to their platform. ResumeKraft tailors your resume for each specific job description, with smart career gap handling, IT Services vs Product mode, and works across all platforms — Naukri, LinkedIn, Foundit, and company portals.",
+      "Most resume builders create generic resumes. ResumeKraft tailors your resume for each specific job description, with smart career gap handling, IT Services vs Product mode, and works across all platforms — LinkedIn, Indeed, Glassdoor, and company portals.",
   },
   {
     question: "Does it work for freshers with no experience?",
@@ -43,7 +43,7 @@ const faqs = [
   {
     question: "How accurate is the ATS score?",
     answer:
-      "Our ATS scoring simulates popular systems used by Indian companies (Zoho Recruit, Freshteam, SAP SuccessFactors). It checks keyword matching, format compatibility, section completeness, and gives actionable suggestions. Most users see a 20-40 point improvement after tailoring.",
+      "Our ATS scoring simulates popular enterprise systems (Greenhouse, Lever, Workday, iCIMS, SAP SuccessFactors). It checks keyword matching, format compatibility, section completeness, and gives actionable suggestions. Most users see a 20-40 point improvement after tailoring.",
   },
 ];
 

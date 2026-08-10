@@ -118,7 +118,7 @@ export function Hero() {
               >
                 #1 Free AI <br />
                 Resume Builder & <br />
-                <span className="text-landing-blue">ATS Tailor in India</span>
+                <span className="text-landing-blue">ATS Optimizer</span>
               </motion.h1>
 
               {/* Subtitle */}
@@ -126,8 +126,8 @@ export function Hero() {
                 variants={itemVariants}
                 className="text-lg sm:text-xl text-landing-gray font-normal mb-8 max-w-md"
               >
-                Tailor your resume for Naukri, LinkedIn & top IT companies in seconds. 
-                Optimized for Indian recruiters & ATS algorithms.
+                Tailor your resume for LinkedIn, Indeed & top companies in seconds. 
+                Optimized for every ATS algorithm worldwide.
               </motion.p>
 
               {/* CTA Buttons */}

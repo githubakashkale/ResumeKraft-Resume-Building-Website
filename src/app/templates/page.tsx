@@ -94,11 +94,11 @@ export default function TemplatesPage() {
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 mb-6">
             Free Resume Templates Built for{" "}
-            <span className="text-landing-blue">Indian Recruiters</span>
+            <span className="text-landing-blue">Every ATS</span>
           </h1>
 
           <p className="text-slate-600 text-lg sm:text-xl max-w-3xl mx-auto mb-10 leading-relaxed">
-            Every template is meticulously crafted to beat ATS filters like Zoho Recruit, Freshteam, and Taleo used by TCS, Infosys, Wipro, and top MNCs. Free instant export in PDF and Word DOCX format.
+            Every template is meticulously crafted to beat ATS filters like Greenhouse, Lever, Workday, and iCIMS used by Fortune 500 companies and top startups. Free instant export in PDF and Word DOCX format.
           </p>
 
           {/* Value Props Pills */}
@@ -117,7 +117,7 @@ export default function TemplatesPage() {
             </div>
             <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full border border-slate-200 shadow-sm">
               <FileCheck className="w-4 h-4 text-purple-500" />
-              Naukri & LinkedIn Ready
+              LinkedIn & Indeed Ready
             </div>
           </div>
         </section>
@@ -233,7 +233,7 @@ export default function TemplatesPage() {
 
           <div className="space-y-6 text-slate-600 text-sm leading-relaxed">
             <p>
-              In India, over 95% of Fortune 500 companies and leading IT giants (TCS, Infosys, Wipro, Accenture, Cognizant, HCL) use Applicant Tracking Systems (ATS) to filter out up to 75% of resumes before a human recruiter ever sees them.
+              Over 95% of Fortune 500 companies and leading tech firms (Google, Amazon, Microsoft, Meta, Apple) use Applicant Tracking Systems (ATS) to filter out up to 75% of resumes before a human recruiter ever sees them.
             </p>
 
             <div className="grid sm:grid-cols-2 gap-6 pt-4">
@@ -247,7 +247,7 @@ export default function TemplatesPage() {
               <div className="p-5 rounded-2xl bg-purple-50/50 border border-purple-100">
                 <h4 className="font-semibold text-slate-900 mb-2">🎯 Keyword Density Optimization</h4>
                 <p className="text-xs text-slate-600">
-                  Format tailored to display technical competencies, tools, and certifications prominently for Naukri algorithm matching.
+                  Format tailored to display technical competencies, tools, and certifications prominently for ATS algorithm matching.
                 </p>
               </div>
             </div>

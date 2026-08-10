@@ -31,7 +31,7 @@ export function CTA() {
             </h2>
 
             <p className="text-landing-gray text-lg max-w-xl mx-auto mb-10">
-              Join thousands of Indian professionals who stopped sending generic
+              Join thousands of professionals who stopped sending generic
               resumes and started getting callbacks. Free to start, no credit
               card needed.
             </p>

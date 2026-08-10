@@ -6,7 +6,7 @@ export function JsonLd() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "ResumeKraft",
-    "alternateName": ["Resume Kraft", "ResumeKraft India", "ResumeKraft.in"],
+    "alternateName": ["Resume Kraft", "ResumeKraft.in"],
     "url": baseUrl,
     "potentialAction": {
       "@type": "SearchAction",
@@ -23,11 +23,11 @@ export function JsonLd() {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "ResumeKraft",
-    "legalName": "ResumeKraft India",
+    "legalName": "ResumeKraft",
     "url": baseUrl,
     "logo": `${baseUrl}/logo.png`,
     "image": `${baseUrl}/logo.png`,
-    "description": "India's #1 Free AI Resume Builder & ATS Tailor. Create professional resumes optimized for Naukri, LinkedIn, and top Indian companies.",
+    "description": "#1 Free AI Resume Builder & ATS Optimizer. Create professional resumes optimized for LinkedIn, Indeed, and every major ATS.",
     "foundingDate": "2026",
     "foundingLocation": {
       "@type": "Place",
@@ -59,14 +59,14 @@ export function JsonLd() {
     "url": baseUrl,
     "logo": `${baseUrl}/logo.png`,
     "image": `${baseUrl}/logo.png`,
-    "description": "Free AI Resume Builder & ATS Tailor built for Indian job seekers. Tailor resumes for Naukri, LinkedIn, TCS, Infosys, and top tech companies.",
+    "description": "Free AI Resume Builder & ATS Optimizer. Tailor resumes for LinkedIn, Indeed, Glassdoor, and top companies worldwide.",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Web",
-    "inLanguage": "en-IN",
+    "inLanguage": "en",
     "browserRequirements": "Requires a modern web browser",
     "author": {
       "@type": "Organization",
-      "name": "ResumeKraft India",
+      "name": "ResumeKraft",
       "url": baseUrl,
       "sameAs": [
         "https://www.linkedin.com/company/resumekraft-in/",
@@ -104,10 +104,10 @@ export function JsonLd() {
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "Is ResumeKraft different from Naukri's resume builder?",
+        "name": "How is ResumeKraft different from other resume builders?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes! Naukri's builder creates generic resumes tied to their platform. ResumeKraft tailors your resume for each specific job description, with smart career gap handling, IT Services vs Product mode, and works across all platforms — Naukri, LinkedIn, Foundit, and company portals."
+          "text": "Most resume builders create generic resumes. ResumeKraft tailors your resume for each specific job description, with smart career gap handling, IT Services vs Product mode, and works across all platforms — LinkedIn, Indeed, Glassdoor, and company portals."
         }
       },
       {

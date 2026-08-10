@@ -16,7 +16,7 @@ const testimonials = [
     name: "Rahul Deshmukh",
     role: "Fresher → Infosys",
     avatar: "RD",
-    text: "As a fresher from Pune, I had no idea how to write a resume for service companies. The IT Services mode added all the right keywords. My ATS score went from 42 to 89. Placed within a month!",
+    text: "As a fresh graduate, I had no idea how to write a resume for service companies. The IT Services mode added all the right keywords. My ATS score went from 42 to 89. Placed within a month!",
     rating: 5,
     accent: "from-indigo-500 to-indigo-600",
   },
@@ -75,7 +75,7 @@ export function Testimonials() {
             viewport={{ once: true }}
             className="text-3xl sm:text-4xl md:text-5xl font-semibold text-landing-dark mb-4 tracking-tight"
           >
-            Real Indians. Real{" "}
+            Real People. Real{" "}
             <span className="text-landing-blue">Results</span>.
           </motion.h2>
           <motion.p

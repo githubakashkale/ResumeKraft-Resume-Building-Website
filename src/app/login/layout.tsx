@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Login — ResumeKraft | Sign In to Your AI Resume Builder",
   description:
-    "Sign in to ResumeKraft to access your AI-powered resume builder. Tailor resumes for Naukri, LinkedIn, and top Indian companies. Free to start.",
+    "Sign in to ResumeKraft to access your AI-powered resume builder. Tailor resumes for LinkedIn, Indeed, and top companies. Free to start.",
   alternates: {
     canonical: "https://resumekraft.in/login",
   },

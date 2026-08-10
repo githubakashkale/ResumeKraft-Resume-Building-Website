@@ -22,9 +22,9 @@ const DETAILED_FEATURES = [
   {
     icon: Target,
     badge: "Most Used",
-    title: "1. India-Specific ATS Optimization & Scoring",
+    title: "1. Advanced ATS Optimization & Scoring",
     description:
-      "Tuned for applicant tracking systems widely used in India (Zoho Recruit, Darwinbox, Freshteam, SAP SuccessFactors, Taleo). Evaluates your keyword match percentage, section structure, and machine readability.",
+      "Tuned for applicant tracking systems used worldwide (Greenhouse, Lever, Workday, iCIMS, SAP SuccessFactors, Taleo). Evaluates your keyword match percentage, section structure, and machine readability.",
     benefits: [
       "Simulates real ATS score before applying",
       "Identifies missing hard & soft skills",
@@ -41,7 +41,7 @@ const DETAILED_FEATURES = [
     benefits: [
       "Professional, confident phrasing for gap periods",
       "Highlights courses, freelance projects, and skills acquired",
-      "Designed specifically for Indian hiring culture",
+      "Designed for diverse hiring cultures worldwide",
     ],
     accent: "bg-purple-50 text-purple-600 border-purple-100",
   },
@@ -63,7 +63,7 @@ const DETAILED_FEATURES = [
     badge: "AI Powered",
     title: "4. Job-Specific Keyword Injection",
     description:
-      "Paste any job description from Naukri, LinkedIn, or company portals. Gemini AI analyzes the required tech stack and organically weaves the exact matching keywords into your existing experience without keyword stuffing.",
+      "Paste any job description from LinkedIn, Indeed, or company portals. Gemini AI analyzes the required tech stack and organically weaves the exact matching keywords into your existing experience without keyword stuffing.",
     benefits: [
       "Natural language phrasing that passes human recruiters",
       "Guarantees 85%+ keyword alignment for the target JD",
@@ -118,7 +118,7 @@ export default function FeaturesPage() {
           </h1>
 
           <p className="text-slate-600 text-lg sm:text-xl max-w-3xl mx-auto mb-10 leading-relaxed">
-            Every feature in ResumeKraft is designed from real feedback from hiring managers and recruiters across Indian tech companies, startups, and MNCs.
+            Every feature in ResumeKraft is designed from real feedback from hiring managers and recruiters across tech companies, startups, and Fortune 500 firms.
           </p>
 
           <Link

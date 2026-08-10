@@ -18,7 +18,7 @@ const steps = [
     icon: Wand2,
     title: "Paste Job Description & Pick Mode",
     description:
-      "Paste the JD from Naukri/LinkedIn. Select your mode — IT Services, Product Company, Government, Fresher, or Startup.",
+      "Paste the JD from LinkedIn/Indeed. Select your mode — IT Services, Product Company, Government, Fresher, or Startup.",
     accent: "bg-purple-50 text-purple-600",
     border: "border-purple-100",
   },

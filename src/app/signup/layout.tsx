@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Sign Up Free — ResumeKraft | AI Resume Builder",
     description:
-      "Join thousands of Indian job seekers. Create professional resumes tailored for Naukri, LinkedIn, TCS, Infosys & more. Free to start.",
+      "Join thousands of job seekers. Create professional resumes tailored for LinkedIn, Indeed, Google, Amazon & more. Free to start.",
     url: "https://resumekraft.in/signup",
   },
 };
