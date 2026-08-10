@@ -99,10 +99,10 @@ function SkillBar({ label, width }: { label: string; width: string }) {
 
 export function Hero() {
   return (
-    <section className="relative pt-28 pb-16 sm:pt-32 sm:pb-20 overflow-hidden">
+    <section className="relative pt-32 pb-16 sm:pt-36 sm:pb-20 lg:pt-40 overflow-hidden">
       <div className="max-w-[1400px] mx-auto px-6 sm:px-10">
         {/* Hero Card */}
-        <div className="landing-hero-bg py-16 sm:py-20 px-6 sm:px-12 lg:px-20">
+        <div className="landing-hero-bg py-16 sm:py-20 lg:py-24 px-6 sm:px-12 lg:px-20">
           <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-8">
             {/* ── LEFT COLUMN ── */}
             <motion.div
@@ -187,60 +187,133 @@ export function Hero() {
               initial={{ opacity: 0, x: 40 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:w-[55%] relative"
+              className="lg:w-[55%] relative my-6 sm:my-8"
             >
               {/* Background gradient circle */}
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] sm:w-[500px] sm:h-[500px] bg-landing-blue/10 rounded-full blur-[80px] pointer-events-none" />
 
               {/* Resume Mockup */}
-              <div className="relative mx-auto max-w-[380px] sm:max-w-[420px]">
-                <div className="resume-mockup p-6 sm:p-8 relative z-10">
-                  {/* Header section */}
-                  <div className="flex items-start gap-4 mb-6">
-                    <div className="w-14 h-14 rounded-full bg-gradient-to-br from-landing-blue to-blue-600 flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
-                      AK
+              <div className="relative mx-auto max-w-[440px] sm:max-w-[480px]">
+                <div className="resume-mockup bg-white rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.12)] border border-slate-200/80 p-6 sm:p-8 relative z-10 select-none text-left">
+                  {/* Top Accent Line */}
+                  <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-landing-blue via-blue-500 to-indigo-600 rounded-t-2xl" />
+
+                  {/* Header Section */}
+                  <div className="flex items-start gap-4 mb-4">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-landing-blue to-indigo-600 flex items-center justify-center text-white font-bold text-base shadow-md shadow-landing-blue/20 ring-2 ring-white flex-shrink-0">
+                      AM
                     </div>
-                    <div className="flex-1">
-                      <div className="h-4 w-32 bg-landing-dark/15 rounded mb-2" />
-                      <div className="h-3 w-24 bg-landing-gray/20 rounded mb-1" />
-                      <div className="h-2.5 w-40 bg-landing-gray/15 rounded" />
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-lg font-bold text-slate-900 tracking-tight leading-tight">
+                        Alex Morgan
+                      </h3>
+                      <p className="text-xs font-semibold text-landing-blue mt-0.5">
+                        Senior Full-Stack Engineer & Tech Lead
+                      </p>
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-1.5 text-[10px] text-slate-500 font-medium">
+                        <span>San Francisco, CA</span>
+                        <span className="text-slate-300">•</span>
+                        <span>alex.m@example.com</span>
+                        <span className="text-slate-300">•</span>
+                        <span>linkedin.com/in/alexm</span>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Section divider */}
-                  <div className="h-px bg-landing-border mb-4" />
+                  {/* Professional Summary */}
+                  <div className="pt-2.5 border-t border-slate-100">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <span className="text-[9.5px] font-bold tracking-wider text-slate-900 uppercase">
+                        Professional Summary
+                      </span>
+                      <div className="flex-1 h-px bg-slate-100" />
+                    </div>
+                    <p className="text-[10.5px] leading-relaxed text-slate-600">
+                      Results-driven Software Engineer with 6+ years of experience architecting high-throughput distributed systems, modern web applications, and scalable cloud architectures. Boosted system performance by 42% and led high-performing engineering teams.
+                    </p>
+                  </div>
 
                   {/* Experience Section */}
-                  <div className="mb-5">
-                    <div className="h-3 w-20 bg-landing-blue/30 rounded mb-3" />
-                    <div className="space-y-2">
-                      <div className="h-2.5 w-full bg-landing-dark/10 rounded" />
-                      <div className="h-2.5 w-[85%] bg-landing-dark/10 rounded" />
-                      <div className="h-2.5 w-[70%] bg-landing-dark/10 rounded" />
+                  <div className="pt-2.5 mt-2.5 border-t border-slate-100">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <span className="text-[9.5px] font-bold tracking-wider text-slate-900 uppercase">
+                        Work Experience
+                      </span>
+                      <div className="flex-1 h-px bg-slate-100" />
+                    </div>
+
+                    {/* Job 1 */}
+                    <div className="mb-2.5">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-bold text-slate-900">
+                          Senior Software Engineer <span className="font-normal text-slate-500">• CloudScale</span>
+                        </span>
+                        <span className="text-[9.5px] font-medium text-slate-400">
+                          2022 – Present
+                        </span>
+                      </div>
+                      <ul className="mt-1 space-y-0.5 text-[9.5px] text-slate-600 leading-snug">
+                        <li className="flex items-start gap-1.5">
+                          <span className="text-landing-blue font-bold">•</span>
+                          <span>Architected microservices handling <strong className="text-slate-800 font-semibold">12M+ daily requests</strong> with 99.99% uptime.</span>
+                        </li>
+                        <li className="flex items-start gap-1.5">
+                          <span className="text-landing-blue font-bold">•</span>
+                          <span>Reduced API latency by <strong className="text-slate-800 font-semibold">42%</strong> with optimized GraphQL & Redis caching.</span>
+                        </li>
+                      </ul>
+                    </div>
+
+                    {/* Job 2 */}
+                    <div>
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-bold text-slate-900">
+                          Full-Stack Developer <span className="font-normal text-slate-500">• Nexus Innovations</span>
+                        </span>
+                        <span className="text-[9.5px] font-medium text-slate-400">
+                          2019 – 2022
+                        </span>
+                      </div>
+                      <ul className="mt-1 text-[9.5px] text-slate-600 leading-snug">
+                        <li className="flex items-start gap-1.5">
+                          <span className="text-landing-blue font-bold">•</span>
+                          <span>Engineered customer-facing SaaS web applications in React, TypeScript & Node.js.</span>
+                        </li>
+                      </ul>
                     </div>
                   </div>
 
-                  {/* Education */}
-                  <div className="mb-5">
-                    <div className="h-3 w-16 bg-landing-blue/30 rounded mb-3" />
-                    <div className="space-y-2">
-                      <div className="h-2.5 w-full bg-landing-dark/10 rounded" />
-                      <div className="h-2.5 w-[60%] bg-landing-dark/10 rounded" />
+                  {/* Skills & Education Row */}
+                  <div className="grid grid-cols-2 gap-4 pt-2.5 mt-2.5 border-t border-slate-100">
+                    <div>
+                      <div className="flex items-center gap-1.5 mb-1.5">
+                        <span className="text-[9px] font-bold tracking-wider text-slate-900 uppercase">
+                          Core Skills
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {["React", "TypeScript", "Node.js", "Python", "AWS", "Docker"].map((skill) => (
+                          <span
+                            key={skill}
+                            className="px-1.5 py-0.5 bg-blue-50 text-landing-blue font-medium text-[8.5px] rounded border border-blue-100"
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-
-                  {/* Skills */}
-                  <div>
-                    <div className="h-3 w-12 bg-landing-blue/30 rounded mb-3" />
-                    <div className="flex flex-wrap gap-2">
-                      {["React", "Node.js", "Python", "AWS", "SQL"].map((s) => (
-                        <div
-                          key={s}
-                          className="px-2.5 py-1 bg-landing-bg text-[10px] font-medium text-landing-gray rounded"
-                        >
-                          {s}
-                        </div>
-                      ))}
+                    <div>
+                      <div className="flex items-center gap-1.5 mb-1.5">
+                        <span className="text-[9px] font-bold tracking-wider text-slate-900 uppercase">
+                          Education
+                        </span>
+                      </div>
+                      <p className="text-[10px] font-bold text-slate-800 leading-tight">
+                        B.S. in Computer Science
+                      </p>
+                      <p className="text-[9px] text-slate-500 mt-0.5">
+                        UC Berkeley • <span className="text-emerald-600 font-semibold">3.8 GPA</span>
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -253,17 +326,17 @@ export function Hero() {
                   initial="hidden"
                   animate="visible"
                   transition={{ delay: 0.6 }}
-                  className="landing-widget absolute -top-4 -right-4 sm:-right-8 z-20 flex items-center gap-3 animate-float-slow"
+                  className="landing-widget absolute -top-6 -right-4 sm:-right-8 z-20 flex items-center gap-3 animate-float-slow shadow-xl border border-slate-100"
                 >
                   <div className="relative">
-                    <ScoreRing score={81} />
+                    <ScoreRing score={96} />
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="text-xl font-bold text-landing-dark">81%</span>
+                      <span className="text-xl font-bold text-landing-dark">96%</span>
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-landing-gray font-medium">Resume</div>
-                    <div className="text-sm font-semibold text-landing-dark">Score</div>
+                    <div className="text-xs text-landing-gray font-medium">ATS Score</div>
+                    <div className="text-sm font-semibold text-emerald-600">Top 3% Match</div>
                   </div>
                 </motion.div>
 
@@ -273,14 +346,14 @@ export function Hero() {
                   initial="hidden"
                   animate="visible"
                   transition={{ delay: 0.8 }}
-                  className="landing-widget absolute top-16 -left-6 sm:-left-12 z-20 flex items-center gap-2.5 animate-float-delayed"
+                  className="landing-widget absolute top-8 -left-8 sm:-left-14 z-20 flex items-center gap-2.5 animate-float-delayed shadow-xl border border-slate-100"
                 >
-                  <div className="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center">
-                    <Shield className="w-5 h-5 text-green-600" />
+                  <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
+                    <Shield className="w-4 h-4 text-emerald-600" />
                   </div>
                   <div>
-                    <div className="text-sm font-semibold text-landing-dark">ATS Perfect</div>
-                    <div className="text-[11px] text-green-600 font-medium">All checks passed</div>
+                    <div className="text-xs font-semibold text-landing-dark">ATS Verified</div>
+                    <div className="text-[10px] text-emerald-600 font-medium">100% Parsing Pass</div>
                   </div>
                 </motion.div>
 
@@ -290,16 +363,16 @@ export function Hero() {
                   initial="hidden"
                   animate="visible"
                   transition={{ delay: 1.0 }}
-                  className="landing-widget absolute -bottom-4 -left-4 sm:-left-10 z-20 animate-float-gentle"
+                  className="landing-widget absolute -bottom-6 -left-4 sm:-left-8 z-20 animate-float-gentle shadow-xl border border-slate-100"
                 >
-                  <div className="text-xs font-semibold text-landing-dark mb-2.5 flex items-center gap-1.5">
+                  <div className="text-xs font-semibold text-landing-dark mb-2 flex items-center gap-1.5">
                     <BarChart3 className="w-3.5 h-3.5 text-landing-blue" />
-                    Key Skills
+                    Matched Skills
                   </div>
-                  <div className="space-y-2 w-40">
-                    <SkillBar label="Leadership" width="92%" />
-                    <SkillBar label="Management" width="85%" />
-                    <SkillBar label="Analytical" width="78%" />
+                  <div className="space-y-1.5 w-36">
+                    <SkillBar label="Cloud & AWS" width="96%" />
+                    <SkillBar label="React / Next.js" width="94%" />
+                    <SkillBar label="System Design" width="90%" />
                   </div>
                 </motion.div>
 
@@ -309,18 +382,18 @@ export function Hero() {
                   initial="hidden"
                   animate="visible"
                   transition={{ delay: 1.2 }}
-                  className="landing-widget absolute -bottom-2 -right-2 sm:-right-6 z-20 animate-float-slow"
+                  className="landing-widget absolute -bottom-4 -right-2 sm:-right-6 z-20 animate-float-slow shadow-xl border border-slate-100"
                   style={{ animationDelay: "2s" }}
                 >
                   <div className="flex items-center gap-2 mb-1.5">
-                    <div className="w-6 h-6 rounded-full bg-landing-blue/10 flex items-center justify-center">
-                      <Brain className="w-3.5 h-3.5 text-landing-blue" />
+                    <div className="w-5 h-5 rounded-full bg-landing-blue/10 flex items-center justify-center">
+                      <Brain className="w-3 h-3 text-landing-blue" />
                     </div>
-                    <span className="text-xs font-semibold text-landing-dark">AI Coach</span>
+                    <span className="text-xs font-semibold text-landing-dark">AI Resume Coach</span>
                   </div>
-                  <div className="flex items-center gap-2 bg-landing-bg rounded-lg px-3 py-2">
-                    <Sparkles className="w-3.5 h-3.5 text-landing-blue/50" />
-                    <span className="text-[11px] text-landing-gray">Ask AI coach anything...</span>
+                  <div className="flex items-center gap-2 bg-landing-bg rounded-lg px-2.5 py-1.5 border border-slate-100">
+                    <Sparkles className="w-3 h-3 text-landing-blue" />
+                    <span className="text-[10px] text-landing-dark font-medium">+18% Impact Score Added</span>
                   </div>
                 </motion.div>
               </div>

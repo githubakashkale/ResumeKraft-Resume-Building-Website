@@ -31,14 +31,9 @@ const faqs = [
       "Your data is completely private. We use Supabase with Row Level Security — no one, not even our team, can access your resumes. Your data is never used for AI training. You can delete your account and all data anytime.",
   },
   {
-    question: "Why one-time payment instead of subscription?",
+    question: "Can I export my resume in multiple formats?",
     answer:
-      "Because job searching is intense but temporary. Most people search actively for 1-3 months. We don't believe in trapping you in a subscription you'll forget to cancel. Pay once, use it for your entire job search campaign, and cancel nothing.",
-  },
-  {
-    question: "Can I use UPI to pay?",
-    answer:
-      "Yes! We use Razorpay which supports UPI (GPay, PhonePe, Paytm), all debit/credit cards, net banking, and wallets. The payment is instant and your premium access is activated immediately.",
+      "Yes! You can export pixel-perfect, recruiter-ready PDFs as well as editable documents formatted specifically to pass automated Applicant Tracking Systems with 100% readability.",
   },
   {
     question: "How accurate is the ATS score?",

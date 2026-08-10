@@ -10,7 +10,6 @@ const navLinks = [
   { href: "/features", label: "Features & ATS" },
   { href: "/#how-it-works", label: "How It Works" },
   { href: "/#faq", label: "FAQ" },
-  { href: "/#pricing", label: "Pricing" },
 ];
 
 export function Navbar() {

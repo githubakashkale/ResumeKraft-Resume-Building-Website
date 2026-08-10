@@ -40,7 +40,7 @@ const testimonials = [
     name: "Sneha Reddy",
     role: "Backend Dev → Razorpay",
     avatar: "SR",
-    text: "The difference between my generic resume and the tailored one was night and day. It picked up exactly the right keywords from the JD. ₹299 for a month of unlimited tailoring? Absolute steal.",
+    text: "The difference between my generic resume and the tailored one was night and day. It picked up exactly the right keywords from the JD and landed me multiple interviews in the first week.",
     rating: 5,
     accent: "from-amber-500 to-amber-600",
   },

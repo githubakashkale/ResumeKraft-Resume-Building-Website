@@ -35,8 +35,8 @@ const footerLinks = {
   Product: [
     { label: "Resume Templates (26+)", href: "/templates" },
     { label: "AI Features & ATS Tools", href: "/features" },
-    { label: "Pricing Plans", href: "/#pricing" },
     { label: "How It Works", href: "/#how-it-works" },
+    { label: "FAQ", href: "/#faq" },
   ],
   Account: [
     { label: "Create Resume", href: "/create" },
