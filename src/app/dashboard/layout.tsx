@@ -118,6 +118,43 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
         })}
       </nav>
 
+      {/* Plan CTA — only for logged-in users */}
+      {user && (() => {
+        const isPaid = profile?.plan && profile.plan !== "free";
+        const isExpired = isPaid && profile?.plan_expires_at && new Date(profile.plan_expires_at) <= new Date();
+        const planLabel = PLANS.find(p => p.id === profile?.plan)?.name ?? "Free";
+        const downloadsLeft = Math.max(0, (profile?.downloads_limit ?? 0) - (profile?.downloads_used ?? 0));
+        const aiCreationsLeft = Math.max(0, (profile?.ai_creations_limit ?? 0) - (profile?.ai_creations_used ?? 0));
+
+        return (
+          <div className="px-4 pb-4">
+            <div className="rounded-2xl bg-brand-light border border-brand/10 p-5 relative overflow-hidden">
+              <p className="text-xs font-bold text-brand uppercase tracking-widest mb-1">
+                {isExpired ? "Plan Expired" : isPaid ? `${planLabel} Active` : "Free Member"}
+              </p>
+              <div className="text-xs font-medium text-slate-700 mb-3 space-y-0.5">
+                {isExpired ? (
+                  <p className="font-semibold text-red-600">Renew to restore downloads & AI</p>
+                ) : isPaid ? (
+                  <>
+                    <p className="font-semibold text-slate-800">{downloadsLeft} Downloads left</p>
+                    <p className="text-slate-500">{aiCreationsLeft} AI Creations left</p>
+                  </>
+                ) : (
+                  <p className="text-slate-600">Unlock downloads & AI resume builder</p>
+                )}
+              </div>
+              <Link
+                href="/dashboard/settings"
+                className="block text-center text-xs font-bold bg-brand text-white py-2.5 rounded-xl hover:bg-brand-hover transition-all shadow-md shadow-brand/20"
+              >
+                {isExpired ? "Renew Plan" : isPaid ? "Manage / Upgrade" : "Upgrade Plan"}
+              </Link>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Guest sign-in prompt */}
       {!user && !loading && (
         <div className="px-4 pb-4">
