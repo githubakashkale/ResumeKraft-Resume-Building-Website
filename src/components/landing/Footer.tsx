@@ -124,11 +124,10 @@ export function Footer() {
         {/* Bottom */}
         <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-white/40 text-sm">
-            © {new Date().getFullYear()} ResumeKraft. Made with ❤️ in Pune,
-            India.
+            © {new Date().getFullYear()} ResumeKraft. All rights reserved.
           </p>
           <p className="text-white/30 text-xs">
-            Built for job seekers worldwide.
+            Built for job seekers and professionals worldwide.
           </p>
         </div>
       </div>

@@ -3,7 +3,7 @@ import type { ResumeMode } from "@/types/resume";
 export type AiResumeAction = "create" | "rewrite" | "skills";
 
 export function getAiResumeBuilderPrompt(action: AiResumeAction, mode: ResumeMode): string {
-  return `You are an expert resume strategist and ATS optimization specialist for the Indian job market.
+  return `You are an expert resume strategist and ATS optimization specialist for the global job market.
 
 You receive:
 1. A target job description.
@@ -23,7 +23,7 @@ NON-NEGOTIABLE RULES:
 1. Never fabricate employers, roles, degrees, certifications, dates, links, or achievements.
 2. Add a skill to the resume only when it is supported by current resume data, candidate notes, or clearly stated as a candidate skill.
 3. Keywords from the job description that are not supported must go into keyword_updates.missing, not into the resume.
-4. Rewrite summaries and bullets in professional Indian English. Avoid first-person pronouns.
+4. Rewrite summaries and bullets in crisp, professional English. Avoid first-person pronouns.
 5. Keep the resume concise and ATS-friendly.
 6. Return only valid JSON. No markdown fences and no commentary outside JSON.
 
@@ -45,7 +45,7 @@ OUTPUT FORMAT:
       {
         "title": "Job Title",
         "company": "Company Name",
-        "location": "City, India",
+        "location": "City, State / Country",
         "duration": "MMM YYYY - MMM YYYY",
         "bullets": ["Achievement-oriented bullet"]
       }

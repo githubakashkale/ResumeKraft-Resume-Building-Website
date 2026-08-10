@@ -44,7 +44,7 @@ export const TEMPLATE_SEO_DATA: TemplateSEOData[] = [
     style: "Classic",
     shortDescription: "Formal ATS-friendly serif style",
     longDescription:
-      "The Paris template brings timeless elegance to your resume with a formal serif typography design. This classic layout is specifically optimized for traditional ATS systems used by Indian enterprise companies and government organizations. Its structured format ensures perfect parsing by Naukri, LinkedIn, and Foundit.",
+      "The Paris template brings timeless elegance to your resume with a formal serif typography design. This classic layout is specifically optimized for traditional ATS systems used by enterprise companies and organizations worldwide. Its structured format ensures perfect parsing across LinkedIn, Indeed, and global job boards.",
     bestFor: ["Senior Professionals", "Government Jobs", "Banking Sector", "Legal & Compliance"],
     keyFeatures: ["Serif typography", "Formal header layout", "Traditional sections", "Print-optimized"],
     atsScore: "99%",
@@ -75,7 +75,7 @@ export const TEMPLATE_SEO_DATA: TemplateSEOData[] = [
     badge: "Popular",
     shortDescription: "Structured corporate look with sidebar",
     longDescription:
-      "The Stockholm template features a sophisticated two-column layout with a sidebar for skills, certifications, and contact details. The main column showcases your experience and education. This professional design is widely used by candidates applying to top Indian IT companies like TCS, Infosys, and Wipro.",
+      "The Stockholm template features a sophisticated two-column layout with a sidebar for skills, certifications, and contact details. The main column showcases your experience and education. This professional design is widely used by candidates applying to top IT companies, tech consultancies, and global enterprises.",
     bestFor: ["IT Professionals", "Project Managers", "Team Leads", "DevOps Engineers"],
     keyFeatures: ["Sidebar for skills", "Professional typography", "Structured sections", "Corporate-ready"],
     atsScore: "95%",
@@ -106,7 +106,7 @@ export const TEMPLATE_SEO_DATA: TemplateSEOData[] = [
     badge: "New",
     shortDescription: "Corporate format with strong section structure",
     longDescription:
-      "The New York template delivers a powerful corporate resume format with clearly defined sections and strong visual separation. Designed for professionals targeting Fortune 500 companies, MNCs, and senior leadership roles in India. The layout communicates authority and professionalism at first glance.",
+      "The New York template delivers a powerful corporate resume format with clearly defined sections and strong visual separation. Designed for professionals targeting Fortune 500 companies, MNCs, and senior leadership roles globally. The layout communicates authority and professionalism at first glance.",
     bestFor: ["Senior Engineers", "Directors", "VP-Level Executives", "Management Consultants"],
     keyFeatures: ["Strong section borders", "Corporate aesthetics", "Executive summary area", "Achievement-focused"],
     atsScore: "97%",
@@ -121,7 +121,7 @@ export const TEMPLATE_SEO_DATA: TemplateSEOData[] = [
     style: "Executive",
     shortDescription: "Executive layout for senior roles",
     longDescription:
-      "London is an executive-grade resume template crafted for C-suite, VP, and director-level professionals. With generous spacing, refined typography, and a distinguished layout, it conveys leadership and gravitas. Optimized for ATS systems used by executive recruitment firms and headhunters in India.",
+      "London is an executive-grade resume template crafted for C-suite, VP, and director-level professionals. With generous spacing, refined typography, and a distinguished layout, it conveys leadership and gravitas. Optimized for ATS systems used by executive recruitment firms and global headhunters.",
     bestFor: ["CXO Level", "Vice Presidents", "General Managers", "Board Members"],
     keyFeatures: ["Executive spacing", "Distinguished typography", "Leadership-focused layout", "Refined aesthetics"],
     atsScore: "97%",
@@ -136,7 +136,7 @@ export const TEMPLATE_SEO_DATA: TemplateSEOData[] = [
     style: "Technical",
     shortDescription: "Technical layout with compact details",
     longDescription:
-      "Helsinki is built for tech professionals who need to showcase dense technical information. With compact formatting and optimized section spacing, it fits certifications, tech stacks, project details, and contributions into a clean, scannable format. Ideal for software developers applying to Indian product companies.",
+      "Helsinki is built for tech professionals who need to showcase dense technical information. With compact formatting and optimized section spacing, it fits certifications, tech stacks, project details, and contributions into a clean, scannable format. Ideal for software developers applying to top product and engineering companies.",
     bestFor: ["Software Developers", "Data Scientists", "Cloud Engineers", "Full Stack Developers"],
     keyFeatures: ["Compact tech sections", "Skill matrix friendly", "Project highlights area", "Dense but readable"],
     atsScore: "98%",
@@ -151,7 +151,7 @@ export const TEMPLATE_SEO_DATA: TemplateSEOData[] = [
     style: "Elegant",
     shortDescription: "Elegant single-column resume style",
     longDescription:
-      "Prague offers an elegant single-column resume design with sophisticated typography and subtle styling. The template balances visual appeal with strict ATS compliance, making it suitable for professionals in both traditional and modern industries across India.",
+      "Prague offers an elegant single-column resume design with sophisticated typography and subtle styling. The template balances visual appeal with strict ATS compliance, making it suitable for professionals in both traditional and modern industries worldwide.",
     bestFor: ["HR Professionals", "Operations Managers", "Quality Analysts", "Supply Chain Managers"],
     keyFeatures: ["Elegant typography", "Subtle styling", "Single-column clarity", "Universal compatibility"],
     atsScore: "98%",
@@ -196,7 +196,7 @@ export const TEMPLATE_SEO_DATA: TemplateSEOData[] = [
     style: "Traditional",
     shortDescription: "Traditional resume with refined typography",
     longDescription:
-      "Vienna brings a refined traditional resume design with carefully chosen typography and classic section ordering. This template is trusted by professionals applying to conservative industries where traditional formatting is preferred, including banking, insurance, and government sectors in India.",
+      "Vienna brings a refined traditional resume design with carefully chosen typography and classic section ordering. This template is trusted by professionals applying to conservative industries where traditional formatting is preferred, including banking, insurance, and public sectors.",
     bestFor: ["Banking Professionals", "Insurance Sector", "Administrative Roles", "Teaching Professionals"],
     keyFeatures: ["Traditional formatting", "Refined typography", "Conservative styling", "Industry-standard sections"],
     atsScore: "99%",
@@ -226,7 +226,7 @@ export const TEMPLATE_SEO_DATA: TemplateSEOData[] = [
     style: "Fresh",
     shortDescription: "Fresh modern layout with clear hierarchy",
     longDescription:
-      "Santiago provides a fresh, modern resume layout with crystal-clear visual hierarchy. The contemporary design uses subtle color accents and modern spacing to create a resume that feels current and professional. Ideal for freshers and early-career professionals entering the Indian job market.",
+      "Santiago provides a fresh, modern resume layout with crystal-clear visual hierarchy. The contemporary design uses subtle color accents and modern spacing to create a resume that feels current and professional. Ideal for freshers and early-career professionals entering the competitive job market.",
     bestFor: ["Freshers", "Campus Recruits", "Entry-Level Engineers", "MBA Graduates"],
     keyFeatures: ["Fresh modern design", "Clear hierarchy", "Subtle color accents", "Fresher-friendly"],
     atsScore: "97%",
@@ -288,7 +288,7 @@ export const TEMPLATE_SEO_DATA: TemplateSEOData[] = [
     badge: "Popular",
     shortDescription: "High-density tech engineer format with arrow bullet points",
     longDescription:
-      "Lincoln Park is the go-to template for tech engineers who need to showcase extensive project work, tech stacks, and contributions. With distinctive arrow bullet points and high-density formatting, it fits maximum technical detail into a clean, scannable format. India's most popular template for software engineers.",
+      "Lincoln Park is the go-to template for tech engineers who need to showcase extensive project work, tech stacks, and contributions. With distinctive arrow bullet points and high-density formatting, it fits maximum technical detail into a clean, scannable format. One of our most popular templates for software engineers.",
     bestFor: ["Software Engineers", "Backend Developers", "System Architects", "DevOps Engineers"],
     keyFeatures: ["Arrow bullet points", "High-density tech format", "Tech stack sections", "Project-focused"],
     atsScore: "97%",
@@ -334,7 +334,7 @@ export const TEMPLATE_SEO_DATA: TemplateSEOData[] = [
     badge: "Popular",
     shortDescription: "Two-column sidebar layout with sky blue accents",
     longDescription:
-      "Clean Blue is one of the most popular templates on ResumeKraft, featuring a two-column sidebar layout with calming sky blue accents. The sidebar efficiently displays skills, certifications, and languages while the main column showcases your career progression. Trusted by thousands of Indian professionals.",
+      "Clean Blue is one of the most popular templates on ResumeKraft, featuring a two-column sidebar layout with calming sky blue accents. The sidebar efficiently displays skills, certifications, and languages while the main column showcases your career progression. Trusted by thousands of professionals worldwide.",
     bestFor: ["Full Stack Developers", "Data Analysts", "Business Analysts", "QA Engineers"],
     keyFeatures: ["Sky blue accents", "Sidebar layout", "Skills visualization", "Popular among users"],
     atsScore: "94%",
@@ -349,7 +349,7 @@ export const TEMPLATE_SEO_DATA: TemplateSEOData[] = [
     style: "Corporate",
     shortDescription: "Framed header box with navy section bars and tag badges",
     longDescription:
-      "The Corporate template features a distinguished framed header box with navy section bars and skill tag badges. This premium design communicates corporate readiness and professionalism. Perfect for candidates applying to top Indian corporates and MNCs.",
+      "The Corporate template features a distinguished framed header box with navy section bars and skill tag badges. This premium design communicates corporate readiness and professionalism. Perfect for candidates applying to top corporates, financial institutions, and MNCs.",
     bestFor: ["Corporate Strategists", "Management Trainees", "Financial Analysts", "Operations Directors"],
     keyFeatures: ["Framed header", "Navy section bars", "Skill tag badges", "Premium corporate feel"],
     atsScore: "96%",
@@ -364,7 +364,7 @@ export const TEMPLATE_SEO_DATA: TemplateSEOData[] = [
     style: "ATS",
     shortDescription: "Terracotta header bar with skill progress ratings",
     longDescription:
-      "General ATS is purpose-built for maximum ATS compatibility with a distinctive terracotta header bar and visual skill progress ratings. Every element is designed to parse perfectly in enterprise ATS systems including Zoho Recruit, Darwinbox, and Freshteam. The gold standard for ATS-first resumes in India.",
+      "General ATS is purpose-built for maximum ATS compatibility with a distinctive terracotta header bar and visual skill progress ratings. Every element is designed to parse perfectly in enterprise ATS systems including Greenhouse, Lever, Workday, and Taleo. The gold standard for ATS-first resumes.",
     bestFor: ["Anyone Applying via ATS", "Mass Applicants", "IT Services Candidates", "Government Job Seekers"],
     keyFeatures: ["Maximum ATS score", "Skill progress bars", "Terracotta accents", "Enterprise ATS tested"],
     atsScore: "100%",

@@ -50,14 +50,14 @@ const modes: {
     value: "it_services",
     label: "IT Services",
     icon: Building2,
-    description: "TCS, Infosys, Wipro, HCL — Process & keyword focused",
+    description: "Enterprise IT, Consultancies — Process & keyword focused",
     color: "border-blue-500/30 bg-blue-500/10 text-blue-300",
   },
   {
     value: "product",
     label: "Product Company",
     icon: Rocket,
-    description: "Google, Flipkart, Razorpay — Impact & metrics focused",
+    description: "Tech Giants, SaaS, Product Firms — Impact & metrics focused",
     color: "border-green-500/30 bg-green-500/10 text-green-300",
   },
   {
@@ -69,14 +69,14 @@ const modes: {
   },
   {
     value: "government",
-    label: "Govt / PSU",
+    label: "Public Sector",
     icon: Landmark,
-    description: "DRDO, ISRO, PSU banks — Formal & structured",
+    description: "Government & public sector — Formal & structured",
     color: "border-purple-500/30 bg-purple-500/10 text-purple-300",
   },
   {
     value: "fresher",
-    label: "Fresher",
+    label: "Fresh Graduate",
     icon: GraduationCap,
     description: "New graduate — Projects, internships, skills",
     color: "border-pink-500/30 bg-pink-500/10 text-pink-300",
@@ -356,7 +356,7 @@ function TailorPage() {
             <textarea
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
-              placeholder="Paste the complete job description from Naukri, LinkedIn, or any portal. Include requirements, responsibilities, and qualifications..."
+              placeholder="Paste the complete job description from LinkedIn, Indeed, Glassdoor, or any job portal. Include requirements, responsibilities, and qualifications..."
               rows={8}
               className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:border-green-500 transition-all resize-none text-sm leading-relaxed"
             />

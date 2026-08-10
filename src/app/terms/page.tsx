@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Terms of Service — ResumeKraft",
   description:
-    "Terms of service for ResumeKraft AI resume builder. Covers account usage, subscription plans, intellectual property, data ownership, and service disclaimers under Indian law.",
+    "Terms of service for ResumeKraft AI resume builder. Covers account usage, subscription plans, intellectual property, data ownership, and service disclaimers.",
   alternates: {
     canonical: "https://resumekraft.in/terms",
   },
@@ -132,7 +132,7 @@ export default function TermsPage() {
             </div>
             <p className="text-slate-400 leading-relaxed mb-4">
               ResumeKraft is an AI-powered resume building and optimization
-              platform designed specifically for the Indian job market. Our
+              platform designed for job seekers and professionals worldwide. Our
               services include:
             </p>
             <div className="grid sm:grid-cols-2 gap-3">

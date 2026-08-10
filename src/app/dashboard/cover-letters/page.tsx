@@ -55,7 +55,7 @@ export default function CoverLettersPage() {
           Cover Letters
         </h1>
         <p className="text-slate-500 mt-1">
-          AI-generated cover letters in professional Indian English
+          AI-generated cover letters tailored for high callback rates
         </p>
       </div>
 

@@ -4,17 +4,17 @@ export const metadata: Metadata = {
   title:
     "Create Your Resume Free — AI Resume Builder | ResumeKraft",
   description:
-    "Build a professional ATS-optimized resume in minutes. Choose from 26+ free templates, upload your existing resume, or let AI create one from scratch. PDF & DOCX export. Optimized for Naukri, LinkedIn, TCS, Infosys.",
+    "Build a professional ATS-optimized resume in minutes. Choose from 26+ free templates, upload your existing resume, or let AI create one from scratch. PDF & DOCX export. Optimized for LinkedIn, Indeed, Glassdoor, and top global companies.",
   keywords: [
     "create resume online free",
-    "ai resume builder india",
+    "ai resume builder",
     "free resume maker online",
     "ats resume builder free",
     "upload resume and edit online",
     "create resume from scratch",
-    "ai resume generator free india",
+    "ai resume generator free",
     "resume builder pdf download free",
-    "naukri resume builder",
+    "online resume builder",
     "freshers resume maker",
   ],
   alternates: {

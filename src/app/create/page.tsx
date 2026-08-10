@@ -470,7 +470,7 @@ export default function CreatePage() {
             </h2>
             <div className="space-y-4 text-slate-600 text-sm leading-relaxed">
               <p>
-                ResumeKraft makes resume creation effortless for Indian job seekers. Whether you&apos;re a fresher from IIT/NIT, an experienced IT professional at TCS or Infosys, or a senior executive targeting MNC leadership roles — our AI-powered builder has you covered.
+                ResumeKraft makes resume creation effortless for job seekers worldwide. Whether you&apos;re a fresh graduate, an experienced professional at a top tech company, or a senior executive targeting leadership roles — our AI-powered builder has you covered.
               </p>
               <div className="grid sm:grid-cols-3 gap-4 pt-4">
                 <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-100">

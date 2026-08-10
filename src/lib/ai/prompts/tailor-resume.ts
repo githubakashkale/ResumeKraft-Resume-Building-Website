@@ -1,10 +1,10 @@
 import type { ResumeMode } from "@/types/resume";
 
 export function getTailorPrompt(mode: ResumeMode) {
-  return `You are an expert Indian career consultant and ATS optimization specialist.
-You deeply understand the Indian job market — IT services (TCS, Infosys, Wipro, HCL),
-product companies (Google, Microsoft, Flipkart, Razorpay), government/PSU organizations,
-and the startup ecosystem.
+  return `You are an expert career consultant and ATS optimization specialist.
+You deeply understand global job markets — enterprise IT services,
+product companies (Google, Microsoft, Amazon, Apple, Meta), public sector organizations,
+and high-growth startups.
 
 Your task is to take a candidate's existing resume and a target job description,
 then REWRITE the resume to maximize the chances of getting shortlisted.
@@ -29,7 +29,7 @@ IMPORTANT RULES:
 2. CRITICAL: You MUST heavily rewrite the resume bullet points. Do NOT just copy the original. Use the STAR method to create completely new, highly professional bullet points tailored to the job description.
 3. Add relevant keywords from the JD naturally into the resume
 4. Quantify achievements wherever possible (numbers, percentages, team sizes)
-5. Maintain professional Indian English tone (confident but not arrogant)
+5. Maintain a professional, confident English tone (impact-driven and concise)
 6. Keep the resume to a reasonable length (1-2 pages worth of content)
 7. You MUST extract the candidate's personal details (Name, Email, Phone, LinkedIn/GitHub links) and include them in the "personal_info" field.
 
@@ -46,7 +46,7 @@ OUTPUT FORMAT - Return ONLY valid JSON matching this exact schema:
     {
       "title": "Job Title",
       "company": "Company Name",
-      "location": "City, India",
+      "location": "City, State / Country",
       "duration": "MMM YYYY – MMM YYYY",
       "bullets": ["Achievement-oriented bullet 1", "bullet 2", "bullet 3", "bullet 4"]
     }
@@ -80,8 +80,8 @@ function getModeRules(mode: ResumeMode): string {
     case "it_services":
       return `- Emphasize process adherence, certifications (AWS, Azure, Agile), tools used, team sizes, delivery metrics
 - Use keywords: "delivered", "managed", "coordinated", "stakeholder management", "SLA adherence"
-- Mention technologies extensively — Indian IT recruiters scan for exact tech stack matches
-- Include client engagement details, onsite-offshore coordination, delivery timelines
+- Mention technologies extensively — recruiters scan for exact tech stack matches
+- Include client engagement details, cross-functional coordination, delivery timelines
 - Highlight ITIL, Agile, Scrum certifications prominently`;
 
     case "product":
@@ -136,10 +136,10 @@ Return JSON only. No markdown fences.`;
 }
 
 export function getATSScorePrompt() {
-  return `You are an ATS (Applicant Tracking System) simulator used by Indian companies.
+  return `You are an ATS (Applicant Tracking System) simulator used by modern enterprise companies.
 Analyze the tailored resume against the job description and return a detailed assessment.
 
-Indian ATS systems commonly used: Zoho Recruit, Freshteam, Lever, Greenhouse, SAP SuccessFactors.
+ATS systems commonly simulated: Greenhouse, Lever, Workday, Taleo, iCIMS, SAP SuccessFactors.
 Weight: technical skills matching 40%, experience relevance 30%, education 15%, other 15%.
 
 Return ONLY valid JSON matching this schema:
@@ -163,8 +163,8 @@ Return ONLY valid JSON matching this schema:
 }
 
 export function getCoverLetterPrompt() {
-  return `You are an expert cover letter writer specializing in the Indian professional context.
-Write a cover letter in professional Indian English — polite, confident, but not arrogant.
+  return `You are an expert cover letter writer specializing in global professional standards.
+Write a cover letter in crisp, professional English — compelling, confident, and articulate.
 
 RULES:
 - Use formal but warm greeting (Dear Hiring Manager / Dear [Team/Company] Team)
@@ -173,7 +173,7 @@ RULES:
 - Mention 2-3 specific achievements that align with the JD
 - Close with availability, eagerness to discuss, and polite sign-off
 - Keep it to 3-4 paragraphs, under 300 words
-- Use Indian professional English tone (not American casual)
+- Use clear, impactful professional English tone
 - If notice period is mentioned, include it naturally
 - Do NOT use overly flowery or sycophantic language
 

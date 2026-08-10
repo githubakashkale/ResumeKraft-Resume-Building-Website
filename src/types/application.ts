@@ -4,7 +4,7 @@ export interface Application {
   tailored_resume_id: string | null;
   company_name: string;
   job_title: string;
-  platform: "naukri" | "linkedin" | "company_portal" | "foundit" | "instahyre" | "other";
+  platform: "linkedin" | "indeed" | "glassdoor" | "naukri" | "company_portal" | "foundit" | "instahyre" | "other";
   status: ApplicationStatus;
   applied_at: string | null;
   follow_up_date: string | null;

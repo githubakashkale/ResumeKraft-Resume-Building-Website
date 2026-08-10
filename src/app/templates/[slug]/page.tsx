@@ -35,7 +35,7 @@ export function generateMetadata({
   if (!template) return {};
 
   const title = `${template.name} Resume Template — Free ATS-Optimized | ResumeKraft`;
-  const description = `Download the free ${template.name} resume template (${template.style} style). ${template.atsScore} ATS score. Best for ${template.bestFor.slice(0, 3).join(", ")}. Export in PDF & DOCX. Optimized for Indian recruiters.`;
+  const description = `Download the free ${template.name} resume template (${template.style} style). ${template.atsScore} ATS score. Best for ${template.bestFor.slice(0, 3).join(", ")}. Export in PDF & DOCX. Optimized for all ATS algorithms worldwide.`;
 
   return {
     title,
@@ -45,7 +45,7 @@ export function generateMetadata({
       `free ${template.style.toLowerCase()} resume template`,
       `${template.name.toLowerCase()} resume template download`,
       `ats resume template ${template.style.toLowerCase()}`,
-      "free resume template india",
+      "free resume template",
       "ats friendly resume format",
       `${template.name.toLowerCase()} cv template`,
     ],
@@ -93,7 +93,7 @@ export default function TemplatePage({
     url: `https://resumekraft.in/templates/${template.slug}`,
     author: {
       "@type": "Organization",
-      name: "ResumeKraft India",
+      name: "ResumeKraft",
     },
     offers: {
       "@type": "Offer",

@@ -310,8 +310,10 @@ export default function ApplicationsPage() {
                 className="bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-all"
               >
                 <option value="linkedin">LinkedIn</option>
-                <option value="naukri">Naukri</option>
+                <option value="indeed">Indeed</option>
+                <option value="glassdoor">Glassdoor</option>
                 <option value="company_portal">Company Portal</option>
+                <option value="naukri">Naukri</option>
                 <option value="foundit">Foundit</option>
                 <option value="instahyre">Instahyre</option>
                 <option value="other">Other</option>
