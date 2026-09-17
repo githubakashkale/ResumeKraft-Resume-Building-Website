@@ -77,7 +77,7 @@ export function Footer() {
           {/* Brand */}
           <div className="md:col-span-2">
             <div className="mb-4">
-              <BrandLogo href="/" size="lg" />
+              <BrandLogo href="/" size="lg" variant="inverse" />
             </div>
             <p className="text-white/50 text-sm leading-relaxed mb-6 max-w-sm">
               AI-powered resume tailoring built for the global job

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BRAND_PRIMARY_LOGO_PATH } from "@/lib/brand-assets";
 
 export const metadata: Metadata = {
   title: "26+ Free ATS Resume Templates (Word & PDF) — ResumeKraft",
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
     description:
       "Choose from 26+ ATS-optimized resume templates. Tailor for your dream job with AI in seconds.",
     url: "https://resumekraft.in/templates",
-    images: ["/logo.png"],
+    images: [BRAND_PRIMARY_LOGO_PATH],
   },
 };
 

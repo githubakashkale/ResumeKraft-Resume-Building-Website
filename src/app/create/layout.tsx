@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BRAND_PRIMARY_LOGO_PATH } from "@/lib/brand-assets";
 
 export const metadata: Metadata = {
   title:
@@ -25,14 +26,14 @@ export const metadata: Metadata = {
     description:
       "Build ATS-optimized resumes with AI in minutes. 26+ free templates. Instant PDF & DOCX download. No credit card needed.",
     url: "https://resumekraft.in/create",
-    images: ["/logo.png"],
+    images: [BRAND_PRIMARY_LOGO_PATH],
   },
   twitter: {
     card: "summary_large_image",
     title: "Create Your Resume Free — ResumeKraft AI",
     description:
       "26+ ATS templates. Upload, build from scratch, or generate with AI. Free instant export.",
-    images: ["/logo.png"],
+    images: [BRAND_PRIMARY_LOGO_PATH],
   },
 };
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BRAND_PRIMARY_LOGO_PATH } from "@/lib/brand-assets";
 
 export const metadata: Metadata = {
   title: "AI Resume Features & ATS Optimization Tools — ResumeKraft",
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
     description:
       "Supercharge your job hunt with AI resume tailoring, career gap explainer, and ATS scoring.",
     url: "https://resumekraft.in/features",
-    images: ["/logo.png"],
+    images: [BRAND_PRIMARY_LOGO_PATH],
   },
 };
 

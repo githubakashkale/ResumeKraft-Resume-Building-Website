@@ -1,3 +1,5 @@
+import { BRAND_PRIMARY_LOGO_PATH } from "@/lib/brand-assets";
+
 export function JsonLd() {
   const baseUrl = "https://resumekraft.in";
 
@@ -25,8 +27,8 @@ export function JsonLd() {
     "name": "ResumeKraft",
     "legalName": "ResumeKraft",
     "url": baseUrl,
-    "logo": `${baseUrl}/logo.png`,
-    "image": `${baseUrl}/logo.png`,
+    "logo": `${baseUrl}${BRAND_PRIMARY_LOGO_PATH}`,
+    "image": `${baseUrl}${BRAND_PRIMARY_LOGO_PATH}`,
     "description": "#1 Free AI Resume Builder & ATS Optimizer. Create professional resumes optimized for LinkedIn, Indeed, and every major ATS.",
     "foundingDate": "2026",
     "foundingLocation": {
@@ -57,8 +59,8 @@ export function JsonLd() {
     "name": "ResumeKraft",
     "alternateName": "ResumeKraft AI Resume Builder",
     "url": baseUrl,
-    "logo": `${baseUrl}/logo.png`,
-    "image": `${baseUrl}/logo.png`,
+    "logo": `${baseUrl}${BRAND_PRIMARY_LOGO_PATH}`,
+    "image": `${baseUrl}${BRAND_PRIMARY_LOGO_PATH}`,
     "description": "Free AI Resume Builder & ATS Optimizer. Tailor resumes for LinkedIn, Indeed, Glassdoor, and top companies worldwide.",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Web",

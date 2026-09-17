@@ -26,7 +26,7 @@ export default function TermsPage() {
       {/* Header */}
       <header className="border-b border-white/10 bg-[#0b0f19]/80 backdrop-blur-md sticky top-0 z-50">
         <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
-          <BrandLogo href="/" size="md" />
+          <BrandLogo href="/" size="md" variant="inverse" />
           <Link
             href="/"
             className="flex items-center gap-2 text-sm text-slate-400 hover:text-white transition-colors"

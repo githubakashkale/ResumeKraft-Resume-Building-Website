@@ -4,6 +4,11 @@ import { AnimatedBackground } from "@/components/ui/AnimatedBackground";
 import { Analytics } from "@vercel/analytics/react";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  BRAND_APP_ICON_PATH,
+  BRAND_APPLE_ICON_PATH,
+  BRAND_FAVICON_PATH,
+} from "@/lib/brand-assets";
 
 const defaultAppUrl = process.env.NEXT_PUBLIC_APP_URL || "https://resumekraft.in";
 
@@ -68,6 +73,16 @@ export const metadata: Metadata = {
         alt: "ResumeKraft — #1 Free AI Resume Builder & ATS Optimizer",
       },
     ],
+  },
+  icons: {
+    icon: [
+      { url: BRAND_FAVICON_PATH, sizes: "any" },
+      { url: BRAND_APP_ICON_PATH, type: "image/png", sizes: "192x192" },
+    ],
+    apple: [
+      { url: BRAND_APPLE_ICON_PATH, type: "image/png", sizes: "180x180" },
+    ],
+    shortcut: BRAND_FAVICON_PATH,
   },
   twitter: {
     card: "summary_large_image",
