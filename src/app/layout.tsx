@@ -15,11 +15,11 @@ const defaultAppUrl = process.env.NEXT_PUBLIC_APP_URL || "https://resumekraft.in
 export const metadata: Metadata = {
   metadataBase: new URL(defaultAppUrl),
   title: {
-    default: "ResumeKraft — #1 Free AI Resume Builder & ATS Optimizer",
+    default: "ResumeKraft — Resume Builder, ATS Checker & Career Tools",
     template: "%s | ResumeKraft",
   },
   description:
-    "Create ATS-optimized resumes in seconds with AI. Tailor for LinkedIn, Indeed, Glassdoor, and every major job portal. Smart keyword injection, career gap reframing, and instant PDF & DOCX export.",
+    "Build, review, tailor, and export professional resumes with ResumeKraft. Use free career tools, ATS structure checks, templates, and PDF/DOCX export.",
   keywords: [
     "free ai resume builder",
     "ats resume builder linkedin indeed",
@@ -58,9 +58,9 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "ResumeKraft — #1 Free AI Resume Builder & ATS Optimizer",
+    title: "ResumeKraft — Resume Builder, ATS Checker & Career Tools",
     description:
-      "Boost your callback rate by 3x with AI resume tailoring. Works with LinkedIn, Indeed, Glassdoor, and every ATS. Try for free!",
+      "Build resumes, compare them with job descriptions, review keyword gaps, and export clean PDF or DOCX files.",
     url: defaultAppUrl,
     siteName: "ResumeKraft",
     locale: "en_US",
@@ -70,7 +70,7 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "ResumeKraft — #1 Free AI Resume Builder & ATS Optimizer",
+        alt: "ResumeKraft resume builder and career tools",
       },
     ],
   },
@@ -86,15 +86,15 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "ResumeKraft — #1 Free AI Resume Builder & ATS Optimizer",
+    title: "ResumeKraft — Resume Builder, ATS Checker & Career Tools",
     description:
-      "Tailor your resume for every job with AI. Beat any ATS and land more interviews.",
+      "Build resumes, review keyword gaps, and export clean PDF or DOCX files.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "ResumeKraft — #1 Free AI Resume Builder & ATS Optimizer",
+        alt: "ResumeKraft resume builder and career tools",
       },
     ],
   },

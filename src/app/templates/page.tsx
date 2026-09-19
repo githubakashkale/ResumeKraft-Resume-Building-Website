@@ -98,14 +98,14 @@ export default function TemplatesPage() {
           </h1>
 
           <p className="text-slate-600 text-lg sm:text-xl max-w-3xl mx-auto mb-10 leading-relaxed">
-            Every template is meticulously crafted to beat ATS filters like Greenhouse, Lever, Workday, and iCIMS used by Fortune 500 companies and top startups. Free instant export in PDF and Word DOCX format.
+            Choose clean resume formats with readable sections, standard headings, and PDF or Word DOCX export.
           </p>
 
           {/* Value Props Pills */}
           <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-slate-700 font-medium">
             <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full border border-slate-200 shadow-sm">
               <CheckCircle2 className="w-4 h-4 text-green-500" />
-              100% ATS Compliant
+              ATS-Safe Structure
             </div>
             <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full border border-slate-200 shadow-sm">
               <Zap className="w-4 h-4 text-amber-500" />
@@ -228,12 +228,12 @@ export default function TemplatesPage() {
         {/* SEO Informational Guide Section */}
         <section className="max-w-4xl mx-auto px-6 sm:px-10 py-12 bg-white rounded-3xl border border-slate-200 shadow-sm mb-12">
           <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-6">
-            Why Choose ResumeKraft ATS Resume Templates?
+            Why Choose ResumeKraft Resume Templates?
           </h2>
 
           <div className="space-y-6 text-slate-600 text-sm leading-relaxed">
             <p>
-              Over 95% of Fortune 500 companies and leading tech firms (Google, Amazon, Microsoft, Meta, Apple) use Applicant Tracking Systems (ATS) to filter out up to 75% of resumes before a human recruiter ever sees them.
+              Many employers use Applicant Tracking Systems (ATS) to parse resumes before a recruiter reviews them. Clean structure, standard headings, and relevant keywords help your resume stay readable by both software and humans.
             </p>
 
             <div className="grid sm:grid-cols-2 gap-6 pt-4">

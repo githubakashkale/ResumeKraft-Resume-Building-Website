@@ -6,10 +6,11 @@ import { Menu, X } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const navLinks = [
-  { href: "/templates", label: "Resume Templates" },
-  { href: "/features", label: "Features & ATS" },
-  { href: "/#how-it-works", label: "How It Works" },
-  { href: "/#faq", label: "FAQ" },
+  { href: "/tools", label: "Free Tools" },
+  { href: "/templates", label: "Templates" },
+  { href: "/#examples", label: "Examples" },
+  { href: "/#trust", label: "Trust" },
+  { href: "/#about", label: "About" },
 ];
 
 export function Navbar() {

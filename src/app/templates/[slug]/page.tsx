@@ -35,7 +35,7 @@ export function generateMetadata({
   if (!template) return {};
 
   const title = `${template.name} Resume Template — Free ATS-Optimized | ResumeKraft`;
-  const description = `Download the free ${template.name} resume template (${template.style} style). ${template.atsScore} ATS score. Best for ${template.bestFor.slice(0, 3).join(", ")}. Export in PDF & DOCX. Optimized for all ATS algorithms worldwide.`;
+  const description = `Use the free ${template.name} resume template (${template.style} style). Best for ${template.bestFor.slice(0, 3).join(", ")}. Export in PDF & DOCX with clean sections and standard headings.`;
 
   return {
     title,
@@ -100,13 +100,6 @@ export default function TemplatePage({
       price: "0",
       priceCurrency: "INR",
       availability: "https://schema.org/InStock",
-    },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "4.8",
-      ratingCount: String(80 + Math.floor(template.name.length * 12)),
-      bestRating: "5",
-      worstRating: "1",
     },
   };
 

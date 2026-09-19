@@ -13,33 +13,33 @@ import {
 const features = [
   {
     icon: Target,
-    title: "Advanced ATS Optimization",
+    title: "ATS Structure Review",
     description:
-      "Tuned for top ATS platforms — Greenhouse, Lever, Workday, iCIMS, and more. Smart keyword density for enterprise vs startup resumes.",
+      "Checks section structure, keyword coverage, readable formatting, and missing role terms before you send a resume.",
     accent: "bg-blue-50 text-blue-600",
     className: "md:col-span-2",
   },
   {
     icon: Rocket,
-    title: "Career Gap Reframing",
+    title: "Career Gap Explanation",
     description:
-      "UPSC prep, medical, or family breaks — AI reframes gaps positively with professional language.",
+      "Draft clear, calm explanations for exam prep, health, family, study, layoffs, or planned breaks.",
     accent: "bg-purple-50 text-purple-600",
     className: "md:col-span-1",
   },
   {
     icon: Briefcase,
-    title: "IT Services vs Product Mode",
+    title: "Role Framing Modes",
     description:
-      "TCS-style (process, team size) vs Google-style (impact, metrics). One click to switch.",
+      "Adapt bullets for services, product, startup, government, or fresher applications without changing the facts.",
     accent: "bg-amber-50 text-amber-600",
     className: "md:col-span-1",
   },
   {
     icon: Cpu,
-    title: "Smart Keyword Injection",
+    title: "Keyword Gap Review",
     description:
-      "Automatically inject missing critical keywords from the job description without keyword stuffing.",
+      "Find missing skills and responsibilities from the job description, then add only what you can honestly support.",
     accent: "bg-green-50 text-green-600",
     className: "md:col-span-2",
   },
@@ -47,15 +47,15 @@ const features = [
     icon: BarChart3,
     title: "Application Tracker",
     description:
-      "Keep track of all applications, follow-up dates, and resume versions in one beautiful board.",
+      "Track companies, resume versions, follow-up dates, interview stages, and outcomes from one dashboard.",
     accent: "bg-indigo-50 text-indigo-600",
     className: "md:col-span-2",
   },
   {
     icon: FileCheck,
-    title: "Instant PDF & DOCX Export",
+    title: "PDF & DOCX Export",
     description:
-      "Download ATS-optimized resumes in PDF or DOCX format. Ready to upload to any job portal instantly.",
+      "Export clean resume files that are ready for job portals, recruiters, and manual editing.",
     accent: "bg-rose-50 text-rose-600",
     className: "md:col-span-1",
   },
@@ -82,8 +82,8 @@ export function Features() {
             viewport={{ once: true }}
             className="text-3xl sm:text-4xl md:text-5xl font-semibold text-landing-dark mb-5 tracking-tight"
           >
-            Not Just Another{" "}
-            <span className="text-landing-blue">Resume Builder</span>
+            Practical Tools for{" "}
+            <span className="text-landing-blue">Better Applications</span>
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -92,8 +92,7 @@ export function Features() {
             transition={{ delay: 0.1 }}
             className="text-landing-gray text-lg max-w-2xl mx-auto"
           >
-            Smart market intelligence baked into every feature.
-            Built for the modern professional aiming for top-tier roles.
+            Specific workflows for resumes, role matching, career gaps, exports, and application tracking.
           </motion.p>
         </div>
 

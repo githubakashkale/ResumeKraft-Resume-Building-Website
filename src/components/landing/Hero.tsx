@@ -13,9 +13,9 @@ import {
 } from "lucide-react";
 
 const stats = [
-  { value: "45,008", label: "Resumes created today" },
-  { value: "12,784", label: "Resumes with job-winning score" },
-  { value: "98.5%", label: "Customer satisfaction rate" },
+  { value: "26+", label: "Resume templates" },
+  { value: "PDF + DOCX", label: "Export formats" },
+  { value: "5", label: "Free career tools" },
 ];
 
 const containerVariants = {
@@ -116,9 +116,9 @@ export function Hero() {
                 variants={itemVariants}
                 className="text-4xl sm:text-5xl md:text-6xl lg:text-[68px] font-medium leading-[1.05] tracking-tight text-landing-dark mb-6"
               >
-                #1 Free AI <br />
-                Resume Builder & <br />
-                <span className="text-landing-blue">ATS Optimizer</span>
+                Build a clearer <br />
+                resume for the <br />
+                <span className="text-landing-blue">role you want</span>
               </motion.h1>
 
               {/* Subtitle */}
@@ -126,8 +126,8 @@ export function Hero() {
                 variants={itemVariants}
                 className="text-lg sm:text-xl text-landing-gray font-normal mb-8 max-w-md"
               >
-                Tailor your resume for LinkedIn, Indeed & top companies in seconds. 
-                Optimized for every ATS algorithm worldwide.
+                Upload or build a resume, compare it with a job description,
+                improve weak bullets, and export a clean PDF or DOCX when you are ready.
               </motion.p>
 
               {/* CTA Buttons */}
@@ -143,10 +143,10 @@ export function Hero() {
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
                 <a
-                  href="#templates"
+                  href="/tools/ats-resume-checker"
                   className="inline-flex items-center justify-center gap-2 bg-landing-blue-light text-landing-blue font-semibold px-7 py-3.5 rounded-lg text-base transition-all hover:bg-blue-100 w-full sm:w-auto"
                 >
-                  Explore All Templates
+                  Check Resume Free
                 </a>
               </motion.div>
 
@@ -160,7 +160,7 @@ export function Hero() {
                     <Check className="w-3 h-3 text-green-600" strokeWidth={3} />
                   </div>
                   <span>
-                    <span className="font-semibold text-landing-dark">39% more likely</span> to land the job
+                    <span className="font-semibold text-landing-dark">Private by default</span> with deletion available
                   </span>
                 </div>
                 <div className="flex items-center gap-2 text-sm text-landing-gray">
@@ -175,8 +175,7 @@ export function Hero() {
                     ))}
                   </div>
                   <span>
-                    Trustpilot <span className="font-semibold text-landing-dark">4.5/5</span>{" "}
-                    (2,400+ reviews)
+                    No stock reviews, no fake counters, and no resume data selling
                   </span>
                 </div>
               </motion.div>
@@ -336,7 +335,7 @@ export function Hero() {
                   </div>
                   <div>
                     <div className="text-xs text-landing-gray font-medium">ATS Score</div>
-                    <div className="text-sm font-semibold text-emerald-600">Top 3% Match</div>
+                    <div className="text-sm font-semibold text-emerald-600">Ready to review</div>
                   </div>
                 </motion.div>
 
@@ -352,8 +351,8 @@ export function Hero() {
                     <Shield className="w-4 h-4 text-emerald-600" />
                   </div>
                   <div>
-                    <div className="text-xs font-semibold text-landing-dark">ATS Verified</div>
-                    <div className="text-[10px] text-emerald-600 font-medium">100% Parsing Pass</div>
+                    <div className="text-xs font-semibold text-landing-dark">ATS-safe layout</div>
+                    <div className="text-[10px] text-emerald-600 font-medium">Standard sections</div>
                   </div>
                 </motion.div>
 
@@ -389,11 +388,11 @@ export function Hero() {
                     <div className="w-5 h-5 rounded-full bg-landing-blue/10 flex items-center justify-center">
                       <Brain className="w-3 h-3 text-landing-blue" />
                     </div>
-                    <span className="text-xs font-semibold text-landing-dark">AI Resume Coach</span>
+                    <span className="text-xs font-semibold text-landing-dark">Resume suggestions</span>
                   </div>
                   <div className="flex items-center gap-2 bg-landing-bg rounded-lg px-2.5 py-1.5 border border-slate-100">
                     <Sparkles className="w-3 h-3 text-landing-blue" />
-                    <span className="text-[10px] text-landing-dark font-medium">+18% Impact Score Added</span>
+                    <span className="text-[10px] text-landing-dark font-medium">Review before applying</span>
                   </div>
                 </motion.div>
               </div>

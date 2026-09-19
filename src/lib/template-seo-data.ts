@@ -44,7 +44,7 @@ export const TEMPLATE_SEO_DATA: TemplateSEOData[] = [
     style: "Classic",
     shortDescription: "Formal ATS-friendly serif style",
     longDescription:
-      "The Paris template brings timeless elegance to your resume with a formal serif typography design. This classic layout is specifically optimized for traditional ATS systems used by enterprise companies and organizations worldwide. Its structured format ensures perfect parsing across LinkedIn, Indeed, and global job boards.",
+      "The Paris template brings timeless elegance to your resume with a formal serif typography design. This classic layout is specifically optimized for traditional ATS systems used by enterprise companies and organizations worldwide. Its structured format ensures clear parsing across job boards and company portals.",
     bestFor: ["Senior Professionals", "Government Jobs", "Banking Sector", "Legal & Compliance"],
     keyFeatures: ["Serif typography", "Formal header layout", "Traditional sections", "Print-optimized"],
     atsScore: "99%",
@@ -59,7 +59,7 @@ export const TEMPLATE_SEO_DATA: TemplateSEOData[] = [
     style: "Minimal",
     shortDescription: "Compact, text-first minimalist format",
     longDescription:
-      "Amsterdam is a minimalist resume template that puts your content front and center. With zero decorative elements, this text-first design ensures every ATS system can parse your resume flawlessly. Ideal for freshers and experienced professionals who want to maximize content density without visual clutter.",
+      "Amsterdam is a minimalist resume template that puts your content front and center. With zero decorative elements, this text-first design ensures the resume stays simple to parse and easy to review. Ideal for freshers and experienced professionals who want to maximize content density without visual clutter.",
     bestFor: ["Freshers", "Academics", "Research Professionals", "Content Writers"],
     keyFeatures: ["Maximum content density", "Zero decorative elements", "Compact layout", "Universal ATS compatibility"],
     atsScore: "100%",
@@ -151,7 +151,7 @@ export const TEMPLATE_SEO_DATA: TemplateSEOData[] = [
     style: "Elegant",
     shortDescription: "Elegant single-column resume style",
     longDescription:
-      "Prague offers an elegant single-column resume design with sophisticated typography and subtle styling. The template balances visual appeal with strict ATS compliance, making it suitable for professionals in both traditional and modern industries worldwide.",
+      "Prague offers an elegant single-column resume design with sophisticated typography and subtle styling. The template balances visual appeal with readable resume structure, making it suitable for professionals in both traditional and modern industries worldwide.",
     bestFor: ["HR Professionals", "Operations Managers", "Quality Analysts", "Supply Chain Managers"],
     keyFeatures: ["Elegant typography", "Subtle styling", "Single-column clarity", "Universal compatibility"],
     atsScore: "98%",
@@ -334,7 +334,7 @@ export const TEMPLATE_SEO_DATA: TemplateSEOData[] = [
     badge: "Popular",
     shortDescription: "Two-column sidebar layout with sky blue accents",
     longDescription:
-      "Clean Blue is one of the most popular templates on ResumeKraft, featuring a two-column sidebar layout with calming sky blue accents. The sidebar efficiently displays skills, certifications, and languages while the main column showcases your career progression. Trusted by thousands of professionals worldwide.",
+      "Clean Blue is one of the most popular templates on ResumeKraft, featuring a two-column sidebar layout with calming sky blue accents. The sidebar efficiently displays skills, certifications, and languages while the main column showcases your career progression. Designed for professionals who prefer a calm two-column format.",
     bestFor: ["Full Stack Developers", "Data Analysts", "Business Analysts", "QA Engineers"],
     keyFeatures: ["Sky blue accents", "Sidebar layout", "Skills visualization", "Popular among users"],
     atsScore: "94%",

@@ -4,7 +4,7 @@ import { BRAND_PRIMARY_LOGO_PATH } from "@/lib/brand-assets";
 export const metadata: Metadata = {
   title: "26+ Free ATS Resume Templates (Word & PDF) — ResumeKraft",
   description:
-    "Browse 26+ ATS-friendly resume templates designed for job seekers worldwide. Formatted for top companies and every ATS. Free instant PDF & DOCX export.",
+    "Browse 26+ resume templates with clean sections, standard headings, and free PDF/DOCX export.",
   keywords: [
     "free resume templates",
     "ats friendly resume templates",
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "26+ Free ATS Resume Templates (Word & PDF) — ResumeKraft",
     description:
-      "Choose from 26+ ATS-optimized resume templates. Tailor for your dream job with AI in seconds.",
+      "Choose from 26+ clean resume templates and export in PDF or DOCX.",
     url: "https://resumekraft.in/templates",
     images: [BRAND_PRIMARY_LOGO_PATH],
   },

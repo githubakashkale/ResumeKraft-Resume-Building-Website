@@ -29,7 +29,7 @@ export function JsonLd() {
     "url": baseUrl,
     "logo": `${baseUrl}${BRAND_PRIMARY_LOGO_PATH}`,
     "image": `${baseUrl}${BRAND_PRIMARY_LOGO_PATH}`,
-    "description": "#1 Free AI Resume Builder & ATS Optimizer. Create professional resumes optimized for LinkedIn, Indeed, and every major ATS.",
+    "description": "Resume builder, ATS structure checker, templates, and career tools for job seekers.",
     "foundingDate": "2026",
     "foundingLocation": {
       "@type": "Place",
@@ -61,7 +61,7 @@ export function JsonLd() {
     "url": baseUrl,
     "logo": `${baseUrl}${BRAND_PRIMARY_LOGO_PATH}`,
     "image": `${baseUrl}${BRAND_PRIMARY_LOGO_PATH}`,
-    "description": "Free AI Resume Builder & ATS Optimizer. Tailor resumes for LinkedIn, Indeed, Glassdoor, and top companies worldwide.",
+    "description": "Build, review, tailor, and export professional resumes with templates, career tools, and PDF/DOCX downloads.",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Web",
     "inLanguage": "en",
@@ -81,19 +81,12 @@ export function JsonLd() {
       "priceCurrency": "INR",
       "availability": "https://schema.org/InStock"
     },
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.9",
-      "ratingCount": "1450",
-      "bestRating": "5",
-      "worstRating": "1"
-    },
     "featureList": [
-      "26+ Free ATS Resume Templates",
+      "26+ Resume Templates",
       "AI Resume Tailoring",
-      "Career Gap AI Explainer",
+      "Career Gap Explanation",
       "IT Services vs Product Company Mode",
-      "Job-Specific Keyword Injection",
+      "Job-Specific Keyword Review",
       "Instant PDF & DOCX Export",
       "Job Application Tracker"
     ]
@@ -109,7 +102,7 @@ export function JsonLd() {
         "name": "How is ResumeKraft different from other resume builders?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Most resume builders create generic resumes. ResumeKraft tailors your resume for each specific job description, with smart career gap handling, IT Services vs Product mode, and works across all platforms — LinkedIn, Indeed, Glassdoor, and company portals."
+          "text": "ResumeKraft combines a resume builder, templates, role-specific tailoring, keyword review, career gap explanation, PDF/DOCX export, and an application tracker in one workspace."
         }
       },
       {
@@ -125,7 +118,7 @@ export function JsonLd() {
         "name": "How does career gap handling work in ResumeKraft?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Our AI detects gaps in your resume and helps reframe them positively. Whether it's UPSC preparation, family responsibilities, higher studies, or a layoff — we suggest professional language that turns potential weaknesses into strengths, along with certifications or projects you did during the gap."
+          "text": "ResumeKraft helps draft clear, professional explanations for exam prep, family responsibilities, higher studies, health breaks, layoffs, or other career gaps."
         }
       },
       {
@@ -133,7 +126,7 @@ export function JsonLd() {
         "name": "What's the difference between IT Services and Product mode?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "IT Services mode (TCS, Infosys, Wipro) emphasizes process adherence, certifications, team sizes, and delivery metrics with heavy keyword density. Product mode (Google, Flipkart, startups) focuses on impact, quantified achievements, system design, and ownership. The AI completely restructures your bullets based on the mode."
+          "text": "Different roles value different evidence. ResumeKraft helps adapt resume bullets for services, product, startup, government, or fresher applications while keeping the user's experience factual."
         }
       },
       {

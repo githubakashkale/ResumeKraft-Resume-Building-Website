@@ -2,9 +2,9 @@ import { Metadata } from "next";
 import { HomePageClient } from "@/components/landing/HomePageClient";
 
 export const metadata: Metadata = {
-  title: "ResumeKraft — #1 Free AI Resume Builder & ATS Optimizer",
+  title: "ResumeKraft — Resume Builder, ATS Checker & Career Tools",
   description:
-    "Create ATS-optimized resumes in seconds with AI. Tailor for LinkedIn, Indeed, Glassdoor, and every major job portal. Smart keyword injection, career gap reframing, and instant PDF & DOCX export.",
+    "Build, review, tailor, and export professional resumes with ResumeKraft. Use free career tools, ATS structure checks, templates, and PDF/DOCX export.",
   alternates: {
     canonical: "https://resumekraft.in",
   },

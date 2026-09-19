@@ -33,15 +33,15 @@ function InstagramIcon(props: React.SVGProps<SVGSVGElement>) {
 
 const footerLinks = {
   Product: [
-    { label: "Resume Templates (26+)", href: "/templates" },
-    { label: "AI Features & ATS Tools", href: "/features" },
+    { label: "Free Career Tools", href: "/tools" },
+    { label: "Resume Templates", href: "/templates" },
+    { label: "Features", href: "/features" },
     { label: "How It Works", href: "/#how-it-works" },
-    { label: "FAQ", href: "/#faq" },
   ],
-  Account: [
-    { label: "Create Resume", href: "/create" },
-    { label: "Sign Up Free", href: "/signup" },
-    { label: "Login", href: "/login" },
+  Company: [
+    { label: "Trust & Privacy", href: "/#trust" },
+    { label: "About ResumeKraft", href: "/#about" },
+    { label: "Transformation Examples", href: "/#examples" },
     { label: "FAQ", href: "/#faq" },
   ],
   Legal: [
@@ -80,8 +80,7 @@ export function Footer() {
               <BrandLogo href="/" size="lg" variant="inverse" />
             </div>
             <p className="text-white/50 text-sm leading-relaxed mb-6 max-w-sm">
-              AI-powered resume tailoring built for the global job
-              market. Optimize for LinkedIn, Indeed, and every ATS out there.
+              Resume building, tailoring, and career tools for job seekers who want clear documents, practical feedback, and transparent data handling.
             </p>
             <div className="flex gap-3">
               {socials.map((social) => (
