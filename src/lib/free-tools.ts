@@ -28,6 +28,17 @@ export type FreeTool = {
   accent: string;
 };
 
+/** Serializable tool fields safe to pass from Server → Client Components. */
+export type FreeToolClientData = Omit<FreeTool, "icon">;
+
+export const FREE_TOOL_ICONS: Record<FreeToolSlug, LucideIcon> = {
+  "ats-resume-checker": FileSearch,
+  "resume-score-calculator": Gauge,
+  "resume-keyword-analyzer": BarChart3,
+  "linkedin-profile-reviewer": UserRound,
+  "interview-question-generator": MessageSquareText,
+};
+
 export const FREE_TOOLS: FreeTool[] = [
   {
     slug: "ats-resume-checker",
@@ -109,4 +120,19 @@ export const FREE_TOOLS: FreeTool[] = [
 
 export function getFreeTool(slug: string) {
   return FREE_TOOLS.find((tool) => tool.slug === slug);
+}
+
+export function toClientTool(tool: FreeTool): FreeToolClientData {
+  return {
+    slug: tool.slug,
+    title: tool.title,
+    shortTitle: tool.shortTitle,
+    description: tool.description,
+    metaDescription: tool.metaDescription,
+    primaryInputLabel: tool.primaryInputLabel,
+    secondaryInputLabel: tool.secondaryInputLabel,
+    primaryPlaceholder: tool.primaryPlaceholder,
+    secondaryPlaceholder: tool.secondaryPlaceholder,
+    accent: tool.accent,
+  };
 }

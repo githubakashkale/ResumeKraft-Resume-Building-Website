@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Info, Sparkles } from "lucide-react";
-import type { FreeTool } from "@/lib/free-tools";
+import { FREE_TOOL_ICONS, type FreeToolClientData } from "@/lib/free-tools";
 
 const stopWords = new Set([
   "and",
@@ -54,7 +54,7 @@ function countMatches(text: string, terms: string[]) {
   return terms.filter((term) => haystack.includes(term.toLowerCase())).length;
 }
 
-function buildResult(tool: FreeTool, primary: string, secondary: string) {
+function buildResult(tool: FreeToolClientData, primary: string, secondary: string) {
   const text = primary.trim();
   const jd = secondary.trim();
   const lower = text.toLowerCase();
@@ -180,9 +180,10 @@ function buildResult(tool: FreeTool, primary: string, secondary: string) {
   };
 }
 
-export function ToolPageClient({ tool }: { tool: FreeTool }) {
+export function ToolPageClient({ tool }: { tool: FreeToolClientData }) {
   const [primary, setPrimary] = useState("");
   const [secondary, setSecondary] = useState("");
+  const Icon = FREE_TOOL_ICONS[tool.slug];
   const result = useMemo(
     () => (primary.trim() ? buildResult(tool, primary, secondary) : null),
     [primary, secondary, tool]
@@ -193,7 +194,7 @@ export function ToolPageClient({ tool }: { tool: FreeTool }) {
       <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="mb-5 flex items-center gap-3">
           <div className={`flex h-11 w-11 items-center justify-center rounded-lg border ${tool.accent}`}>
-            <tool.icon className="h-5 w-5" />
+            <Icon className="h-5 w-5" />
           </div>
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
