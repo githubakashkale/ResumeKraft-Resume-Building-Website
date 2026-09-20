@@ -43,7 +43,16 @@ export interface PlanBenefits {
   downloadsLimit: number;
   aiCreationsLimit: number;
   aiCredits: number;
+  /** Can export a PDF (watermarked or clean, depending on watermarkFree). */
   downloads: boolean;
+  /** Paid clean PDF — no ResumeKraft footer. */
+  watermarkFree: boolean;
+  /** Free/expired users may download PDF with a small footer mark. */
+  watermarkedPdf: boolean;
+  /** DOCX export (paid plans only). */
+  docxExport: boolean;
+  /** Hide site ads while the plan is active. */
+  adFree: boolean;
   coverLetters: boolean;
   fullAtsFeedback: boolean;
   premiumTemplates: boolean;
@@ -51,12 +60,24 @@ export interface PlanBenefits {
   maxResumes: number; // -1 = unlimited
 }
 
+const PAID_CLEAN_EXPORT = {
+  downloads: true,
+  watermarkFree: true,
+  watermarkedPdf: false,
+  docxExport: true,
+  adFree: true,
+} as const;
+
 export const PLAN_BENEFITS: Record<PlanId, PlanBenefits> = {
   free: {
     downloadsLimit: 0,
     aiCreationsLimit: 0,
     aiCredits: 0,
-    downloads: false,
+    downloads: true,
+    watermarkFree: false,
+    watermarkedPdf: true,
+    docxExport: false,
+    adFree: false,
     coverLetters: false,
     fullAtsFeedback: false,
     premiumTemplates: false,
@@ -67,7 +88,7 @@ export const PLAN_BENEFITS: Record<PlanId, PlanBenefits> = {
     downloadsLimit: 2,
     aiCreationsLimit: 1,
     aiCredits: 5,
-    downloads: true,
+    ...PAID_CLEAN_EXPORT,
     coverLetters: false,
     fullAtsFeedback: true,
     premiumTemplates: true,
@@ -78,7 +99,7 @@ export const PLAN_BENEFITS: Record<PlanId, PlanBenefits> = {
     downloadsLimit: 10,
     aiCreationsLimit: 5,
     aiCredits: 50,
-    downloads: true,
+    ...PAID_CLEAN_EXPORT,
     coverLetters: true,
     fullAtsFeedback: true,
     premiumTemplates: true,
@@ -89,7 +110,7 @@ export const PLAN_BENEFITS: Record<PlanId, PlanBenefits> = {
     downloadsLimit: 30,
     aiCreationsLimit: 20,
     aiCredits: 200,
-    downloads: true,
+    ...PAID_CLEAN_EXPORT,
     coverLetters: true,
     fullAtsFeedback: true,
     premiumTemplates: true,
@@ -101,7 +122,7 @@ export const PLAN_BENEFITS: Record<PlanId, PlanBenefits> = {
     downloadsLimit: 5,
     aiCreationsLimit: 2,
     aiCredits: 20,
-    downloads: true,
+    ...PAID_CLEAN_EXPORT,
     coverLetters: false,
     fullAtsFeedback: true,
     premiumTemplates: true,
@@ -112,7 +133,7 @@ export const PLAN_BENEFITS: Record<PlanId, PlanBenefits> = {
     downloadsLimit: 10,
     aiCreationsLimit: 5,
     aiCredits: 50,
-    downloads: true,
+    ...PAID_CLEAN_EXPORT,
     coverLetters: true,
     fullAtsFeedback: true,
     premiumTemplates: true,
@@ -123,7 +144,7 @@ export const PLAN_BENEFITS: Record<PlanId, PlanBenefits> = {
     downloadsLimit: 30,
     aiCreationsLimit: 20,
     aiCredits: 100,
-    downloads: true,
+    ...PAID_CLEAN_EXPORT,
     coverLetters: true,
     fullAtsFeedback: true,
     premiumTemplates: true,
@@ -134,7 +155,7 @@ export const PLAN_BENEFITS: Record<PlanId, PlanBenefits> = {
     downloadsLimit: 90,
     aiCreationsLimit: 50,
     aiCredits: 300,
-    downloads: true,
+    ...PAID_CLEAN_EXPORT,
     coverLetters: true,
     fullAtsFeedback: true,
     premiumTemplates: true,
@@ -145,7 +166,7 @@ export const PLAN_BENEFITS: Record<PlanId, PlanBenefits> = {
     downloadsLimit: 365,
     aiCreationsLimit: 200,
     aiCredits: 1200,
-    downloads: true,
+    ...PAID_CLEAN_EXPORT,
     coverLetters: true,
     fullAtsFeedback: true,
     premiumTemplates: true,
@@ -156,7 +177,7 @@ export const PLAN_BENEFITS: Record<PlanId, PlanBenefits> = {
     downloadsLimit: 10,
     aiCreationsLimit: 5,
     aiCredits: 50,
-    downloads: true,
+    ...PAID_CLEAN_EXPORT,
     coverLetters: false,
     fullAtsFeedback: true,
     premiumTemplates: true,
@@ -167,7 +188,7 @@ export const PLAN_BENEFITS: Record<PlanId, PlanBenefits> = {
     downloadsLimit: 30,
     aiCreationsLimit: 20,
     aiCredits: 300,
-    downloads: true,
+    ...PAID_CLEAN_EXPORT,
     coverLetters: true,
     fullAtsFeedback: true,
     premiumTemplates: true,
@@ -199,10 +220,10 @@ export const PLANS: SubscriptionPlan[] = [
     downloadsLimit: 0,
     aiCreationsLimit: 0,
     features: [
-      "1 resume draft",
-      "Athens template only",
-      "Manual builder & local upload",
-      "Preview resume before download",
+      "Resume creation & upload",
+      "All templates to preview & edit",
+      "Watermarked PDF downloads",
+      "Job application tracker",
     ],
   },
   {
@@ -214,7 +235,7 @@ export const PLANS: SubscriptionPlan[] = [
     aiCreationsLimit: 1,
     features: [
       "1 Day Access",
-      "2 Resume Downloads",
+      "2 Clean PDF / DOCX Downloads",
       "1 AI Resume Creation",
       "All Premium Templates",
       "Full ATS Feedback",
@@ -231,7 +252,7 @@ export const PLANS: SubscriptionPlan[] = [
     highlighted: true,
     features: [
       "7 Days Access",
-      "10 Resume Downloads",
+      "10 Clean PDF / DOCX Downloads",
       "5 AI Resume Creations",
       "Cover Letter Generator",
       "All Premium Templates",
@@ -248,7 +269,7 @@ export const PLANS: SubscriptionPlan[] = [
     aiCreationsLimit: 20,
     features: [
       "30 Days Access",
-      "30 Resume Downloads",
+      "30 Clean PDF / DOCX Downloads",
       "20 AI Resume Creations",
       "Cover Letter Generator",
       "All Premium Templates",

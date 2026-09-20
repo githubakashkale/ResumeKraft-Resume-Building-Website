@@ -107,13 +107,18 @@ export function Pricing() {
                 {/* Features list */}
                 <ul className="space-y-3.5 mb-10 flex-1">
                   <FeatureRow
-                    label={`${plan.downloadsLimit} Resume Downloads`}
+                    label={`${plan.downloadsLimit} Clean PDF / DOCX Downloads`}
                     available={true}
                     highlighted={plan.highlighted}
                   />
                   <FeatureRow
                     label={`${plan.aiCreationsLimit} AI Resume Creations`}
                     available={true}
+                    highlighted={plan.highlighted}
+                  />
+                  <FeatureRow
+                    label="No watermark · Ad-free"
+                    available={benefits.watermarkFree && benefits.adFree}
                     highlighted={plan.highlighted}
                   />
                   <FeatureRow

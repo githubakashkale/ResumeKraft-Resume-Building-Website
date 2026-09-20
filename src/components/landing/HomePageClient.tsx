@@ -15,6 +15,7 @@ import { InsightsStrategy } from "@/components/landing/InsightsStrategy";
 import { FAQ } from "@/components/landing/FAQ";
 import { CTA } from "@/components/landing/CTA";
 import { Footer } from "@/components/landing/Footer";
+import { AdSlot } from "@/components/ads/AdSlot";
 
 export function HomePageClient() {
   return (
@@ -31,6 +32,9 @@ export function HomePageClient() {
       <Testimonials />
       <AboutTrust />
       <InsightsStrategy />
+      <div className="max-w-[1400px] mx-auto px-6 sm:px-10 py-6">
+        <AdSlot placement="homepage" className="max-w-3xl mx-auto" />
+      </div>
       <FAQ />
       <CTA />
       <Footer />

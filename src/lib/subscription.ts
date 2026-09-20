@@ -22,6 +22,26 @@ export interface ProfileLike {
   free_tailors_limit?: number | null;
 }
 
+export type DownloadFormat = "pdf" | "docx";
+
+export type DownloadDenyReason =
+  | "no_active_plan"
+  | "limit_reached"
+  | "docx_requires_plan"
+  | "pdf_not_allowed";
+
+export interface DownloadEntitlement {
+  allowed: boolean;
+  /** True when the export must include the ResumeKraft footer. */
+  watermark: boolean;
+  /** True when this export increments downloads_used. */
+  countsTowardQuota: boolean;
+  used: number;
+  limit: number;
+  remaining: number;
+  reason?: DownloadDenyReason;
+}
+
 export function getProfileBenefits(profile: ProfileLike): PlanBenefits {
   return getEffectiveBenefits(
     profile.plan as PlanId,
@@ -35,7 +55,81 @@ export function hasActivePaidPlan(profile: ProfileLike): boolean {
 }
 
 /**
- * Check download quota for user profile.
+ * Central download entitlement resolver.
+ * Backend is the authority — never trust a client watermark/paid flag.
+ */
+export function resolveDownloadEntitlement(
+  profile: ProfileLike,
+  format: DownloadFormat
+): DownloadEntitlement {
+  const benefits = getProfileBenefits(profile);
+  const used = profile.downloads_used ?? 0;
+  const paid = hasActivePaidPlan(profile);
+
+  if (format === "docx") {
+    if (!paid || !benefits.docxExport) {
+      return {
+        allowed: false,
+        watermark: false,
+        countsTowardQuota: false,
+        used,
+        limit: paid ? (profile.downloads_limit ?? benefits.downloadsLimit) : 0,
+        remaining: 0,
+        reason: "docx_requires_plan",
+      };
+    }
+
+    const quota = checkDownloadLimit(profile);
+    return {
+      allowed: quota.allowed,
+      watermark: false,
+      countsTowardQuota: true,
+      used: quota.used,
+      limit: quota.limit,
+      remaining: quota.remaining,
+      reason: quota.reason,
+    };
+  }
+
+  // PDF — paid clean export under quota
+  if (paid && benefits.watermarkFree) {
+    const quota = checkDownloadLimit(profile);
+    return {
+      allowed: quota.allowed,
+      watermark: false,
+      countsTowardQuota: true,
+      used: quota.used,
+      limit: quota.limit,
+      remaining: quota.remaining,
+      reason: quota.reason,
+    };
+  }
+
+  // Free / expired — unlimited watermarked PDF
+  if (benefits.watermarkedPdf || benefits.downloads) {
+    return {
+      allowed: true,
+      watermark: true,
+      countsTowardQuota: false,
+      used,
+      limit: 0,
+      remaining: -1,
+    };
+  }
+
+  return {
+    allowed: false,
+    watermark: false,
+    countsTowardQuota: false,
+    used,
+    limit: 0,
+    remaining: 0,
+    reason: "pdf_not_allowed",
+  };
+}
+
+/**
+ * Check download quota for paid clean exports.
  */
 export function checkDownloadLimit(profile: ProfileLike): {
   allowed: boolean;
@@ -150,4 +244,13 @@ export function profileHasFeature(
 
 export function getPlanAiCredits(planId: PlanId): number {
   return (PLAN_BENEFITS[planId] ?? PLAN_BENEFITS.free).aiCredits;
+}
+
+/** Whether site ads may be shown for this profile (anonymous = show if enabled). */
+export function shouldShowAds(profile: ProfileLike | null | undefined): boolean {
+  if (!profile) return true;
+  if (hasActivePaidPlan(profile) && getProfileBenefits(profile).adFree) {
+    return false;
+  }
+  return true;
 }

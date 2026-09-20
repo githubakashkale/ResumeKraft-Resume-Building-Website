@@ -230,7 +230,10 @@ function TailorPage() {
         }),
       });
 
-      if (!res.ok) throw new Error("Could not prepare PDF HTML.");
+      if (!res.ok) {
+        const errorBody = await res.json().catch(() => null);
+        throw new Error(errorBody?.error || "Could not prepare PDF HTML.");
+      }
       const html = await res.text();
 
       const printHtml = html.replace(
@@ -767,6 +770,41 @@ function TailorPage() {
               className="flex-1 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-medium transition-all"
             >
               ← Tailor Another
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!result?.tailoredResume) return;
+                const draft = {
+                  title: `${result.tailoredResume.personal_info?.name || "Tailored"} — version`,
+                  template,
+                  data: result.tailoredResume,
+                  customization: {
+                    accentColor: "#1e4d3e",
+                    fontFamily: "helvetica",
+                    spacing: "normal",
+                    layout: "single",
+                    sectionOrder: [
+                      "summary",
+                      "experience",
+                      "education",
+                      "skills",
+                      "projects",
+                      "certifications",
+                      "languages",
+                      "achievements",
+                    ],
+                  },
+                  resumeSource: "manual",
+                  updatedAt: new Date().toISOString(),
+                };
+                localStorage.setItem("resumekraft-editor-draft", JSON.stringify(draft));
+                localStorage.removeItem("resumekraft-draft-merged");
+                window.location.href = "/dashboard/resumes/create";
+              }}
+              className="flex-1 py-3.5 rounded-xl border border-brand/30 bg-brand/10 hover:bg-brand/20 text-slate-900 font-medium transition-all"
+            >
+              Review & edit as new version
             </button>
             <div className="flex-[2] grid sm:grid-cols-[1fr_auto_auto] gap-2">
               <select

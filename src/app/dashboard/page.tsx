@@ -18,6 +18,7 @@ import Image from "next/image";
 import { TEMPLATE_OPTIONS } from "@/lib/template-config";
 import { createClient } from "@/lib/supabase/client";
 import { useUser } from "@/components/AuthContext";
+import { AdSlot } from "@/components/ads/AdSlot";
 
 type RecentTailoredResume = {
   id: string;
@@ -45,6 +46,14 @@ const quickActions = [
     href: "/dashboard/resumes/new",
     color: "bg-blue-600",
     iconBg: "bg-blue-600",
+  },
+  {
+    title: "ATS Analyzer",
+    description: "Check structure, keywords, and get actionable recommendations",
+    icon: FileCheck,
+    href: "/dashboard/ats",
+    color: "bg-emerald-600",
+    iconBg: "bg-emerald-600",
   },
   {
     title: "Track Applications",
@@ -260,6 +269,8 @@ export default function DashboardPage() {
           ))}
         </div>
       </motion.div>
+
+      <AdSlot placement="dashboard_free" profile={profile} />
 
       {/* Resume Templates Showcase */}
       <motion.div variants={itemVariants}>

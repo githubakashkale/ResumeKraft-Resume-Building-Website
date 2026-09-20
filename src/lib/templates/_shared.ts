@@ -39,6 +39,36 @@ export function spacingScale(spacing: ResumeRenderOptions["spacing"]): number {
 export function renderDocument(title: string, bodyClass: string, css: string, content: string, options?: ResumeRenderOptions) {
   const font = FONT_OPTIONS.find((item) => item.id === options?.fontFamily)?.css ?? FONT_OPTIONS[1].css;
   const scale = spacingScale(options?.spacing);
+  const showWatermark = Boolean(options?.showWatermark);
+  // Reserve a small bottom margin only when exporting with a footer mark so
+  // resume content is not covered. Paid/clean exports keep full-bleed pages.
+  const pageMargin = showWatermark ? "0 0 10mm 0" : "0";
+
+  const watermarkHtml = showWatermark
+    ? `<div class="rk-watermark" aria-hidden="true">Created with ResumeKraft</div>`
+    : "";
+
+  const watermarkCss = showWatermark
+    ? `
+    .rk-watermark {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 3.5mm;
+      z-index: 1000;
+      pointer-events: none;
+      text-align: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 7.5pt;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+      line-height: 1;
+    }
+    @media print {
+      .rk-watermark { color: #94a3b8 !important; }
+    }`
+    : "";
 
   return `<!doctype html>
 <html>
@@ -49,7 +79,7 @@ export function renderDocument(title: string, bodyClass: string, css: string, co
     /* Every template is designed on an A4 artboard. Keeping the paper size
        and artboard together prevents browser print scaling from changing
        line wraps or column alignment. */
-    @page { size: A4 portrait; margin: 0; }
+    @page { size: A4 portrait; margin: ${pageMargin}; }
     html { width: 210mm; min-height: 297mm; background: #fff; }
     :root {
       --rk-accent: ${options?.accentColor ?? "#1e4d3e"};
@@ -131,6 +161,7 @@ export function renderDocument(title: string, bodyClass: string, css: string, co
     section, article, .item, .side-section, .sidebar-section, .main-section,
     .side-block, .row-section { break-inside: avoid; page-break-inside: avoid; }
     h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+    ${watermarkCss}
     @media print {
       html, body { width: 210mm; min-height: 297mm; background: #fff; }
       body { margin: 0; }
@@ -140,6 +171,7 @@ export function renderDocument(title: string, bodyClass: string, css: string, co
   </style>
 </head>
 <body class="${bodyClass}">
+  ${watermarkHtml}
   <div class="page">
     ${content}
   </div>

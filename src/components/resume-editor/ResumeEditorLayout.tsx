@@ -76,7 +76,10 @@ function EditorChrome() {
         body: JSON.stringify({ data, template, customization }),
       });
 
-      if (!res.ok) throw new Error("Could not prepare PDF HTML.");
+      if (!res.ok) {
+        const errorBody = await res.json().catch(() => null);
+        throw new Error(errorBody?.error || "Could not prepare PDF HTML.");
+      }
       const html = await res.text();
 
       // ── Inject print-trigger script into the HTML ──────────────────────

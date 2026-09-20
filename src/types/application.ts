@@ -16,13 +16,16 @@ export interface Application {
 }
 
 export type ApplicationStatus =
+  | "interested"
   | "saved"
   | "applied"
+  | "assessment"
   | "viewed"
   | "shortlisted"
   | "interview"
   | "offered"
-  | "rejected";
+  | "rejected"
+  | "withdrawn";
 
 export const APPLICATION_STATUSES: {
   value: ApplicationStatus;
@@ -30,11 +33,14 @@ export const APPLICATION_STATUSES: {
   color: string;
   emoji: string;
 }[] = [
+  { value: "interested", label: "Interested", color: "bg-slate-500", emoji: "👀" },
   { value: "saved", label: "Saved", color: "bg-surface-600", emoji: "📌" },
   { value: "applied", label: "Applied", color: "bg-primary-600", emoji: "📤" },
+  { value: "assessment", label: "Assessment", color: "bg-cyan-600", emoji: "📝" },
   { value: "viewed", label: "Viewed", color: "bg-blue-600", emoji: "👀" },
   { value: "shortlisted", label: "Shortlisted", color: "bg-amber-600", emoji: "⭐" },
   { value: "interview", label: "Interview", color: "bg-purple-600", emoji: "🎤" },
-  { value: "offered", label: "Offered", color: "bg-green-600", emoji: "🎉" },
+  { value: "offered", label: "Offer", color: "bg-green-600", emoji: "🎉" },
   { value: "rejected", label: "Rejected", color: "bg-red-600", emoji: "❌" },
+  { value: "withdrawn", label: "Withdrawn", color: "bg-slate-400", emoji: "↩️" },
 ];

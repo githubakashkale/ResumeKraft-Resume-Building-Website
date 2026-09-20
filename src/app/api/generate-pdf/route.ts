@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import {
+  createServerSupabaseClient,
+  createServiceRoleSupabaseClient,
+} from "@/lib/supabase/server";
 import type { ResumeSection } from "@/types/resume";
 
 import { renderResumeTemplate } from "@/lib/templates";
 import type { ResumeTemplate } from "@/types/resume";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
-import { profileHasFeature } from "@/lib/subscription";
+import {
+  resolveDownloadEntitlement,
+  type DownloadEntitlement,
+} from "@/lib/subscription";
 
 export async function POST(request: NextRequest) {
   const supabase = createServerSupabaseClient();
@@ -13,34 +19,52 @@ export async function POST(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  let entitlement: DownloadEntitlement = {
+    allowed: true,
+    watermark: true,
+    countsTowardQuota: false,
+    used: 0,
+    limit: 0,
+    remaining: -1,
+  };
+
+  if (user) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select(
+        "plan, plan_expires_at, downloads_used, downloads_limit, free_tailors_used, free_tailors_limit"
+      )
+      .eq("id", user.id)
+      .single();
+
+    if (!profile) {
+      return NextResponse.json({ error: "Profile not found" }, { status: 404 });
+    }
+
+    entitlement = resolveDownloadEntitlement(profile, "pdf");
   }
 
-  /* ─── Enforce download access based on plan ─────── */
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("plan, plan_expires_at, free_tailors_used, free_tailors_limit")
-    .eq("id", user.id)
-    .single();
+  // Server decides watermark — ignore any client-supplied showWatermark flag.
+  if (!entitlement.allowed) {
+    const message =
+      entitlement.reason === "limit_reached"
+        ? `You have reached your clean PDF download limit (${entitlement.used}/${entitlement.limit}). Upgrade for more downloads, or use a watermarked free PDF after your plan expires.`
+        : "PDF download is not available for your account.";
 
-  if (!profile) {
-    return NextResponse.json({ error: "Profile not found" }, { status: 404 });
-  }
-
-  const canDownload = profileHasFeature(profile, "downloads");
-  if (!canDownload) {
     return NextResponse.json(
       {
-        error: "PDF/DOCX downloads require a paid plan. Upgrade to unlock unlimited downloads.",
-        upgradeRequired: true,
+        error: message,
+        upgradeRequired: entitlement.reason === "limit_reached" || entitlement.reason === "no_active_plan",
+        watermark: entitlement.watermark,
       },
       { status: 403 }
     );
   }
 
   const limit = checkRateLimit(
-    `generate-pdf:${user.id}:${getClientIp(request.headers)}`,
+    user
+      ? `generate-pdf:${user.id}:${getClientIp(request.headers)}`
+      : `generate-pdf:guest:${getClientIp(request.headers)}`,
     60,
     60 * 60 * 1000
   );
@@ -61,6 +85,13 @@ export async function POST(request: NextRequest) {
   let templateToUse = body.template;
 
   if (body.tailoredResumeId) {
+    if (!user) {
+      return NextResponse.json(
+        { error: "Please sign in to export saved tailored resumes." },
+        { status: 401 }
+      );
+    }
+
     const { data, error } = await supabase
       .from("tailored_resumes")
       .select("tailored_data, template, download_count")
@@ -85,10 +116,43 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Missing resume data" }, { status: 400 });
   }
 
-  return new NextResponse(renderResumeTemplate(resumeData, templateToUse, body.customization), {
+  let downloadsUsedAfterExport = entitlement.used;
+  if (user && entitlement.countsTowardQuota) {
+    const adminSupabase = createServiceRoleSupabaseClient();
+    downloadsUsedAfterExport = entitlement.used + 1;
+
+    const { error: usageError } = await adminSupabase
+      .from("profiles")
+      .update({
+        downloads_used: downloadsUsedAfterExport,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", user.id);
+
+    if (usageError) {
+      console.error("Failed to record PDF download usage:", usageError);
+      return NextResponse.json(
+        { error: "Could not update download quota." },
+        { status: 500 }
+      );
+    }
+  }
+
+  const safeCustomization = { ...(body.customization ?? {}) };
+  delete safeCustomization.showWatermark;
+
+  const html = renderResumeTemplate(resumeData, templateToUse, {
+    ...safeCustomization,
+    showWatermark: entitlement.watermark,
+  });
+
+  return new NextResponse(html, {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Content-Disposition": 'inline; filename="resumekraft-resume.html"',
+      "X-ResumeKraft-Watermark": entitlement.watermark ? "1" : "0",
+      "X-ResumeKraft-Downloads-Used": String(downloadsUsedAfterExport),
+      "X-ResumeKraft-Downloads-Limit": String(entitlement.limit),
     },
   });
 }

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAIFetchError } from "@google/generative-ai";
-import { createServerSupabaseClient, createServiceRoleSupabaseClient } from "@/lib/supabase/server";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getGeminiModel, GEMINI_MODEL } from "@/lib/ai/gemini";
 import { runWithGeminiRetry } from "@/lib/ai/gemini-retry";
 import {
@@ -9,7 +9,8 @@ import {
 } from "@/lib/ai/prompts/tailor-resume";
 import type { ResumeMode } from "@/types/resume";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
-import { checkAiCredits, profileHasFeature } from "@/lib/subscription";
+import { profileHasFeature } from "@/lib/subscription";
+import { assertAiCredits, debitAiCredits } from "@/lib/ai/debit-credits";
 
 const defaultAtsFeedback = () => ({
   overall_score: 75,
@@ -83,16 +84,9 @@ export async function POST(request: NextRequest) {
     }
 
     /* ─── Enforce per-plan AI credit limit ─────────── */
-    const credits = checkAiCredits(profile);
-    if (!credits.allowed) {
-      return NextResponse.json(
-        {
-          error: `You've used all ${credits.limit} AI generations for your plan. Upgrade to get more credits.`,
-          creditsUsed: profile.free_tailors_used,
-          creditsLimit: credits.limit,
-        },
-        { status: 403 }
-      );
+    const creditGate = assertAiCredits(profile, "tailor");
+    if (!creditGate.ok) {
+      return NextResponse.json(creditGate.body, { status: creditGate.status });
     }
 
     const body = await request.json();
@@ -245,14 +239,12 @@ Write a professional cover letter for this role.`;
       );
     }
 
-    const adminSupabase = createServiceRoleSupabaseClient();
-    const { error: creditUpdateError } = await adminSupabase
-      .from("profiles")
-      .update({ free_tailors_used: profile.free_tailors_used + 1, updated_at: new Date().toISOString() })
-      .eq("id", user.id);
-    if (creditUpdateError) {
-      console.error("AI credit update error:", creditUpdateError);
-      return NextResponse.json({ error: "Resume saved but AI credit usage could not be recorded." }, { status: 500 });
+    const debit = await debitAiCredits(user.id, profile, "tailor", creditGate.cost);
+    if (debit.error) {
+      return NextResponse.json(
+        { error: "Resume saved but AI credit usage could not be recorded." },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json({
@@ -263,8 +255,9 @@ Write a professional cover letter for this role.`;
       coverLetter: canGenerateCoverLetter ? coverLetter : "",
       coverLetterLocked: !canGenerateCoverLetter,
       improvements,
-      creditsRemaining: credits.remaining - 1,
-      creditsLimit: credits.limit,
+      creditCost: creditGate.cost,
+      creditsRemaining: debit.creditsRemaining,
+      creditsLimit: creditGate.limit,
     });
   } catch (error: unknown) {
     console.error("Tailor API error:", error);

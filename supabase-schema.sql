@@ -15,8 +15,12 @@ CREATE TABLE IF NOT EXISTS profiles (
   notice_period TEXT,
   current_ctc TEXT,
   expected_ctc TEXT,
-  plan TEXT DEFAULT 'free' CHECK (plan IN ('free', 'two_day', 'seven_day', 'monthly', 'ninety_day', 'annual', 'basic', 'premium')),
+  plan TEXT DEFAULT 'free' CHECK (plan IN ('free', 'starter', 'weekly_pro', 'monthly_pro', 'two_day', 'seven_day', 'monthly', 'ninety_day', 'annual', 'basic', 'premium')),
   plan_expires_at TIMESTAMPTZ,
+  downloads_used INTEGER DEFAULT 0,
+  downloads_limit INTEGER DEFAULT 0,
+  ai_creations_used INTEGER DEFAULT 0,
+  ai_creations_limit INTEGER DEFAULT 0,
   free_tailors_used INTEGER DEFAULT 0,
   free_tailors_limit INTEGER DEFAULT 3,
   created_at TIMESTAMPTZ DEFAULT NOW(),
@@ -49,7 +53,7 @@ CREATE TABLE IF NOT EXISTS tailored_resumes (
   ats_score INTEGER,
   ats_feedback JSONB,
   cover_letter TEXT,
-  template TEXT DEFAULT 'athens' CHECK (template IN ('athens', 'paris', 'amsterdam', 'stockholm', 'berlin', 'new_york', 'london', 'helsinki', 'prague', 'shanghai', 'brussels', 'vienna', 'sydney', 'santiago', 'tokyo', 'modern', 'classic', 'minimal', 'professional', 'creative')),
+  template TEXT DEFAULT 'athens' CHECK (template IN ('athens', 'paris', 'amsterdam', 'stockholm', 'berlin', 'new_york', 'london', 'helsinki', 'prague', 'shanghai', 'brussels', 'vienna', 'sydney', 'santiago', 'tokyo', 'chicago', 'griffin', 'lincoln_park', 'marion', 'passaic', 'cleanblue', 'corporate', 'general_ats', 'professional_man', 'taxes', 'tokio', 'modern', 'classic', 'minimal', 'professional', 'creative')),
   download_count INTEGER DEFAULT 0,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -61,8 +65,8 @@ CREATE TABLE IF NOT EXISTS applications (
   tailored_resume_id UUID REFERENCES tailored_resumes(id) ON DELETE SET NULL,
   company_name TEXT NOT NULL,
   job_title TEXT NOT NULL,
-  platform TEXT CHECK (platform IN ('naukri', 'linkedin', 'company_portal', 'foundit', 'instahyre', 'other')),
-  status TEXT DEFAULT 'applied' CHECK (status IN ('saved', 'applied', 'viewed', 'shortlisted', 'interview', 'offered', 'rejected')),
+  platform TEXT CHECK (platform IN ('linkedin', 'indeed', 'glassdoor', 'naukri', 'company_portal', 'foundit', 'instahyre', 'other')),
+  status TEXT DEFAULT 'applied' CHECK (status IN ('interested', 'saved', 'applied', 'assessment', 'viewed', 'shortlisted', 'interview', 'offered', 'rejected', 'withdrawn')),
   applied_at TIMESTAMPTZ,
   follow_up_date TIMESTAMPTZ,
   salary_range TEXT,
@@ -80,7 +84,7 @@ CREATE TABLE IF NOT EXISTS payments (
   razorpay_payment_id TEXT,
   amount INTEGER NOT NULL,
   currency TEXT DEFAULT 'INR',
-  plan TEXT NOT NULL CHECK (plan IN ('two_day', 'seven_day', 'monthly', 'ninety_day', 'annual', 'basic', 'premium')),
+  plan TEXT NOT NULL CHECK (plan IN ('starter', 'weekly_pro', 'monthly_pro', 'two_day', 'seven_day', 'monthly', 'ninety_day', 'annual', 'basic', 'premium')),
   duration_days INTEGER NOT NULL,
   status TEXT DEFAULT 'created' CHECK (status IN ('created', 'paid', 'failed')),
   created_at TIMESTAMPTZ DEFAULT NOW()
@@ -139,9 +143,13 @@ BEGIN
        OLD.plan IS DISTINCT FROM NEW.plan OR
        OLD.plan_expires_at IS DISTINCT FROM NEW.plan_expires_at OR
        OLD.free_tailors_used IS DISTINCT FROM NEW.free_tailors_used OR
-       OLD.free_tailors_limit IS DISTINCT FROM NEW.free_tailors_limit
+       OLD.free_tailors_limit IS DISTINCT FROM NEW.free_tailors_limit OR
+       OLD.downloads_used IS DISTINCT FROM NEW.downloads_used OR
+       OLD.downloads_limit IS DISTINCT FROM NEW.downloads_limit OR
+       OLD.ai_creations_used IS DISTINCT FROM NEW.ai_creations_used OR
+       OLD.ai_creations_limit IS DISTINCT FROM NEW.ai_creations_limit
      ) THEN
-    RAISE EXCEPTION 'Subscription fields can only be updated by trusted server code';
+    RAISE EXCEPTION 'Subscription and usage fields can only be updated by trusted server code';
   END IF;
 
   RETURN NEW;

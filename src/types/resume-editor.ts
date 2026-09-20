@@ -37,6 +37,8 @@ export interface ResumeRenderOptions {
   spacing?: ResumeSpacing;
   layout?: ResumeLayoutMode;
   sectionOrder?: ResumeSectionKey[];
+  /** Export-only: small footer mark. Never persist into saved resume JSON. */
+  showWatermark?: boolean;
 }
 
 export interface ResumeEditorDraft {

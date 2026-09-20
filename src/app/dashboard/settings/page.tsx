@@ -435,7 +435,10 @@ export default function SettingsPage() {
             <div className="pt-4 border-t border-slate-100">
               <h3 className="text-sm font-semibold text-slate-700 mb-3">Your Plan Includes</h3>
               <div className="grid sm:grid-cols-2 gap-2">
-                <BenefitItem label="PDF & DOCX Downloads" active={activeBenefits.downloads} />
+                <BenefitItem label="Watermarked PDF" active={activeBenefits.watermarkedPdf || activeBenefits.watermarkFree} />
+                <BenefitItem label="Clean PDF (no watermark)" active={activeBenefits.watermarkFree} />
+                <BenefitItem label="DOCX Export" active={activeBenefits.docxExport} />
+                <BenefitItem label="Ad-free experience" active={activeBenefits.adFree} />
                 <BenefitItem label="Premium Templates" active={activeBenefits.premiumTemplates} />
                 <BenefitItem label="Cover Letters" active={activeBenefits.coverLetters} />
                 <BenefitItem label="Full ATS Feedback" active={activeBenefits.fullAtsFeedback} />

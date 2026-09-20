@@ -14,6 +14,8 @@ import {
   Menu,
   Sparkles,
   FilePlus2,
+  FileSearch,
+  MessageSquare,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AuthProvider, useUser } from "@/components/AuthContext";
@@ -25,6 +27,8 @@ const sidebarLinks = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/dashboard/resumes/new", label: "Create Resume", icon: FilePlus2, highlight: true },
   { href: "/dashboard/tailor", label: "Tailor Resume", icon: Wand2 },
+  { href: "/dashboard/ats", label: "ATS Analyzer", icon: FileSearch },
+  { href: "/dashboard/interview", label: "Interview Prep", icon: MessageSquare },
   { href: "/dashboard/resumes", label: "My Resumes", icon: Files },
   { href: "/dashboard/applications", label: "Applications", icon: KanbanSquare },
   { href: "/dashboard/cover-letters", label: "Cover Letters", icon: FileEdit },

@@ -67,6 +67,7 @@ export default function ResumesPage() {
       user_id: user.id,
       title: file.name.replace(/\.(pdf|docx)$/i, ""),
       raw_text: parsed.text,
+      structured_data: parsed.structuredData ?? null,
       source: file.name.toLowerCase().endsWith(".pdf") ? "upload_pdf" : "upload_docx",
       is_master: resumes.length === 0,
     });

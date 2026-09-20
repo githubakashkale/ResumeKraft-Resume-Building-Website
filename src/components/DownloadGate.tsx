@@ -78,23 +78,27 @@ export function DownloadGateProvider({
     async (format: DownloadFormat) => {
       setIsDownloading(true);
       try {
-        // Record download usage on backend
-        const res = await fetch("/api/record-download", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-        });
+        // DOCX is generated client-side, so the server must authorize it before generation.
+        // PDF authorization and quota recording happen inside /api/generate-pdf.
+        if (format === "docx") {
+          const res = await fetch("/api/record-download", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ format }),
+          });
 
-        const data = await res.json().catch(() => null);
+          const data = await res.json().catch(() => null);
 
-        if (!res.ok || !data?.allowed) {
-          setShowModal(true);
-          setModalReason(
-            data?.error ||
-              "You have reached your resume download limit. Please upgrade your plan to continue downloading resumes."
-          );
-          setIsDownloading(false);
-          await refreshProfile();
-          return;
+          if (!res.ok || !data?.allowed) {
+            setShowModal(true);
+            setModalReason(
+              data?.error ||
+                "You have reached your resume download limit. Please upgrade your plan to continue downloading resumes."
+            );
+            setIsDownloading(false);
+            await refreshProfile();
+            return;
+          }
         }
 
         // Perform actual download action
@@ -114,6 +118,11 @@ export function DownloadGateProvider({
         }, 2000);
       } catch (err) {
         console.error("Download error:", err);
+        const message = err instanceof Error ? err.message : "Download failed. Please try again.";
+        setModalReason(message);
+        if (message.toLowerCase().includes("limit") || message.toLowerCase().includes("upgrade")) {
+          setShowModal(true);
+        }
       } finally {
         setIsDownloading(false);
       }
@@ -124,6 +133,11 @@ export function DownloadGateProvider({
   const requestDownload = useCallback(
     (format: DownloadFormat) => {
       if (!user) {
+        if (format === "pdf") {
+          void executeDownload(format);
+          return;
+        }
+
         if (typeof window !== "undefined") {
           localStorage.setItem(RETURN_PATH_KEY, currentPath);
           localStorage.setItem(PENDING_DOWNLOAD_KEY, format);
@@ -137,21 +151,27 @@ export function DownloadGateProvider({
       const downloadsLimit = profile?.downloads_limit ?? 0;
       const hasActivePlan = profile?.plan && profile.plan !== "free" && !isExpired;
 
-      if (!hasActivePlan) {
+      // DOCX is paid-only (clean export).
+      if (format === "docx" && !hasActivePlan) {
         setPendingFormat(format);
-        setModalReason("You need an active subscription plan to download resumes. Please select a plan below to upgrade.");
+        setModalReason(
+          "DOCX downloads require a paid plan. You can download a watermarked PDF for free, or upgrade for clean PDF and DOCX."
+        );
         setShowModal(true);
         return;
       }
 
-      if (downloadsUsed >= downloadsLimit) {
+      // Paid clean PDF/DOCX — enforce quota in UI; server re-checks.
+      if (hasActivePlan && downloadsUsed >= downloadsLimit) {
         setPendingFormat(format);
-        setModalReason(`You have reached your resume download limit (${downloadsUsed}/${downloadsLimit} used). Please upgrade your plan to continue downloading.`);
+        setModalReason(
+          `You have reached your resume download limit (${downloadsUsed}/${downloadsLimit} used). Please upgrade your plan to continue downloading.`
+        );
         setShowModal(true);
         return;
       }
 
-      // Download allowed, execute download
+      // Free / expired users: PDF allowed (watermarked). Paid under quota: clean export.
       void executeDownload(format);
     },
     [currentPath, user, profile, executeDownload]
@@ -184,13 +204,23 @@ export function DownloadGateProvider({
     const downloadsLimit = profile?.downloads_limit ?? 0;
     const hasActivePlan = profile?.plan && profile.plan !== "free" && !isExpired;
 
+    // Resume pending download after login: free PDF OK; DOCX / over-quota need upgrade.
+    if (savedFormat === "pdf" && (!hasActivePlan || downloadsUsed < downloadsLimit)) {
+      void executeDownload(savedFormat);
+      return;
+    }
+
     if (hasActivePlan && downloadsUsed < downloadsLimit) {
       void executeDownload(savedFormat);
       return;
     }
 
     setPendingFormat(savedFormat);
-    setModalReason("Please upgrade your plan to complete your download.");
+    setModalReason(
+      savedFormat === "docx" && !hasActivePlan
+        ? "DOCX downloads require a paid plan. You can download a watermarked PDF for free, or upgrade below."
+        : "Please upgrade your plan to complete your download."
+    );
     setShowModal(true);
   }, [currentPath, executeDownload, profile, user]);
 
