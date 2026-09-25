@@ -6,7 +6,7 @@ import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { ToolPageClient } from "@/components/tools/ToolPageClient";
-import { FREE_TOOLS, getFreeTool } from "@/lib/free-tools";
+import { FREE_TOOLS, getFreeTool, toClientTool } from "@/lib/free-tools";
 
 export function generateStaticParams() {
   return FREE_TOOLS.map((tool) => ({ slug: tool.slug }));
@@ -46,7 +46,7 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
           <ArrowLeft className="h-4 w-4" />
           All free tools
         </Link>
-        <ToolPageClient tool={tool} />
+        <ToolPageClient tool={toClientTool(tool)} />
         <div className="mt-12 max-w-3xl mx-auto">
           <AdSlot placement="tools" />
         </div>
