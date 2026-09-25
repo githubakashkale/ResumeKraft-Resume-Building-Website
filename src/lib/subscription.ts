@@ -94,14 +94,25 @@ export function resolveDownloadEntitlement(
   // PDF — paid clean export under quota
   if (paid && benefits.watermarkFree) {
     const quota = checkDownloadLimit(profile);
+    if (quota.allowed) {
+      return {
+        allowed: true,
+        watermark: false,
+        countsTowardQuota: true,
+        used: quota.used,
+        limit: quota.limit,
+        remaining: quota.remaining,
+      };
+    }
+
+    // Clean quota exhausted — still allow a usable watermarked PDF (no quota burn).
     return {
-      allowed: quota.allowed,
-      watermark: false,
-      countsTowardQuota: true,
+      allowed: true,
+      watermark: true,
+      countsTowardQuota: false,
       used: quota.used,
       limit: quota.limit,
-      remaining: quota.remaining,
-      reason: quota.reason,
+      remaining: 0,
     };
   }
 
@@ -219,6 +230,8 @@ export function checkAiCredits(profile: ProfileLike): {
   remaining: number;
   limit: number;
 } {
+  // Effective plan benefits are authoritative (free = 3, paid = plan map).
+  // Do not trust a stale free_tailors_limit from an expired paid plan.
   const benefits = getProfileBenefits(profile);
   const limit = benefits.aiCredits;
   const used = profile.free_tailors_used ?? 0;

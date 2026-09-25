@@ -161,17 +161,17 @@ export function DownloadGateProvider({
         return;
       }
 
-      // Paid clean PDF/DOCX — enforce quota in UI; server re-checks.
-      if (hasActivePlan && downloadsUsed >= downloadsLimit) {
+      // Paid DOCX — enforce clean-export quota in UI; server re-checks.
+      if (format === "docx" && hasActivePlan && downloadsUsed >= downloadsLimit) {
         setPendingFormat(format);
         setModalReason(
-          `You have reached your resume download limit (${downloadsUsed}/${downloadsLimit} used). Please upgrade your plan to continue downloading.`
+          `You have reached your clean download limit (${downloadsUsed}/${downloadsLimit}). Upgrade for more DOCX downloads, or export a watermarked PDF instead.`
         );
         setShowModal(true);
         return;
       }
 
-      // Free / expired users: PDF allowed (watermarked). Paid under quota: clean export.
+      // PDF: free/expired = watermarked; paid under quota = clean; paid over quota = watermarked fallback (server).
       void executeDownload(format);
     },
     [currentPath, user, profile, executeDownload]
@@ -204,8 +204,8 @@ export function DownloadGateProvider({
     const downloadsLimit = profile?.downloads_limit ?? 0;
     const hasActivePlan = profile?.plan && profile.plan !== "free" && !isExpired;
 
-    // Resume pending download after login: free PDF OK; DOCX / over-quota need upgrade.
-    if (savedFormat === "pdf" && (!hasActivePlan || downloadsUsed < downloadsLimit)) {
+    // Resume pending download after login: PDF always OK (clean or watermarked); DOCX needs quota.
+    if (savedFormat === "pdf") {
       void executeDownload(savedFormat);
       return;
     }
@@ -219,7 +219,7 @@ export function DownloadGateProvider({
     setModalReason(
       savedFormat === "docx" && !hasActivePlan
         ? "DOCX downloads require a paid plan. You can download a watermarked PDF for free, or upgrade below."
-        : "Please upgrade your plan to complete your download."
+        : `You have reached your clean download limit (${downloadsUsed}/${downloadsLimit}). Upgrade for more DOCX downloads, or export a watermarked PDF instead.`
     );
     setShowModal(true);
   }, [currentPath, executeDownload, profile, user]);

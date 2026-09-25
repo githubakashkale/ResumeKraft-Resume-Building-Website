@@ -20,7 +20,8 @@ import {
 import { useRouter } from "next/navigation";
 import { AuthProvider, useUser } from "@/components/AuthContext";
 import { cn } from "@/lib/utils";
-import { PLANS } from "@/types/subscription";
+import { PLANS, isPlanExpired } from "@/types/subscription";
+import { checkAiCredits } from "@/lib/subscription";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const sidebarLinks = [
@@ -124,11 +125,18 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
 
       {/* Plan CTA — only for logged-in users */}
       {user && (() => {
-        const isPaid = profile?.plan && profile.plan !== "free";
-        const isExpired = isPaid && profile?.plan_expires_at && new Date(profile.plan_expires_at) <= new Date();
-        const planLabel = PLANS.find(p => p.id === profile?.plan)?.name ?? "Free";
-        const downloadsLeft = Math.max(0, (profile?.downloads_limit ?? 0) - (profile?.downloads_used ?? 0));
-        const aiCreationsLeft = Math.max(0, (profile?.ai_creations_limit ?? 0) - (profile?.ai_creations_used ?? 0));
+        const isPaid = Boolean(profile?.plan && profile.plan !== "free");
+        const isExpired = isPaid && isPlanExpired(profile?.plan_expires_at);
+        const planLabel = PLANS.find((p) => p.id === profile?.plan)?.name ?? "Free";
+        const downloadsLeft = Math.max(
+          0,
+          (profile?.downloads_limit ?? 0) - (profile?.downloads_used ?? 0)
+        );
+        const aiCreationsLeft = Math.max(
+          0,
+          (profile?.ai_creations_limit ?? 0) - (profile?.ai_creations_used ?? 0)
+        );
+        const aiCredits = checkAiCredits(profile ?? {});
 
         return (
           <div className="px-4 pb-4">
@@ -138,14 +146,25 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
               </p>
               <div className="text-xs font-medium text-slate-700 mb-3 space-y-0.5">
                 {isExpired ? (
-                  <p className="font-semibold text-red-600">Renew to restore downloads & AI</p>
+                  <>
+                    <p className="font-semibold text-red-600">Renew for clean PDF & full AI</p>
+                    <p className="text-slate-500">Watermarked PDF still available</p>
+                  </>
                 ) : isPaid ? (
                   <>
-                    <p className="font-semibold text-slate-800">{downloadsLeft} Downloads left</p>
-                    <p className="text-slate-500">{aiCreationsLeft} AI Creations left</p>
+                    <p className="font-semibold text-slate-800">{downloadsLeft} Clean downloads left</p>
+                    <p className="text-slate-500">{aiCreationsLeft} AI creations left</p>
+                    <p className="text-slate-500">
+                      {aiCredits.remaining}/{aiCredits.limit} AI credits left
+                    </p>
                   </>
                 ) : (
-                  <p className="text-slate-600">Unlock downloads & AI resume builder</p>
+                  <>
+                    <p className="font-semibold text-slate-800">
+                      {aiCredits.remaining}/{aiCredits.limit} AI credits left
+                    </p>
+                    <p className="text-slate-500">Watermarked PDF · Upgrade for clean export</p>
+                  </>
                 )}
               </div>
               <Link

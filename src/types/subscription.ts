@@ -72,7 +72,7 @@ export const PLAN_BENEFITS: Record<PlanId, PlanBenefits> = {
   free: {
     downloadsLimit: 0,
     aiCreationsLimit: 0,
-    aiCredits: 0,
+    aiCredits: 3,
     downloads: true,
     watermarkFree: false,
     watermarkedPdf: true,
@@ -223,6 +223,7 @@ export const PLANS: SubscriptionPlan[] = [
       "Resume creation & upload",
       "All templates to preview & edit",
       "Watermarked PDF downloads",
+      "3 AI credits (resume tailoring)",
       "Job application tracker",
     ],
   },

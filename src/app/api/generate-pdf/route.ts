@@ -48,13 +48,15 @@ export async function POST(request: NextRequest) {
   if (!entitlement.allowed) {
     const message =
       entitlement.reason === "limit_reached"
-        ? `You have reached your clean PDF download limit (${entitlement.used}/${entitlement.limit}). Upgrade for more downloads, or use a watermarked free PDF after your plan expires.`
+        ? `You have reached your clean download limit (${entitlement.used}/${entitlement.limit}). You can still export a watermarked PDF, or upgrade for more clean downloads.`
         : "PDF download is not available for your account.";
 
     return NextResponse.json(
       {
         error: message,
-        upgradeRequired: entitlement.reason === "limit_reached" || entitlement.reason === "no_active_plan",
+        upgradeRequired:
+          entitlement.reason === "limit_reached" ||
+          entitlement.reason === "no_active_plan",
         watermark: entitlement.watermark,
       },
       { status: 403 }

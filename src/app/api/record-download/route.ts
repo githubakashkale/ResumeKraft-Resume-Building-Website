@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
         entitlement.reason === "docx_requires_plan"
           ? "DOCX downloads require an active paid plan. You can still download a watermarked PDF for free."
           : entitlement.reason === "limit_reached"
-            ? `You have reached your resume download limit (${entitlement.used}/${entitlement.limit}). Please upgrade your plan to continue downloading.`
+            ? `You have reached your clean download limit (${entitlement.used}/${entitlement.limit}). Upgrade for more DOCX downloads, or export a watermarked PDF instead.`
             : "You need an active subscription plan to download clean resumes. Free accounts can download watermarked PDFs.";
 
       return NextResponse.json(
