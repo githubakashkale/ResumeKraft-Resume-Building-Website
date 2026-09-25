@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
+import { AdSlot } from "@/components/ads/AdSlot";
 
 const DETAILED_FEATURES = [
   {
@@ -176,6 +177,10 @@ export default function FeaturesPage() {
             </motion.div>
           ))}
         </section>
+
+        <div className="max-w-3xl mx-auto px-6 sm:px-10 mb-12">
+          <AdSlot placement="resources" />
+        </div>
 
         {/* Security and Trust Banner */}
         <section className="max-w-4xl mx-auto px-6 sm:px-10 py-12 bg-white rounded-3xl border border-slate-200 shadow-sm text-center">

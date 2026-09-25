@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
+import { AdSlot } from "@/components/ads/AdSlot";
 import {
   TEMPLATE_SEO_DATA,
   getAllTemplateSlugs,
@@ -333,6 +334,10 @@ export default function TemplatePage({
             </div>
           </div>
         </section>
+
+        <div className="max-w-3xl mx-auto px-6 sm:px-10 mb-16">
+          <AdSlot placement="templates" />
+        </div>
 
         {/* Related Templates */}
         {related.length > 0 && (

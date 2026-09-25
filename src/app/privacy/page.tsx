@@ -464,8 +464,13 @@ export default function PrivacyPage() {
               </li>
             </ul>
             <p className="text-slate-500 text-xs mt-3">
-              We do not use advertising cookies, tracking pixels, or
-              retargeting tools of any kind.
+              When Google AdSense is enabled, advertising cookies or similar
+              technologies from Google may be used on approved public pages
+              (such as the homepage, free tools, template gallery, and free
+              dashboard views) for anonymous visitors and free users. Active
+              premium subscribers see an ad-free experience. We do not use
+              retargeting pixels outside AdSense, and we never require viewing
+              or clicking an ad to download a resume.
             </p>
           </section>
 

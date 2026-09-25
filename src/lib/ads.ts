@@ -1,6 +1,7 @@
 /**
  * Central AdSense visibility helpers.
- * Ads stay disabled until publisher/slot env vars are configured and approved.
+ * Client ID enables site verification script; ad units stay off until slot env vars are set.
+ * Never enable AdSense Auto ads across the whole app — use manual AdSlot placements only.
  */
 
 import { shouldShowAds, type ProfileLike } from "@/lib/subscription";

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
+import { AdSlot } from "@/components/ads/AdSlot";
 import { TEMPLATE_OPTIONS } from "@/lib/template-config";
 import { TEMPLATE_SEO_DATA } from "@/lib/template-seo-data";
 
@@ -224,6 +225,10 @@ export default function TemplatesPage() {
             </AnimatePresence>
           </motion.div>
         </section>
+
+        <div className="max-w-3xl mx-auto px-6 sm:px-10 mb-12">
+          <AdSlot placement="templates" />
+        </div>
 
         {/* SEO Informational Guide Section */}
         <section className="max-w-4xl mx-auto px-6 sm:px-10 py-12 bg-white rounded-3xl border border-slate-200 shadow-sm mb-12">

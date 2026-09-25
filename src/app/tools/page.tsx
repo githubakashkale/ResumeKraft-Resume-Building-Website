@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
+import { AdSlot } from "@/components/ads/AdSlot";
 import { FREE_TOOLS } from "@/lib/free-tools";
 
 export const metadata: Metadata = {
@@ -55,6 +56,10 @@ export default function ToolsPage() {
             </Link>
           ))}
         </section>
+
+        <div className="mt-12 max-w-3xl mx-auto">
+          <AdSlot placement="tools" />
+        </div>
       </main>
       <Footer />
     </div>

@@ -4,6 +4,7 @@ import { AnimatedBackground } from "@/components/ui/AnimatedBackground";
 import { Analytics } from "@vercel/analytics/react";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { AdSenseScript } from "@/components/ads/AdSenseScript";
 import {
   BRAND_APP_ICON_PATH,
   BRAND_APPLE_ICON_PATH,
@@ -124,6 +125,7 @@ export default function RootLayout({
       <body>
         <AnimatedBackground />
         {children}
+        <AdSenseScript />
         <Analytics />
         {gaId && <GoogleAnalytics gaId={gaId} />}
       </body>
