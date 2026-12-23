@@ -3,24 +3,37 @@
 import Link from "next/link";
 import { ExternalLink, Mail, MapPin, UserRound } from "lucide-react";
 
-const teamSlots = [
+const FOUNDER_LINKEDIN_URL = "https://www.linkedin.com/in/akashkale04";
+const COMPANY_LINKEDIN_URL = "https://www.linkedin.com/company/resumekraft-in/";
+const CONTACT_EMAIL = "hello@resumekraft.in";
+
+const teamCards = [
   {
     role: "Founder story",
-    name: "Add verified founder name",
+    name: "Akash Kale",
     description:
-      "Explain why ResumeKraft exists, what job seekers were struggling with, and how the product is being built responsibly.",
+      "I built ResumeKraft after seeing too many job seekers stuck between clunky document editors, confusing ATS formatting rules, and aggressive paywalls. The goal is simple: help you create a clean, honest, interview-ready resume without the friction.",
+    href: FOUNDER_LINKEDIN_URL,
+    external: true,
+    ariaLabel: "Akash Kale on LinkedIn",
   },
   {
     role: "Product & support",
-    name: "Add customer-facing owner",
+    name: "Direct founder support",
     description:
-      "Show who reviews feedback, handles support, and turns user issues into product improvements.",
+      "Every bug report, feature request, and feedback email goes straight to me at hello@resumekraft.in — no endless ticket queues, just real improvements driven by what job seekers actually need.",
+    href: `mailto:${CONTACT_EMAIL}`,
+    external: false,
+    ariaLabel: "Email Akash Kale at hello@resumekraft.in",
   },
   {
     role: "Engineering & security",
-    name: "Add technical owner",
+    name: "Akash Kale · Builder",
     description:
-      "Show who owns data handling, platform reliability, parsing quality, and AI processing choices.",
+      "Built in Pune with a focus on fast performance, clean resume parsing, and respectful data handling. AI tools are designed to assist your writing while keeping you in full control of your resume content.",
+    href: COMPANY_LINKEDIN_URL,
+    external: true,
+    ariaLabel: "ResumeKraft on LinkedIn",
   },
 ];
 
@@ -38,10 +51,9 @@ export function AboutTrust() {
               A career platform should feel accountable, not faceless.
             </h2>
             <p className="mt-4 text-base leading-relaxed text-landing-gray">
-              ResumeKraft should publish a clear founder story, visible team
-              profiles, and direct support channels. This section is wired for
-              real names and LinkedIn URLs, but intentionally does not invent
-              them.
+              ResumeKraft is independently built by Akash Kale in Pune, India.
+              You always know who is behind the product, how to reach out with
+              feedback, and where to connect directly.
             </p>
             <div className="mt-7 grid gap-3 text-sm text-slate-600 sm:grid-cols-2">
               <div className="flex items-center gap-2">
@@ -49,42 +61,52 @@ export function AboutTrust() {
                 Pune, Maharashtra, India
               </div>
               <a
-                href="mailto:support@resumekraft.in"
+                href={`mailto:${CONTACT_EMAIL}`}
                 className="flex items-center gap-2 text-slate-600 transition hover:text-landing-blue"
               >
                 <Mail className="h-4 w-4 text-landing-blue" />
-                support@resumekraft.in
+                {CONTACT_EMAIL}
               </a>
             </div>
           </div>
 
           <div className="grid gap-4">
-            {teamSlots.map((slot) => (
+            {teamCards.map((card) => (
               <article
-                key={slot.role}
+                key={card.role}
                 className="rounded-lg border border-landing-border bg-white p-6 shadow-sm"
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
-                      {slot.role}
+                      {card.role}
                     </p>
                     <h3 className="mt-2 text-lg font-semibold text-landing-dark">
-                      {slot.name}
+                      {card.name}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-landing-gray">
-                      {slot.description}
+                      {card.description}
                     </p>
                   </div>
-                  <Link
-                    href="https://www.linkedin.com/company/resumekraft-in/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg border border-landing-border text-slate-500 transition hover:border-landing-blue hover:text-landing-blue"
-                    aria-label="ResumeKraft LinkedIn"
-                  >
-                    <ExternalLink className="h-4 w-4" />
-                  </Link>
+                  {card.external ? (
+                    <Link
+                      href={card.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg border border-landing-border text-slate-500 transition hover:border-landing-blue hover:text-landing-blue"
+                      aria-label={card.ariaLabel}
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                    </Link>
+                  ) : (
+                    <a
+                      href={card.href}
+                      className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg border border-landing-border text-slate-500 transition hover:border-landing-blue hover:text-landing-blue"
+                      aria-label={card.ariaLabel}
+                    >
+                      <Mail className="h-4 w-4" />
+                    </a>
+                  )}
                 </div>
               </article>
             ))}
