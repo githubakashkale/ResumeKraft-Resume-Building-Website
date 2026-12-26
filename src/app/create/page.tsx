@@ -97,7 +97,9 @@ export default function CreatePage() {
           t.value === "prague" ||
           t.value === "vienna" ||
           t.value === "santiago" ||
-          t.value === "shanghai"
+          t.value === "shanghai" ||
+          t.value === "rk_12" ||
+          t.value === "rk_13"
       );
     if (activeFilter === "two-column")
       return TEMPLATE_OPTIONS.filter(
@@ -106,14 +108,38 @@ export default function CreatePage() {
           t.value === "brussels" ||
           t.value === "stockholm" ||
           t.value === "griffin" ||
-          t.value === "tokio"
+          t.value === "tokio" ||
+          t.value === "rk_01" ||
+          t.value === "rk_02" ||
+          t.value === "rk_03" ||
+          t.value === "rk_04" ||
+          t.value === "rk_05" ||
+          t.value === "rk_06" ||
+          t.value === "rk_07" ||
+          t.value === "rk_08" ||
+          t.value === "rk_09" ||
+          t.value === "rk_10" ||
+          t.value === "rk_11" ||
+          t.value === "rk_13"
       );
     if (activeFilter === "with-photo")
       return TEMPLATE_OPTIONS.filter(
         (t) =>
           t.value === "professional_man" ||
           t.value === "tokio" ||
-          t.value === "griffin"
+          t.value === "griffin" ||
+          t.value === "rk_02" ||
+          t.value === "rk_03" ||
+          t.value === "rk_04" ||
+          t.value === "rk_05" ||
+          t.value === "rk_06" ||
+          t.value === "rk_07" ||
+          t.value === "rk_08" ||
+          t.value === "rk_09" ||
+          t.value === "rk_10" ||
+          t.value === "rk_11" ||
+          t.value === "rk_12" ||
+          t.value === "rk_13"
       );
     if (activeFilter === "ats")
       return TEMPLATE_OPTIONS.filter(
@@ -123,7 +149,10 @@ export default function CreatePage() {
           t.value === "athens" ||
           t.value === "paris" ||
           t.value === "lincoln_park" ||
-          t.value === "amsterdam"
+          t.value === "amsterdam" ||
+          t.value === "rk_11" ||
+          t.value === "rk_12" ||
+          t.value === "rk_13"
       );
     return TEMPLATE_OPTIONS;
   }, [activeFilter]);
@@ -188,7 +217,7 @@ export default function CreatePage() {
                   <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-slate-700 font-medium">
                     <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full border border-slate-200 shadow-sm">
                       <CheckCircle2 className="w-4 h-4 text-green-500" />
-                      26+ Free Templates
+                      {TEMPLATE_OPTIONS.length}+ Free Templates
                     </div>
                     <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full border border-slate-200 shadow-sm">
                       <Zap className="w-4 h-4 text-amber-500" />

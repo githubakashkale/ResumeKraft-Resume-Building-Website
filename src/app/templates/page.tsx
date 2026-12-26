@@ -26,7 +26,7 @@ const getTemplateSlug = (value: string): string => {
 };
 
 const CATEGORIES = [
-  { id: "all", label: "All Templates (26)" },
+  { id: "all", label: `All Templates (${TEMPLATE_OPTIONS.length})` },
   { id: "popular", label: "🔥 Most Popular" },
   { id: "ats", label: "⚡ 100% ATS-Friendly" },
   { id: "tech", label: "💻 Tech & IT" },
@@ -49,7 +49,10 @@ export default function TemplatesPage() {
           t.value === "passaic" ||
           t.value === "general_ats" ||
           t.value === "athens" ||
-          t.value === "lincoln_park"
+          t.value === "lincoln_park" ||
+          t.value === "rk_11" ||
+          t.value === "rk_12" ||
+          t.value === "rk_13"
       );
     if (activeCategory === "tech")
       return TEMPLATE_OPTIONS.filter(
@@ -58,7 +61,11 @@ export default function TemplatesPage() {
           t.value === "helsinki" ||
           t.value === "chicago" ||
           t.value === "cleanblue" ||
-          t.value === "general_ats"
+          t.value === "general_ats" ||
+          t.value === "rk_05" ||
+          t.value === "rk_09" ||
+          t.value === "rk_11" ||
+          t.value === "rk_12"
       );
     if (activeCategory === "executive")
       return TEMPLATE_OPTIONS.filter(
@@ -67,7 +74,11 @@ export default function TemplatesPage() {
           t.value === "taxes" ||
           t.value === "corporate" ||
           t.value === "stockholm" ||
-          t.value === "new_york"
+          t.value === "new_york" ||
+          t.value === "rk_03" ||
+          t.value === "rk_09" ||
+          t.value === "rk_11" ||
+          t.value === "rk_13"
       );
     if (activeCategory === "two-column")
       return TEMPLATE_OPTIONS.filter(
@@ -76,7 +87,19 @@ export default function TemplatesPage() {
           t.value === "brussels" ||
           t.value === "stockholm" ||
           t.value === "griffin" ||
-          t.value === "tokio"
+          t.value === "tokio" ||
+          t.value === "rk_01" ||
+          t.value === "rk_02" ||
+          t.value === "rk_03" ||
+          t.value === "rk_04" ||
+          t.value === "rk_05" ||
+          t.value === "rk_06" ||
+          t.value === "rk_07" ||
+          t.value === "rk_08" ||
+          t.value === "rk_09" ||
+          t.value === "rk_10" ||
+          t.value === "rk_11" ||
+          t.value === "rk_13"
       );
     return TEMPLATE_OPTIONS;
   }, [activeCategory]);
@@ -90,7 +113,7 @@ export default function TemplatesPage() {
         <section className="max-w-[1400px] mx-auto px-6 sm:px-10 text-center mb-12">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 text-landing-blue text-sm font-medium mb-6">
             <Sparkles className="w-4 h-4" />
-            <span>26 Free ATS-Optimized Designs</span>
+            <span>{TEMPLATE_OPTIONS.length} Free ATS-Optimized Designs</span>
           </div>
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 mb-6">

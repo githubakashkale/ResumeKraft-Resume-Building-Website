@@ -64,7 +64,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  // Individual template pages (26 templates)
+  // Individual template pages
   const templatePages: MetadataRoute.Sitemap = getAllTemplateSlugs().map(
     (slug) => ({
       url: `${baseUrl}/templates/${slug}`,

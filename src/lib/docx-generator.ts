@@ -203,6 +203,19 @@ function templateAccent(template: ResumeTemplate): string {
     case "professional_man": return "#0F4C5C";
     case "taxes": return "#2C5E8A";
     case "tokio": return "#111827";
+    case "rk_01": return "#E62A5D";
+    case "rk_02": return "#D8BD30";
+    case "rk_03": return "#D4A50B";
+    case "rk_04": return "#1B6CA8";
+    case "rk_05": return "#BA4044";
+    case "rk_06": return "#D93870";
+    case "rk_07": return "#6E9B47";
+    case "rk_08": return "#F5B800";
+    case "rk_09": return "#3B6EC2";
+    case "rk_10": return "#7BA348";
+    case "rk_11": return "#1F2937";
+    case "rk_12": return "#6B7280";
+    case "rk_13": return "#111827";
     default: return "#1e4d3e";
   }
 }

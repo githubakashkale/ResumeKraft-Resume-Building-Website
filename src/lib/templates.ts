@@ -35,6 +35,19 @@ import { renderGeneralAts } from "./templates/general_ats";
 import { renderProfessionalMan } from "./templates/professional_man";
 import { renderTaxes } from "./templates/taxes";
 import { renderTokio } from "./templates/tokio";
+import { renderRk01 } from "./templates/rk_01";
+import { renderRk02 } from "./templates/rk_02";
+import { renderRk03 } from "./templates/rk_03";
+import { renderRk04 } from "./templates/rk_04";
+import { renderRk05 } from "./templates/rk_05";
+import { renderRk06 } from "./templates/rk_06";
+import { renderRk07 } from "./templates/rk_07";
+import { renderRk08 } from "./templates/rk_08";
+import { renderRk09 } from "./templates/rk_09";
+import { renderRk10 } from "./templates/rk_10";
+import { renderRk11 } from "./templates/rk_11";
+import { renderRk12 } from "./templates/rk_12";
+import { renderRk13 } from "./templates/rk_13";
 import { renderModernSingle } from "./templates/modern";
 
 // Re-export shared utilities so existing importers of templates.ts keep working
@@ -98,6 +111,32 @@ export function renderResumeTemplate(
       return renderTaxes(data, options);
     case "tokio":
       return renderTokio(data, options);
+    case "rk_01":
+      return renderRk01(data, options);
+    case "rk_02":
+      return renderRk02(data, options);
+    case "rk_03":
+      return renderRk03(data, options);
+    case "rk_04":
+      return renderRk04(data, options);
+    case "rk_05":
+      return renderRk05(data, options);
+    case "rk_06":
+      return renderRk06(data, options);
+    case "rk_07":
+      return renderRk07(data, options);
+    case "rk_08":
+      return renderRk08(data, options);
+    case "rk_09":
+      return renderRk09(data, options);
+    case "rk_10":
+      return renderRk10(data, options);
+    case "rk_11":
+      return renderRk11(data, options);
+    case "rk_12":
+      return renderRk12(data, options);
+    case "rk_13":
+      return renderRk13(data, options);
     case "classic":
     case "minimal":
     case "professional":

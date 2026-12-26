@@ -82,7 +82,7 @@ export function JsonLd() {
       "availability": "https://schema.org/InStock"
     },
     "featureList": [
-      "26+ Resume Templates",
+      "39+ Resume Templates",
       "AI Resume Tailoring",
       "Career Gap Explanation",
       "IT Services vs Product Company Mode",
@@ -142,7 +142,7 @@ export function JsonLd() {
         "name": "Can I download resumes in Word DOCX and PDF format?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes! ResumeKraft allows you to export all 26+ templates in both high-resolution ATS-optimized PDF and fully editable Microsoft Word DOCX formats."
+          "text": "Yes! ResumeKraft allows you to export all 39+ templates in both high-resolution ATS-optimized PDF and fully editable Microsoft Word DOCX formats."
         }
       }
     ]
@@ -163,8 +163,8 @@ export function JsonLd() {
       {
         "@type": "SiteNavigationElement",
         "position": 2,
-        "name": "Resume Templates (26+)",
-        "description": "Browse 26+ ATS-optimized resume templates in PDF & Word format",
+        "name": "Resume Templates (39+)",
+        "description": "Browse 39+ ATS-optimized resume templates in PDF & Word format",
         "url": `${baseUrl}/templates`
       },
       {

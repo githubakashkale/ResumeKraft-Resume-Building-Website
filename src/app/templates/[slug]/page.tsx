@@ -21,7 +21,7 @@ import {
   getTemplateBySlug,
 } from "@/lib/template-seo-data";
 
-// Generate static pages at build time for all 26 templates
+// Generate static pages at build time for all templates
 export function generateStaticParams() {
   return getAllTemplateSlugs().map((slug) => ({ slug }));
 }

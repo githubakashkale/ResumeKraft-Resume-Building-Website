@@ -27,6 +27,9 @@ const ATS_TEMPLATES = new Set<ResumeTemplate>([
   "passaic",
   "general_ats",
   "taxes",
+  "rk_11",
+  "rk_12",
+  "rk_13",
 ]);
 
 const TWO_COLUMN_TEMPLATES = new Set<ResumeTemplate>([
@@ -38,6 +41,18 @@ const TWO_COLUMN_TEMPLATES = new Set<ResumeTemplate>([
   "cleanblue",
   "professional_man",
   "griffin",
+  "rk_01",
+  "rk_02",
+  "rk_03",
+  "rk_04",
+  "rk_05",
+  "rk_06",
+  "rk_07",
+  "rk_08",
+  "rk_09",
+  "rk_10",
+  "rk_11",
+  "rk_13",
 ]);
 
 const PHOTO_TEMPLATES = new Set<ResumeTemplate>([
@@ -49,7 +64,39 @@ const PHOTO_TEMPLATES = new Set<ResumeTemplate>([
   "new_york",
   "professional_man",
   "tokio",
+  "rk_02",
+  "rk_03",
+  "rk_04",
+  "rk_05",
+  "rk_06",
+  "rk_07",
+  "rk_08",
+  "rk_09",
+  "rk_10",
+  "rk_11",
+  "rk_12",
+  "rk_13",
 ]);
+
+const DEFAULT_ACCENTS: Partial<Record<ResumeTemplate, string>> = {
+  berlin: "#0ea5e9",
+  sydney: "#0ea5e9",
+  paris: "#1e3a8a",
+  tokyo: "#1e3a8a",
+  rk_01: "#E62A5D",
+  rk_02: "#D8BD30",
+  rk_03: "#D4A50B",
+  rk_04: "#1B6CA8",
+  rk_05: "#BA4044",
+  rk_06: "#D93870",
+  rk_07: "#6E9B47",
+  rk_08: "#F5B800",
+  rk_09: "#3B6EC2",
+  rk_10: "#7BA348",
+  rk_11: "#1F2937",
+  rk_12: "#6B7280",
+  rk_13: "#111827",
+};
 
 function enrich(config: TemplateConfig): TemplateRegistryEntry {
   const value = config.value;
@@ -61,16 +108,11 @@ function enrich(config: TemplateConfig): TemplateRegistryEntry {
     twoColumn: TWO_COLUMN_TEMPLATES.has(value),
     supportsPhoto: PHOTO_TEMPLATES.has(value),
     isFree: true,
-    defaultAccent:
-      value === "berlin" || value === "sydney"
-        ? "#0ea5e9"
-        : value === "paris" || value === "tokyo"
-          ? "#1e3a8a"
-          : "#1e4d3e",
+    defaultAccent: DEFAULT_ACCENTS[value] ?? "#1e4d3e",
   };
 }
 
-/** All 15 templates from public/templates — sourced from template-config (folder assets). */
+/** All templates from public/templates — sourced from template-config. */
 export const TEMPLATE_REGISTRY: TemplateRegistryEntry[] = TEMPLATE_OPTIONS.map(enrich);
 
 export function getTemplateEntry(id: ResumeTemplate): TemplateRegistryEntry {
