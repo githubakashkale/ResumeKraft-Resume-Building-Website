@@ -59,7 +59,7 @@ export function renderPro49(data: ResumeSection, options?: ResumeRenderOptions) 
       </section>`
     : "";
 
-  const awardItems = (data.achievements ?? []).length ? data.achievements : (data.certifications ?? []);
+  const awardItems = (data.achievements ?? []).length ? (data.achievements ?? []) : (data.certifications ?? []);
   const awardTitle = (data.achievements ?? []).length ? "Awards" : "Certifications";
   const awardsHtml = awardItems.length
     ? `<section class="p49-sec">

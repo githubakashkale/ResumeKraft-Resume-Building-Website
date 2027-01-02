@@ -30,7 +30,7 @@ export function renderPro44(data: ResumeSection, options?: ResumeRenderOptions) 
     links[0] ? `<div class="p44-c-line"><strong>Site :</strong> ${escapeHtml(links[0])}</div>` : "",
   ].filter(Boolean).join("");
 
-  const awardItems = (data.achievements ?? []).length ? data.achievements : (data.certifications ?? []);
+  const awardItems = (data.achievements ?? []).length ? (data.achievements ?? []) : (data.certifications ?? []);
   const awardTitle = (data.achievements ?? []).length ? "Awards" : "Certifications";
   const awardsHtml = awardItems.length
     ? `<section class="p44-side-sec">

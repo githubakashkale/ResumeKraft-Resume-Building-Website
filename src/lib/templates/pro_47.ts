@@ -66,7 +66,7 @@ export function renderPro47(data: ResumeSection, options?: ResumeRenderOptions) 
       </section>`
     : "";
 
-  const honItems = (data.achievements ?? []).length ? data.achievements : (data.certifications ?? []);
+  const honItems = (data.achievements ?? []).length ? (data.achievements ?? []) : (data.certifications ?? []);
   const honTitle = (data.achievements ?? []).length ? "Honours" : "Certifications";
   const honHtml = honItems.length
     ? `<section class="p47-sec">
