@@ -17,6 +17,7 @@ import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { TEMPLATE_OPTIONS } from "@/lib/template-config";
+import { TEMPLATE_REGISTRY } from "@/lib/template-registry";
 import { TEMPLATE_SEO_DATA } from "@/lib/template-seo-data";
 
 // Map template value to its SEO slug for linking
@@ -41,66 +42,24 @@ export default function TemplatesPage() {
     if (activeCategory === "all") return TEMPLATE_OPTIONS;
     if (activeCategory === "popular")
       return TEMPLATE_OPTIONS.filter((t) => t.badge === "Popular" || t.badge === "New");
-    if (activeCategory === "ats")
-      return TEMPLATE_OPTIONS.filter(
-        (t) =>
-          t.value === "paris" ||
-          t.value === "amsterdam" ||
-          t.value === "passaic" ||
-          t.value === "general_ats" ||
-          t.value === "athens" ||
-          t.value === "lincoln_park" ||
-          t.value === "rk_11" ||
-          t.value === "rk_12" ||
-          t.value === "rk_13"
-      );
+    if (activeCategory === "ats") {
+      const atsSet = new Set(TEMPLATE_REGISTRY.filter((r) => r.supportsAts).map((r) => r.value));
+      return TEMPLATE_OPTIONS.filter((t) => atsSet.has(t.value));
+    }
     if (activeCategory === "tech")
-      return TEMPLATE_OPTIONS.filter(
-        (t) =>
-          t.value === "lincoln_park" ||
-          t.value === "helsinki" ||
-          t.value === "chicago" ||
-          t.value === "cleanblue" ||
-          t.value === "general_ats" ||
-          t.value === "rk_05" ||
-          t.value === "rk_09" ||
-          t.value === "rk_11" ||
-          t.value === "rk_12"
-      );
+      return TEMPLATE_OPTIONS.filter((t) => {
+        if (["lincoln_park", "helsinki", "chicago", "cleanblue", "general_ats", "rk_05", "rk_09", "rk_11", "rk_12"].includes(t.value)) return true;
+        return /tech|modern|minimal|developer|engineer|slate|rail|cyan|electric/i.test(t.label + " " + t.description);
+      });
     if (activeCategory === "executive")
-      return TEMPLATE_OPTIONS.filter(
-        (t) =>
-          t.value === "london" ||
-          t.value === "taxes" ||
-          t.value === "corporate" ||
-          t.value === "stockholm" ||
-          t.value === "new_york" ||
-          t.value === "rk_03" ||
-          t.value === "rk_09" ||
-          t.value === "rk_11" ||
-          t.value === "rk_13"
-      );
-    if (activeCategory === "two-column")
-      return TEMPLATE_OPTIONS.filter(
-        (t) =>
-          t.value === "cleanblue" ||
-          t.value === "brussels" ||
-          t.value === "stockholm" ||
-          t.value === "griffin" ||
-          t.value === "tokio" ||
-          t.value === "rk_01" ||
-          t.value === "rk_02" ||
-          t.value === "rk_03" ||
-          t.value === "rk_04" ||
-          t.value === "rk_05" ||
-          t.value === "rk_06" ||
-          t.value === "rk_07" ||
-          t.value === "rk_08" ||
-          t.value === "rk_09" ||
-          t.value === "rk_10" ||
-          t.value === "rk_11" ||
-          t.value === "rk_13"
-      );
+      return TEMPLATE_OPTIONS.filter((t) => {
+        if (["london", "taxes", "corporate", "stockholm", "new_york", "rk_03", "rk_09", "rk_11", "rk_13"].includes(t.value)) return true;
+        return /executive|corporate|classic|gold|navy|editorial|monarch|serif/i.test(t.label + " " + t.description);
+      });
+    if (activeCategory === "two-column") {
+      const twoSet = new Set(TEMPLATE_REGISTRY.filter((r) => r.twoColumn).map((r) => r.value));
+      return TEMPLATE_OPTIONS.filter((t) => twoSet.has(t.value));
+    }
     return TEMPLATE_OPTIONS;
   }, [activeCategory]);
 

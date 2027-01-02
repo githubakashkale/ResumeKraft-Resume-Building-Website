@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 
 const stats = [
-  { value: "39+", label: "Resume templates" },
+  { value: "108+", label: "Resume templates" },
   { value: "PDF + DOCX", label: "Export formats" },
   { value: "5", label: "Free career tools" },
 ];

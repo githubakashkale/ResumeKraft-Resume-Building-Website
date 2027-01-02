@@ -137,7 +137,7 @@ export default function TermsPage() {
             </p>
             <div className="grid sm:grid-cols-2 gap-3">
               {[
-                "AI-driven resume creation with 39+ professional templates",
+                "AI-driven resume creation with 108+ professional templates",
                 "ATS (Applicant Tracking System) optimization and score checking",
                 "Job description-based resume tailoring using Google Gemini AI",
                 "PDF and DOCX resume export with print-ready formatting",

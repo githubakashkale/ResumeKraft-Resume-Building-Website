@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title:
     "Create Your Resume Free — AI Resume Builder | ResumeKraft",
   description:
-    "Build a professional ATS-optimized resume in minutes. Choose from 39+ free templates, upload your existing resume, or let AI create one from scratch. PDF & DOCX export. Optimized for LinkedIn, Indeed, Glassdoor, and top global companies.",
+    "Build a professional ATS-optimized resume in minutes. Choose from 108+ free templates, upload your existing resume, or let AI create one from scratch. PDF & DOCX export. Optimized for LinkedIn, Indeed, Glassdoor, and top global companies.",
   keywords: [
     "create resume online free",
     "ai resume builder",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Create Your Resume Free — AI Resume Builder | ResumeKraft",
     description:
-      "Build ATS-optimized resumes with AI in minutes. 39+ free templates. Instant PDF & DOCX download. No credit card needed.",
+      "Build ATS-optimized resumes with AI in minutes. 108+ free templates. Instant PDF & DOCX download. No credit card needed.",
     url: "https://resumekraft.in/create",
     images: [BRAND_PRIMARY_LOGO_PATH],
   },
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Create Your Resume Free — ResumeKraft AI",
     description:
-      "39+ ATS templates. Upload, build from scratch, or generate with AI. Free instant export.",
+      "108+ ATS templates. Upload, build from scratch, or generate with AI. Free instant export.",
     images: [BRAND_PRIMARY_LOGO_PATH],
   },
 };
