@@ -17,7 +17,7 @@ export function renderPro26(data: ResumeSection, options?: ResumeRenderOptions) 
     ? `<img src="${escapeHtml(info.photoUrl)}" alt="${escapeHtml(info.name || "Photo")}" class="p26-photo-img" />`
     : `<div class="p26-photo-ph">${escapeHtml(initials)}</div>`;
 
-  const barHead = (title) => `<h2 class="p26-bar-h2">${escapeHtml(title)}</h2>`;
+  const barHead = (title: string) => `<h2 class="p26-bar-h2">${escapeHtml(title)}</h2>`;
 
   const eduHtml = (data.education ?? []).map((item) => `
     <div class="p26-item">

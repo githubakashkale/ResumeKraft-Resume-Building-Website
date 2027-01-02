@@ -17,7 +17,7 @@ export function renderPro55(data: ResumeSection, options?: ResumeRenderOptions) 
     ? `<img src="${escapeHtml(info.photoUrl)}" alt="${escapeHtml(info.name || "Photo")}" class="p55-photo-img" />`
     : `<div class="p55-photo-ph">${escapeHtml(initials)}</div>`;
 
-  const meter = (n) => `<div class="p55-meter">${Array.from({ length: 5 }, (_, i) => `<span class="p55-mseg${i < n ? " on" : ""}"></span>`).join("")}</div>`;
+  const meter = (n: number) => `<div class="p55-meter">${Array.from({ length: 5 }, (_, i) => `<span class="p55-mseg${i < n ? " on" : ""}"></span>`).join("")}</div>`;
 
   const expHtml = (data.experience ?? []).map((item) => `
     <article class="p55-row">

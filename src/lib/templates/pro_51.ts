@@ -24,7 +24,7 @@ export function renderPro51(data: ResumeSection, options?: ResumeRenderOptions) 
     ? `<img src="${escapeHtml(info.photoUrl)}" alt="${escapeHtml(info.name || "Photo")}" class="p51-photo-img" />`
     : `<div class="p51-photo-ph">${escapeHtml(initials)}</div>`;
 
-  const dots = (n) => Array.from({ length: 6 }, (_, i) => `<span class="p51-dot${i < n ? " on" : ""}"></span>`).join("");
+  const dots = (n: number) => Array.from({ length: 6 }, (_, i) => `<span class="p51-dot${i < n ? " on" : ""}"></span>`).join("");
 
   const expHtml = (data.experience ?? []).map((item) => `
     <article class="p51-item">

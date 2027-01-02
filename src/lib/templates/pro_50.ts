@@ -17,7 +17,7 @@ export function renderPro50(data: ResumeSection, options?: ResumeRenderOptions) 
     ? `<img src="${escapeHtml(info.photoUrl)}" alt="${escapeHtml(info.name || "Photo")}" class="p50-photo-img" />`
     : `<div class="p50-photo-ph">${escapeHtml(initials)}</div>`;
 
-  const ring = (label, pct) => {
+  const ring = (label: string, pct: number) => {
     const r = 18;
     const c = 2 * Math.PI * r;
     const dash = (c * pct) / 100;

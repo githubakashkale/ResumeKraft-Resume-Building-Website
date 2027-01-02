@@ -17,7 +17,7 @@ export function renderPro22(data: ResumeSection, options?: ResumeRenderOptions) 
     ? `<img src="${escapeHtml(info.photoUrl)}" alt="${escapeHtml(info.name || "Photo")}" class="p22-photo-img" />`
     : `<div class="p22-photo-ph">${escapeHtml(initials)}</div>`;
 
-  const dots = (n) => Array.from({ length: 8 }, (_, i) => `<span class="p22-dot${i < n ? " on" : ""}"></span>`).join("");
+  const dots = (n: number) => Array.from({ length: 8 }, (_, i) => `<span class="p22-dot${i < n ? " on" : ""}"></span>`).join("");
 
   const expHtml = (data.experience ?? []).map((item) => `
     <article class="p22-exp-row">

@@ -19,7 +19,7 @@ export function renderPro54(data: ResumeSection, options?: ResumeRenderOptions) 
     ? `<img src="${escapeHtml(info.photoUrl)}" alt="${escapeHtml(info.name || "Photo")}" class="p54-photo-img" />`
     : `<div class="p54-photo-ph">${escapeHtml(initials)}</div>`;
 
-  const blocks = (n) => `<div class="p54-blocks">${Array.from({ length: 6 }, (_, i) => `<span class="p54-blk${i < n ? " on" : ""}"></span>`).join("")}</div>`;
+  const blocks = (n: number) => `<div class="p54-blocks">${Array.from({ length: 6 }, (_, i) => `<span class="p54-blk${i < n ? " on" : ""}"></span>`).join("")}</div>`;
 
   const expHtml = (data.experience ?? []).map((item) => `
     <article class="p54-item">

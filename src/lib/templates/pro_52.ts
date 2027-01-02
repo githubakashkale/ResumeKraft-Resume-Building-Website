@@ -21,7 +21,7 @@ export function renderPro52(data: ResumeSection, options?: ResumeRenderOptions) 
     ? `<img src="${escapeHtml(info.photoUrl)}" alt="${escapeHtml(info.name || "Photo")}" class="p52-photo-img" />`
     : `<div class="p52-photo-ph">${escapeHtml(initials)}</div>`;
 
-  const slider = (label, pct) => `
+  const slider = (label: string, pct: number) => `
     <div class="p52-slider">
       <span class="p52-s-lbl">${escapeHtml(label)}</span>
       <div class="p52-s-track"><span class="p52-s-knob" style="left:${pct}%"></span></div>
