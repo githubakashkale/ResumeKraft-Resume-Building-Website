@@ -55,7 +55,7 @@ export function renderPro18(data: ResumeSection, options?: ResumeRenderOptions) 
           icon: `<svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor"><path d="M3.9 12a5 5 0 015-5h4v2h-4a3 3 0 100 6h4v2h-4a5 5 0 01-5-5zm6.1 1h4v-2h-4zm5-6h-4v2h4a3 3 0 110 6h-4v2h4a5 5 0 000-10z"/></svg>`,
         }
       : null,
-  ].filter(Boolean);
+  ].filter((item): item is { label: string; value: string; icon: string } => Boolean(item));
 
   const css = `
     body.tpl-pro18 .page {

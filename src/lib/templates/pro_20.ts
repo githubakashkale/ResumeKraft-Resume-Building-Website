@@ -52,7 +52,7 @@ export function renderPro20(data: ResumeSection, options?: ResumeRenderOptions) 
           icon: `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#374151" stroke-width="1.8"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>`,
         }
       : null,
-  ].filter(Boolean);
+  ].filter((item): item is { value: string; icon: string } => Boolean(item));
 
   const css = `
     body.tpl-pro20 .page {

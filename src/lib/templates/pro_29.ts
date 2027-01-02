@@ -84,7 +84,7 @@ export function renderPro29(data: ResumeSection, options?: ResumeRenderOptions) 
     info.email ? { label: "E-mail", value: info.email, icon: "✉" } : null,
     info.address ? { label: "Living place", value: info.address, icon: "⌖" } : null,
     !info.address && links.length ? { label: "Website", value: links[0], icon: "↗" } : null,
-  ].filter(Boolean);
+  ].filter((item): item is { label: string; value: string; icon: string } => Boolean(item));
 
   const footHtml = footItems.slice(0, 3).map((item) => `
     <div class="p29-foot-item">

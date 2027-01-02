@@ -41,7 +41,7 @@ export function renderPro16(data: ResumeSection, options?: ResumeRenderOptions) 
     info.phone ? { lbl: "Phone", val: info.phone } : null,
     info.address ? { lbl: "Address", val: info.address } : null,
     links.length ? { lbl: "Web", val: links.join(" • ") } : null,
-  ].filter(Boolean);
+  ].filter((item): item is { lbl: string; val: string } => Boolean(item));
 
   const css = `
     body.tpl-pro16 .page {

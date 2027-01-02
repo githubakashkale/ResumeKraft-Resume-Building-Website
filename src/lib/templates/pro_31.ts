@@ -43,7 +43,7 @@ export function renderPro31(data: ResumeSection, options?: ResumeRenderOptions) 
     info.email ? { icon: "✉", value: info.email, label: "Email" } : null,
     info.address ? { icon: "⌖", value: info.address, label: "Location" } : null,
     ...(info.links ?? []).slice(0, 1).map((l) => ({ icon: "↗", value: l, label: "Link" })),
-  ].filter(Boolean);
+  ].filter((item): item is { icon: string; value: string; label: string } => Boolean(item));
 
   const contactHtml = contacts.map((c) => `
     <div class="p31-contact-item">

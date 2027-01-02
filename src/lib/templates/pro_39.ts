@@ -78,7 +78,7 @@ export function renderPro39(data: ResumeSection, options?: ResumeRenderOptions) 
     info.email ? { ico: "✉", val: info.email } : null,
     info.address ? { ico: "⌖", val: info.address } : null,
     links[0] ? { ico: "↗", val: links[0] } : null,
-  ].filter(Boolean);
+  ].filter((item): item is { ico: string; val: string } => Boolean(item));
 
   const css = `
     body.tpl-pro39 .page {
